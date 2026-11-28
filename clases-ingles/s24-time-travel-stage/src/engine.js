@@ -8,7 +8,7 @@ import { joinRoom, newRoomCode, PUBLIC_BROKERS, SAGA_SUPABASE } from './net.js';
 import { openTeacher, signPass, checkPass, teacherToken } from './pass.js';
 import { DB } from './db.js';
 import { makeWallet } from './wallet.js';
-import { SLOTS, ITEMS, SKINS, PAID_COLORS, GOLD, defaultLook, colorName } from './looks.js';
+import { SLOTS, ITEMS, SKINS, PAID_COLORS, GOLD, STYLES, styleKey, styleOf, defaultLook, colorName } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -381,6 +381,23 @@ function start() {
   // ---------- Characters ----------
   // A traveler or an NPC. Old looks ({suit, hair, long, hero}) still work; "My Look" adds
   // hairStyle, shirt, shoes, print, hat, glasses, back, ears, and wear[] (clothes put on in a challenge).
+  // flat pictures: T-shirt print, cape, backpack, star buckle
+  function picShape(kind, k = 1) {
+    const sh = new THREE.Shape();
+    if (kind === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const r = (i % 2 ? 0.09 : 0.2) * k, a2 = (i / 10) * Math.PI * 2 + Math.PI / 2;
+        i ? sh.lineTo(Math.cos(a2) * r, Math.sin(a2) * r) : sh.moveTo(Math.cos(a2) * r, Math.sin(a2) * r);
+      }
+    } else if (kind === 'heart') {
+      sh.moveTo(0, -0.17 * k);
+      sh.bezierCurveTo(-0.3 * k, 0.02 * k, -0.12 * k, 0.24 * k, 0, 0.09 * k);
+      sh.bezierCurveTo(0.12 * k, 0.24 * k, 0.3 * k, 0.02 * k, 0, -0.17 * k);
+    } else {
+      [[0.05, 0.22], [-0.1, 0.0], [0.0, 0.0], [-0.06, -0.22], [0.11, 0.04], [0.01, 0.04], [0.09, 0.22]].forEach(([x, y], i) => (i ? sh.lineTo(x * k, y * k) : sh.moveTo(x * k, y * k)));
+    }
+    return new THREE.ShapeGeometry(sh);
+  }
   function makeAvatar(p) {
     const root = new THREE.Group();
     const body = new THREE.Group();
@@ -410,26 +427,20 @@ function start() {
     const belt = p.belt !== 'none';
     if (belt) body.add(at(mesh(new THREE.BoxGeometry(0.86, 0.14, 0.56), p.beltColor || '#1D3F54'), 0, 1.02, 0));
     if (p.hero && belt) {
-      const buckle = at(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 10), '#FDD835'), 0, 1.02, 0.29);
-      buckle.rotation.x = Math.PI / 2;
-      body.add(buckle);
+      const bs = styleOf('belt', p[styleKey('belt')]);
+      if (bs === 'star') {
+        const st = new THREE.Mesh(picShape('star', 0.75), mat('#FDD835', { emissive: '#8D6E00', emissiveIntensity: 0.3 }));
+        st.position.set(0, 1.02, 0.29);
+        body.add(st);
+      } else {
+        const buckle = at(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 10), bs === 'silver' ? '#CFD8DC' : '#FDD835'), 0, 1.02, 0.29);
+        buckle.rotation.x = Math.PI / 2;
+        body.add(buckle);
+      }
     }
     // T-shirt picture
     if (!coat && p.print && p.print !== 'none') {
-      const sh = new THREE.Shape();
-      if (p.print === 'star') {
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 ? 0.09 : 0.2, a2 = (i / 10) * Math.PI * 2 + Math.PI / 2;
-          i ? sh.lineTo(Math.cos(a2) * r, Math.sin(a2) * r) : sh.moveTo(Math.cos(a2) * r, Math.sin(a2) * r);
-        }
-      } else if (p.print === 'heart') {
-        sh.moveTo(0, -0.17);
-        sh.bezierCurveTo(-0.3, 0.02, -0.12, 0.24, 0, 0.09);
-        sh.bezierCurveTo(0.12, 0.24, 0.3, 0.02, 0, -0.17);
-      } else {
-        [[0.05, 0.22], [-0.1, 0.0], [0.0, 0.0], [-0.06, -0.22], [0.11, 0.04], [0.01, 0.04], [0.09, 0.22]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
-      }
-      const pic = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat(p.print === 'heart' ? '#EC407A' : '#FDD835'));
+      const pic = new THREE.Mesh(picShape(p.print), mat(p.print === 'heart' ? '#EC407A' : '#FDD835'));
       pic.position.set(0, 1.48, 0.265);
       body.add(pic);
     }
@@ -442,11 +453,25 @@ function start() {
     } else if (back === 'backpack') {
       const bag = p.backColor || '#43A047';
       body.add(at(mesh(new THREE.BoxGeometry(0.64, 0.72, 0.3), bag), 0, 1.42, -0.41));
-      body.add(at(mesh(new THREE.BoxGeometry(0.44, 0.3, 0.1), '#' + new THREE.Color(bag).multiplyScalar(0.75).getHexString()), 0, 1.3, -0.6));
+      const bst = styleOf('backpack', p[styleKey('backpack')]);
+      if (bst === 'pocket') body.add(at(mesh(new THREE.BoxGeometry(0.44, 0.3, 0.1), '#' + new THREE.Color(bag).multiplyScalar(0.75).getHexString()), 0, 1.3, -0.6));
+      if (bst === 'star') {
+        const st = new THREE.Mesh(picShape('star', 1.1), mat('#FDD835'));
+        st.position.set(0, 1.45, -0.565);
+        st.rotation.y = Math.PI;
+        body.add(st);
+      }
     } else if (back === 'cape') {
       const cape = at(mesh(new THREE.BoxGeometry(0.92, 1.25, 0.05), p.backColor || '#C62828'), 0, 1.2, -0.33);
       cape.rotation.x = 0.12;
       body.add(cape);
+      const cst = styleOf('cape', p[styleKey('cape')]);
+      if (cst !== 'plain') {
+        const pic = new THREE.Mesh(picShape(cst, 1.3), mat('#FDD835'));
+        pic.position.set(0, 0.1, -0.03);
+        pic.rotation.y = Math.PI;
+        cape.add(pic);
+      }
     }
     const arm = (x) => {
       const g = new THREE.Group();
@@ -516,29 +541,61 @@ function start() {
       head.add(at(mesh(new THREE.BoxGeometry(0.98, 0.06, 0.1), '#1D3F54'), 0, 0.3, 0.3));
     } else if (shades === 'sunglasses') {
       const sc = wear.has('sunglasses') ? '#111111' : p.glassesColor || '#111111';
-      for (const s of [-1, 1]) head.add(at(mesh(new THREE.BoxGeometry(0.26, 0.15, 0.05), sc), s * 0.17, 0.05, 0.47));
-      head.add(at(mesh(new THREE.BoxGeometry(0.12, 0.04, 0.04), sc), 0, 0.08, 0.48));
+      if (!wear.has('sunglasses') && styleOf('sunglasses', p[styleKey('sunglasses')]) === 'sporty') {
+        head.add(at(mesh(new THREE.BoxGeometry(0.72, 0.16, 0.05), sc), 0, 0.06, 0.47));
+        for (const s of [-1, 1]) head.add(at(mesh(new THREE.BoxGeometry(0.05, 0.08, 0.4), sc), s * 0.4, 0.08, 0.28));
+      } else {
+        for (const s of [-1, 1]) head.add(at(mesh(new THREE.BoxGeometry(0.26, 0.15, 0.05), sc), s * 0.17, 0.05, 0.47));
+        head.add(at(mesh(new THREE.BoxGeometry(0.12, 0.04, 0.04), sc), 0, 0.08, 0.48));
+      }
     } else if (shades === 'round') {
       const rc = p.glassesColor || '#3E2723';
-      for (const s of [-1, 1]) head.add(at(mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 14), rc), s * 0.17, 0.04, 0.47));
+      const sq = styleOf('round', p[styleKey('round')]) === 'square';
+      for (const s of [-1, 1]) {
+        const lens = at(mesh(new THREE.TorusGeometry(sq ? 0.15 : 0.12, 0.025, 4, sq ? 4 : 14), rc), s * 0.17, 0.04, 0.47);
+        if (sq) lens.rotation.z = Math.PI / 4;
+        head.add(lens);
+      }
       head.add(at(mesh(new THREE.BoxGeometry(0.1, 0.03, 0.03), rc), 0, 0.06, 0.48));
     }
     // hats
     // the kid picks the hat color in My Look ("Hat color"); the brim / band is a darker shade
     const hatCol = wear.has('cap') ? '#E53935' : p.hatColor || (hat === 'beanie' ? '#7E57C2' : '#E53935');
     const hatDark = '#' + new THREE.Color(hatCol).multiplyScalar(0.78).getHexString();
+    const hs = wear.has('cap') ? 'classic' : styleOf(hat, p[styleKey(hat)]);
     if (hat === 'cap') {
       head.add(at(mesh(new THREE.SphereGeometry(0.53, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), hatCol), 0, 0.06, 0));
-      head.add(at(mesh(new THREE.BoxGeometry(0.56, 0.05, 0.42), hatDark), 0, 0.1, 0.55));
+      head.add(at(mesh(new THREE.BoxGeometry(0.56, 0.05, 0.42), hatDark), 0, 0.1, hs === 'backwards' ? -0.55 : 0.55));
+      if (hs === 'sport') {
+        const stripe = at(mesh(new THREE.TorusGeometry(0.535, 0.045, 6, 18, Math.PI), '#FFFFFF'), 0, 0.06, 0);
+        stripe.rotation.y = Math.PI / 2;
+        head.add(stripe);
+        head.add(at(mesh(new THREE.SphereGeometry(0.07, 8, 6), '#FFFFFF'), 0, 0.6, 0));
+      }
     } else if (hat === 'beanie') {
       head.add(at(mesh(new THREE.SphereGeometry(0.54, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hatCol), 0, 0.05, 0));
       const band = at(mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 18), hatDark), 0, 0.08, 0);
       band.rotation.x = Math.PI / 2;
-      head.add(band, at(mesh(new THREE.SphereGeometry(0.14, 8, 6), '#FFFFFF'), 0, 0.62, 0));
+      head.add(band);
+      if (hs === 'pompom') head.add(at(mesh(new THREE.SphereGeometry(0.14, 8, 6), '#FFFFFF'), 0, 0.62, 0));
+      if (hs === 'striped') {
+        for (const [y, r] of [[0.3, 0.5], [0.48, 0.38]]) {
+          const st = at(mesh(new THREE.TorusGeometry(r, 0.045, 6, 18), '#FFFFFF'), 0, y, 0);
+          st.rotation.x = Math.PI / 2;
+          head.add(st);
+        }
+      }
     } else if (hat === 'sunhat') {
-      head.add(at(mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.05, 20), '#E8C770'), 0, 0.3, 0));
+      head.add(at(mesh(new THREE.CylinderGeometry(hs === 'wide' ? 1.25 : 0.95, hs === 'wide' ? 1.25 : 0.95, 0.05, 24), '#E8C770'), 0, 0.3, 0));
       head.add(at(mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.36, 16), '#E8C770'), 0, 0.48, 0));
       head.add(at(mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.08, 16), hatCol), 0, 0.36, 0));
+      if (hs === 'flower') {
+        for (let i = 0; i < 5; i++) {
+          const a2 = (i / 5) * Math.PI * 2;
+          head.add(at(mesh(new THREE.SphereGeometry(0.08, 8, 6), '#F48FB1'), 0.36 + Math.cos(a2) * 0.1, 0.42 + Math.sin(a2) * 0.1, 0.38));
+        }
+        head.add(at(mesh(new THREE.SphereGeometry(0.06, 8, 6), '#FDD835'), 0.36, 0.42, 0.42));
+      }
     } else if (hat === 'crown') {
       const gold = { emissive: '#8D6E00', emissiveIntensity: 0.35, metalness: 0.4, roughness: 0.35 };
       head.add(at(mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 16, 1, true), '#FDD835', gold), 0, 0.55, 0));
@@ -556,6 +613,18 @@ function start() {
         const cup = at(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 12), p.earsColor || '#57A6B5'), s * 0.52, 0.02, 0);
         cup.rotation.z = Math.PI / 2;
         head.add(cup);
+      }
+      const es = styleOf('headphones', p[styleKey('headphones')]);
+      if (es === 'mic') {
+        const boom = at(mesh(new THREE.BoxGeometry(0.04, 0.04, 0.5), '#263238'), -0.5, -0.12, 0.25);
+        boom.rotation.y = 0.5;
+        head.add(boom, at(mesh(new THREE.SphereGeometry(0.06, 8, 6), '#263238'), -0.38, -0.12, 0.48));
+      } else if (es === 'cat') {
+        for (const s of [-1, 1]) {
+          const ear = at(mesh(new THREE.ConeGeometry(0.14, 0.28, 4), p.earsColor || '#57A6B5'), s * 0.3, 0.62, 0);
+          ear.rotation.z = -s * 0.35;
+          head.add(ear);
+        }
       }
     }
     const blob = new THREE.Mesh(new THREE.CircleGeometry(0.75, 16), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false }));
@@ -2085,6 +2154,13 @@ function start() {
     const P = S0 && S0.paint && SLOTS.find((x) => x.id === S0.paint);
     if (!P) return '';
     const item = LK.edit[P.of];
+    // styles of this item (cap: classic, backwards, sport...)
+    const list = STYLES[item];
+    const cs = list ? styleOf(item, LK.edit[styleKey(item)]) : '';
+    const styles = list ? `<div class="lk-paint"><b>✨ Style:</b><div class="sty">${list.map((x, i) => `<button type="button" data-si="${i}" class="${x.v === cs ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div></div>` : '';
+    return styles + paintColors(P, item);
+  }
+  function paintColors(P, item) {
     if (!P.nouns[item]) {
       const what = { hatColor: 'a hat', beltColor: 'the belt', glassesColor: 'glasses', backColor: 'something for your back', earsColor: 'headphones' }[P.id];
       return item === 'crown' ? '<div class="lk-paint"><b>The gold crown is always gold! 👑</b></div>' : `<div class="lk-paint"><b>🎨 Choose ${what}, then pick its color here.</b></div>`;
@@ -2162,6 +2238,19 @@ function start() {
     renderLook();
   });
   $('lk-items').addEventListener('click', (e) => {
+    const si = e.target.closest('[data-si]');
+    if (si) {
+      const item = LK.edit[LK.slot];
+      const x = (STYLES[item] || [])[+si.dataset.si];
+      if (!x) return;
+      LK.edit[styleKey(item)] = x.v;
+      setAvatar(S.player, LK.edit);
+      sfx.click();
+      speak(x.name);
+      $('lk-say').textContent = x.name;
+      $('lk-act').innerHTML = `<button type="button" class="speak" id="lk-speak">🔊</button>${LK.pending ? ` <button type="button" id="lk-buy">Buy · ${LK.pending.price} 💎</button>` : ''}`;
+      return renderLook();
+    }
     const c = e.target.closest('[data-ci]');
     if (c) {
       const S0 = SLOTS.find((x) => x.id === LK.slot);

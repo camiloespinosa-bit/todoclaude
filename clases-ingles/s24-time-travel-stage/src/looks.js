@@ -51,6 +51,26 @@ export const SLOTS = [
 ];
 export { SKINS };
 
+// styles of each item (free once the item is yours). The first one is the default.
+// slot = where the choice is kept in the look; one style slot per item slot.
+export const STYLES = {
+  cap: [{ v: 'classic', name: 'classic cap' }, { v: 'backwards', name: 'backwards cap' }, { v: 'sport', name: 'sport cap' }],
+  beanie: [{ v: 'pompom', name: 'beanie with a pom-pom' }, { v: 'plain', name: 'plain beanie' }, { v: 'striped', name: 'striped beanie' }],
+  sunhat: [{ v: 'classic', name: 'classic sun hat' }, { v: 'flower', name: 'sun hat with a flower' }, { v: 'wide', name: 'wide sun hat' }],
+  belt: [{ v: 'gold', name: 'gold buckle' }, { v: 'silver', name: 'silver buckle' }, { v: 'star', name: 'star buckle' }],
+  round: [{ v: 'round', name: 'round glasses' }, { v: 'square', name: 'square glasses' }],
+  sunglasses: [{ v: 'classic', name: 'classic sunglasses' }, { v: 'sporty', name: 'sporty sunglasses' }],
+  backpack: [{ v: 'pocket', name: 'backpack with a pocket' }, { v: 'plain', name: 'plain backpack' }, { v: 'star', name: 'backpack with a star' }],
+  cape: [{ v: 'plain', name: 'plain cape' }, { v: 'star', name: 'cape with a star' }, { v: 'bolt', name: 'cape with a lightning bolt' }],
+  headphones: [{ v: 'classic', name: 'classic headphones' }, { v: 'mic', name: 'headphones with a mic' }, { v: 'cat', name: 'cat ear headphones' }],
+};
+// each item keeps its own style in the look: capStyle, beanieStyle, capeStyle...
+export const styleKey = (item) => `${item}Style`;
+export const styleOf = (item, v) => {
+  const list = STYLES[item];
+  return list ? (list.find((x) => x.v === v) || list[0]).v : '';
+};
+
 // shop and free items for the "item" slots. price 0 = free.
 export const ITEMS = [
   { id: 'hair-short', slot: 'hairStyle', value: 'short', name: 'short hair', price: 0 },
