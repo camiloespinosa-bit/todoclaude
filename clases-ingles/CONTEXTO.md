@@ -35,7 +35,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
   - Compilar: `npm install` y `node build.mjs` (escribe `juegos/*.html`). Beta: `BETA=1 node build.mjs b5`.
   - Pruebas: `test/verify_b1.mjs` (Me Town), `test/verify.mjs` (Time Travel), `test/verify_mates.mjs` (dos niños en línea).
 - Publicar: rama nueva desde el `main` más reciente, copiar SOLO los archivos de los juegos que cambiaron (`juegos/me-town.html`, `my-world.html`, `my-stories.html`, `time-travel.html`, `profe.html`, `beta/...`), abrir PR, el profe hace el merge y luego se verifica en GitHub.
-- Clave del profe: la de ahora empieza con `PUB = "BNW1yN2F..."` en `src/pass.js`, y su huella en Supabase empieza con `311384da...`. La anterior (`BK1uzhYS6rMtXJ...`, `27636e09...`) ya no sirve: nunca compilar con ella. La clave misma nunca va al repositorio.
+- Clave del profe: la de ahora empieza con `PUB = "BNW1yN2F..."` en `src/pass.js`, y su huella en Supabase empieza con `311384da...`. Cualquier otro valor es de la clave anterior, que ya no sirve: antes de compilar, comprobar que `pass.js` tiene el valor de arriba. La clave misma nunca va al repositorio.
 - No tocar ni sobrescribir: `juegos/lab.html`, `juegos/lab-data.js`, `juegos/progreso.html`, `juegos/what-if.html`, y conservar el enlace "English Lab" en `juegos/index.html`.
 
 ## 4. Laboratorio de adultos (English Lab)
