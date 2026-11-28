@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OBJECTS, makeObject, mat, mesh, at, rod } from './objects.js';
 import { ACTIONS, LADDER_VERBS, DREAMS, OPINIONS } from './content.js';
 import { joinRoom, newRoomCode, PUBLIC_BROKERS, SAGA_SUPABASE } from './net.js';
-import { openTeacher, signPass, checkPass } from './pass.js';
+import { openTeacher, signPass, checkPass, teacherToken } from './pass.js';
 import { DB } from './db.js';
 import { makeWallet } from './wallet.js';
 import { SLOTS, ITEMS, SKINS, PAID_COLORS, GOLD, defaultLook, colorName } from './looks.js';
@@ -26,6 +26,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // ---------- Config ----------
 const params = new URLSearchParams(location.search);
+// ?prueba=1 : teacher test mode (needs the teacher key on this device). Nothing reaches the
+// kids' history or crystals: own save slot, own wallet, no class connection.
+const TEST_ASKED = params.has('prueba');
+// beta builds (gimnasiodelcerebro.co/juegos/beta/) carry a BETA badge
+// eslint-disable-next-line no-undef
+const BETA = typeof __BETA__ !== 'undefined' && !!__BETA__;
 const TALK_SECONDS = clamp(parseInt(params.get('t'), 10) || 60, 3, 600);
 const SAY_SECONDS = 10;
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
@@ -1796,7 +1802,8 @@ function start() {
   const WALLETS = {};
   function walletFor(p) {
     if (!WALLETS[p]) {
-      WALLETS[p] = makeWallet(p, () => WEB && NET.unlocked && !params.has('nodb'));
+      WALLETS[p] = NET.test ? makeWallet(`test${p}`, () => false) : makeWallet(p, () => WEB && NET.unlocked && !params.has('nodb'));
+      if (NET.test && WALLETS[p].crystals < 500) WALLETS[p].crystals = 999;
       WALLETS[p].onChange(() => {
         if (S.player !== p) return;
         renderWallet();
@@ -1953,7 +1960,7 @@ function start() {
     findSave(p).then((sv) => S.mode === 'brief' && S.player === p && showResume(sv));
   }
   // ---------- Saved progress (this device, and the class database when there is one) ----------
-  const saveKey = (p) => `ccaSave:${GAME.id}:${p}`;
+  const saveKey = (p) => (NET.test ? `ccaSave:test:${GAME.id}:${p}` : `ccaSave:${GAME.id}:${p}`);
   function readLocalSave(p) {
     try {
       const sv = JSON.parse(lsGet(saveKey(p)) || 'null');
@@ -2168,7 +2175,7 @@ function start() {
   $('exit-no').addEventListener('click', () => askExit(false));
   $('exit-yes').addEventListener('click', () => exitGame());
 
-  function startTrip(resume = null) {
+  function startTrip(resume = null, jump = null) {
     NET.role = 'player';
     NET.lastSession = null;
     NET.runId = resume && resume.runId ? resume.runId : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -2217,6 +2224,7 @@ function start() {
       enterWorld(resume.wi, Math.min(resume.q || 0, WORLDS[resume.wi].quests.length - 1));
       return;
     }
+    if (jump && WORLDS[jump.wi]) return enterWorld(jump.wi, jump.q || 0);
     enterWorld(0);
   }
 
@@ -3385,6 +3393,103 @@ function start() {
     };
   }
 
+  // ---------- Teacher test mode (?prueba=1) ----------
+  const NOTE_Q = 'ccaNotesQ';
+  function startTestMode() {
+    document.body.classList.add('testing');
+    $('tb-badge').textContent = BETA ? 'TEST · BETA' : 'TEST MODE';
+    $('tb-badge').classList.toggle('beta', BETA);
+    setNetStatus(BETA ? 'Test mode · beta' : 'Test mode', true);
+    sendQueuedNotes();
+  }
+  function testWhere() {
+    const w = WORLDS[S.wi];
+    if (S.mode === 'title' || S.mode === 'brief' || !w) return `Menu (${S.mode})`;
+    const q = S.Q && S.Q.def;
+    const qi = q ? w.quests.indexOf(q) : -1;
+    return `${w.name}${q ? ` · ${qi + 1}. ${q.name}` : ''}${S.Q && S.Q.max ? ` · item ${Math.min(S.Q.idx + 1, S.Q.max)}/${S.Q.max}` : ''}${S.mode === 'talk' ? ' · talk' : ''}`;
+  }
+  function testOverlay(id, on) {
+    $(id).classList.toggle('on', on);
+    if (S.mode === 'play' || S.mode === 'talk') S.paused = on;
+    keys.clear();
+  }
+  function openJump() {
+    $('tj-list').innerHTML = WORLDS.map((w, wi) => `<h3>${esc(w.name)}</h3>${w.quests.map((q, qi) => `<button type="button" data-w="${wi}" data-q="${qi}">${qi + 1}. ${esc(q.name)}<small>${esc(q.type)}</small></button>`).join('')}`).join('');
+    testOverlay('O-test', true);
+  }
+  function jumpTo(wi, q) {
+    testOverlay('O-test', false);
+    if (S.player == null || !PLAYERS[S.player]) S.player = 0;
+    if (S.mode !== 'title') toTitle();
+    S.save = null;
+    walletFor(S.player);
+    renderWallet();
+    startTrip(null, { wi, q });
+  }
+  $('tb-jump').addEventListener('click', openJump);
+  $('tj-close').addEventListener('click', () => testOverlay('O-test', false));
+  $('tj-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-w]');
+    if (b) jumpTo(+b.dataset.w, +b.dataset.q);
+  });
+  function openNote() {
+    $('tn-where').textContent = `${GAME.title || GAME.id}${BETA ? ' (beta)' : ''} · ${testWhere()}`;
+    $('tn-msg').textContent = '';
+    testOverlay('O-note', true);
+    setTimeout(() => $('tn-text').focus(), 50);
+  }
+  async function profeToken() {
+    if (NET.token) return NET.token;
+    const key = lsGet('ccaProfe') || params.get('profe') || '';
+    NET.token = key ? await teacherToken(key) : null;
+    return NET.token;
+  }
+  function readNoteQ() {
+    try {
+      return JSON.parse(lsGet(NOTE_Q) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+  async function sendQueuedNotes() {
+    const q = readNoteQ();
+    if (!q.length || !WEB) return;
+    const token = await profeToken();
+    if (!token) return;
+    const left = [];
+    for (const n of q) {
+      const r = await DB.noteAdd(token, n);
+      if (!r.ok) left.push(n);
+    }
+    lsSet(NOTE_Q, JSON.stringify(left));
+  }
+  async function sendNote() {
+    const text = $('tn-text').value.trim();
+    if (!text) return void ($('tn-msg').textContent = 'Write the note first.');
+    const n = {
+      game: GAME.id, build: BETA ? 'beta' : 'live', place: $('tn-where').textContent, note: text,
+      device: `${innerWidth}x${innerHeight}${matchMedia('(pointer: coarse)').matches ? ' touch' : ''} · ${(navigator.userAgent.match(/(iPhone|iPad|Android|Windows|Mac OS X|Linux)/) || [''])[0]} · ${new Date().toLocaleString('es-CO')}`,
+    };
+    $('tn-msg').textContent = 'Saving...';
+    const token = WEB ? await profeToken() : null;
+    const r = token ? await DB.noteAdd(token, n) : { ok: false, status: 0 };
+    if (r.ok) $('tn-msg').textContent = 'Saved ✓';
+    else {
+      lsSet(NOTE_Q, JSON.stringify([...readNoteQ(), n].slice(-50)));
+      $('tn-msg').textContent = r.status === 0 ? 'No connection: kept on this device, it goes later ✓' : `Kept on this device (database ${r.status}: run supabase/notas.sql) ✓`;
+    }
+    $('tn-text').value = '';
+    setTimeout(() => testOverlay('O-note', false), 1200);
+  }
+  $('tb-note').addEventListener('click', openNote);
+  $('tn-close').addEventListener('click', () => testOverlay('O-note', false));
+  $('tn-send').addEventListener('click', sendNote);
+  for (const id of ['tb-jump', 'tb-note']) {
+    $(id).tabIndex = -1;
+    $(id).addEventListener('mousedown', (e) => e.preventDefault());
+  }
+
   function updateLock() {
     document.body.classList.toggle('locked', !NET.unlocked);
     document.body.classList.toggle('is-profe', !!NET.isTeacher);
@@ -3419,6 +3524,16 @@ function start() {
     NET.unlocked = !WEB;
     updateLock();
     await checkTeacherKey();
+    if (TEST_ASKED) {
+      if (NET.isTeacher) {
+        NET.test = true;
+        NET.unlocked = true;
+        updateLock();
+        startTestMode();
+        return;
+      }
+      setNetStatus('Test mode: log in to the teacher panel on this device first.', false);
+    }
     // claude.ai artifact? then use its database.
     try {
       if (window.claude && typeof window.claude.use === 'function') {
@@ -4237,7 +4352,7 @@ function start() {
   });
   window.addEventListener('blur', () => keys.clear());
   window.addEventListener('keydown', (e) => {
-    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const k = e.key;
     if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Enter'].includes(k)) e.preventDefault();
     if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();

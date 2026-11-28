@@ -24,7 +24,14 @@ const targets = [
   { entry: 'src/admin.js', template: 'src/admin.html', out: 'Panel_Profe.html', site: 'profe.html', noArtifact: true },
 ];
 
+// BETA=1 node build.mjs [b5 b3 ...] -> games go to juegos/beta/ with a BETA badge (no artifacts,
+// no teacher panel). The kids' links keep opening the normal juegos/ files.
+const BETA = process.env.BETA === '1';
+const only = process.argv.slice(2);
+const ids = (t) => (t.entry.match(/games\/(b\d+)\.js/) || [])[1];
 for (const t of targets) {
+  if (BETA && (!t.site || t.noArtifact)) continue;
+  if (only.length && !only.includes(ids(t)) && !only.includes(t.site)) continue;
   const res = await build({
     entryPoints: [join(here, t.entry)],
     bundle: true,
@@ -33,6 +40,7 @@ for (const t of targets) {
     target: ['es2020'],
     legalComments: 'eof',
     write: false,
+    define: { __BETA__: BETA ? 'true' : 'false' },
   });
   const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const html = readFileSync(join(here, t.template), 'utf8')
@@ -40,12 +48,16 @@ for (const t of targets) {
     .replace('/*BUNDLE*/', () => js)
     .replace(/<title>[^<]*<\/title>/, (m) => (t.title ? `<title>${t.title}</title>` : m));
   const out = join(here, t.out);
-  writeFileSync(out, html);
+  if (!BETA) writeFileSync(out, html);
   // short public path on gimnasiodelcerebro.co/juegos/
   if (t.site) {
-    const siteDir = join(here, '..', '..', 'juegos');
+    const siteDir = join(here, '..', '..', 'juegos', ...(BETA ? ['beta'] : []));
     mkdirSync(siteDir, { recursive: true });
     writeFileSync(join(siteDir, t.site), html);
+  }
+  if (BETA) {
+    console.log(`Wrote juegos/beta/${t.site} (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB)`);
+    continue;
   }
   if (t.noArtifact) {
     console.log(`Wrote ${t.out} (${(statSync(out).size / 1024).toFixed(0)} KB)`);

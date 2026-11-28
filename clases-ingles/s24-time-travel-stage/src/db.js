@@ -48,4 +48,14 @@ export const DB = {
   history(token, days = 365) {
     return rpc('saga_history', { p_token: token, p_days: days }, 15000);
   },
+  // teacher test notes (test mode in the games, list in the panel)
+  noteAdd(token, { game, build, place, note, device }) {
+    return rpc('saga_note_add', { p_token: token, p_game: game, p_build: build, p_place: place, p_note: note, p_device: device }, 10000);
+  },
+  notes(token, all = false) {
+    return rpc('saga_notes', { p_token: token, p_all: all }, 10000);
+  },
+  noteDone(token, id, done = true) {
+    return rpc('saga_note_done', { p_token: token, p_id: id, p_done: done }, 10000);
+  },
 };

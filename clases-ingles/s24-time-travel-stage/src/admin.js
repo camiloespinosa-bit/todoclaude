@@ -39,6 +39,7 @@ const ls = {
   },
 };
 let signer = null;
+let lastKey = '';
 let token = null;
 let runs = [];
 let codes = [];
@@ -75,11 +76,13 @@ async function login(key, remember) {
     return false;
   }
   if (remember) ls.set('ccaProfe', cleanKey(key));
+  lastKey = cleanKey(key);
   $('lg-msg').textContent = '';
   show('panel');
   renderCodes();
   token = await teacherToken(key);
   loadHistory();
+  loadNotes();
   return true;
 }
 
@@ -314,6 +317,63 @@ $('list').addEventListener('click', async (e) => {
 $('cr-game').innerHTML = GAMES.map((g) => `<option value="${g.id}">${esc(g.name)} · ${esc(g.sub)}</option>`).join('');
 $('cr-days').innerHTML = DAYS.map((d) => `<option value="${d.d}"${d.d === 7 ? ' selected' : ''}>${d.label}</option>`).join('');
 $('games').innerHTML = GAMES.map((g) => `<a class="game" href="${g.file}" target="_blank" rel="noopener">${esc(g.name)}<span>${esc(g.sub)}</span></a>`).join('');
+// ---------- test mode and beta ----------
+const betaOk = {};
+async function checkBeta() {
+  await Promise.all(GAMES.map(async (g) => {
+    try {
+      const r = await fetch(`beta/${g.file}`, { method: 'HEAD', cache: 'no-store' });
+      betaOk[g.id] = r.ok;
+    } catch (e) {
+      betaOk[g.id] = false;
+    }
+  }));
+  renderTests();
+}
+function renderTests() {
+  $('tests').innerHTML = GAMES.map((g) => `<div class="tg">
+    <div><b>${esc(g.name)}</b>${betaOk[g.id] ? '<span class="tag">beta lista</span>' : ''}<div class="note">${esc(g.sub)}</div></div>
+    <div class="cb">
+      ${betaOk[g.id] ? `<a class="btn main" href="beta/${g.file}?prueba=1" target="_blank" data-test="1">Probar beta</a>` : ''}
+      <a class="btn" href="${g.file}?prueba=1" target="_blank" data-test="1">Probar versión de los niños</a>
+    </div>
+  </div>`).join('');
+}
+// the test page reads the teacher key from this device
+$('tests').addEventListener('click', (e) => {
+  if (e.target.closest('[data-test]') && lastKey && !ls.get('ccaProfe')) ls.set('ccaProfe', lastKey);
+});
+const BUILD = { beta: 'beta', live: 'niños' };
+async function loadNotes() {
+  if (!token) return;
+  $('nt-msg').className = 'msg';
+  $('nt-msg').textContent = 'Cargando...';
+  const r = await DB.notes(token, $('nt-all').checked);
+  if (!r.ok) {
+    $('nt-list').innerHTML = '';
+    $('nt-msg').className = 'msg bad';
+    $('nt-msg').textContent = r.status === 404 || r.status === 400 ? 'Falta activar las notas: corre supabase/notas.sql en Supabase.' : 'No se pudieron cargar las notas.';
+    return;
+  }
+  const list = r.data || [];
+  $('nt-msg').textContent = list.length ? `${list.length} notas.` : 'No hay notas abiertas.';
+  $('nt-list').innerHTML = list.map((n) => `<div class="nt${n.done ? ' done' : ''}">
+    <div><b>${esc(gameOf(n.game).name)}</b> · ${esc(BUILD[n.build] || n.build)}<div class="meta">${esc(n.place || '')} · ${fmtWhen(n.created_at)}</div><p>${esc(n.note)}</p></div>
+    <button class="btn ghost" data-note="${n.id}" data-done="${n.done ? 0 : 1}" type="button">${n.done ? 'Reabrir' : 'Resuelta'}</button>
+  </div>`).join('');
+}
+$('nt-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-note]');
+  if (!b || !token) return;
+  b.disabled = true;
+  await DB.noteDone(token, +b.dataset.note, b.dataset.done === '1');
+  loadNotes();
+});
+$('nt-reload').addEventListener('click', loadNotes);
+$('nt-all').addEventListener('change', loadNotes);
+renderTests();
+checkBeta();
+
 $('lg-form').addEventListener('submit', (e) => {
   e.preventDefault();
   login($('lg-key').value, $('lg-rem').checked);

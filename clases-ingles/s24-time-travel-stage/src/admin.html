@@ -101,6 +101,16 @@ a.game span { font-weight: 500; font-size: .9rem; color: var(--muted); }
   .rp tr { break-inside: avoid; }
 }
 .note { font-size: .9rem; color: var(--muted); margin: 0; }
+.tg { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; border-top: 1px solid var(--line); padding: 10px 2px; }
+.tg:first-child { border-top: 0; }
+.tg .cb { justify-content: flex-end; }
+.tg .tag { font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FFF3E0; color: #E65100; margin-left: 6px; }
+@media (max-width: 600px) { .tg { grid-template-columns: 1fr; } .tg .cb { justify-content: flex-start; } }
+.nt { border-top: 1px solid var(--line); padding: 10px 2px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.nt:first-child { border-top: 0; }
+.nt .meta { color: var(--muted); font-size: .85rem; }
+.nt p { margin: 2px 0 0; white-space: pre-wrap; }
+.nt.done { opacity: .5; }
 </style>
 </head>
 <body>
@@ -137,6 +147,16 @@ a.game span { font-weight: 500; font-size: .9rem; color: var(--muted); }
       <p class="note" style="margin-top:12px">El enlace abre el juego directo, sin escribir nada. El código de 4 letras también se puede escribir a mano en el juego.</p>
     </section>
 
+    <section style="margin-top:20px">
+      <h2>Probar juegos</h2>
+      <p class="note">Abre el juego en <b>modo prueba</b>: juegas como Jero o Luciana, pero nada va a su historial ni a sus cristales, tienes 999 cristales y puedes saltar a cualquier reto (🧭) y dejar notas (📝). La <b>beta</b> es la versión nueva que todavía no ven los niños.</p>
+      <div id="tests" style="margin-top:10px"></div>
+    </section>
+    <section style="margin-top:20px">
+      <div class="hh"><h2>Notas de prueba</h2><div class="cb"><label class="check" style="margin:0"><input type="checkbox" id="nt-all"> Ver también las resueltas</label><button class="btn" id="nt-reload" type="button">Actualizar</button></div></div>
+      <p class="msg" id="nt-msg"></p>
+      <div id="nt-list"></div>
+    </section>
     <section style="margin-top:20px">
       <h2>Mis códigos</h2>
       <div id="list"></div>
