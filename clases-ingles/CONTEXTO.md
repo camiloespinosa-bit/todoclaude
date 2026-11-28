@@ -18,10 +18,13 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 | 2 · My World Around Me | `my-world.html` | My House, My Neighborhood, Compare City |
 | 3 · My Stories | `my-stories.html` | Yesterday Town, Detective City, Story Street |
 | 4 · The World is Mine | `time-travel.html` | Pasado, presente, futuro y final |
-| 5 · I Am Ready | `beta/i-am-ready.html` (beta) | Connect City, Pro Talk Plaza, Grand Finale Stage |
+| 5 · Conectores (lo visto en clase: but, so, because, however, although) | `connect-city.html` | Because & So Bridge, But & However Hill, Connect Stage + graduación |
+| 5 · I Am Ready completo (para otro curso) | `beta/i-am-ready.html` (beta) | Connect City, Pro Talk Plaza, Grand Finale Stage |
 
 - Mecánicas del motor (tipos de reto): stones (pisar la respuesta), zones (correr a la zona), ladder (pista que se dice en voz alta), order (ordenar una historia), collect (recoger objetos con First/Then/Finally), interview (escoger pregunta, decirla en voz alta, oír la respuesta), opinion, talk (escenario con estrellas del profe), places / follow / guide (direcciones en el pueblo), carry (llevar objetos dentro de la casa), actions, stations, portal.
 - Los personajes hablan con la voz en inglés del navegador (🔊 para repetir). No hay reconocimiento de voz: lo que dice el niño lo califica el profe con estrellas.
+- Medidor de voz: en la pista, las estaciones, las preguntas de las entrevistas y las opiniones, el juego espera a que el niño hable (una barra se llena mientras suena su voz). Solo mide el volumen en el momento: no graba ni envía nada y no entiende palabras. Sin micrófono vuelve al conteo; Enter/OK no lo saltan (el profe sí, con K, y el modo prueba). Si el micrófono no oye nada en 20 s, sigue y lo anota.
+- Cámara: árboles, casas y el molino entre la cámara y el niño se vuelven transparentes; no hay árboles en las zonas de los retos.
 - My Look: vestidor con tienda. Cristales = dinero (+1 por cristal recogido, +2 por acierto, +5 por estrella del profe, +10 por mundo, regalo de graduación en el Bloque 5). Cada objeto tiene estilos y colores (gratis); solo se paga el objeto.
 - En línea: código de clase o enlace firmado por el profe. Vista del profe en vivo, los niños se ven en el mismo mundo y se saludan (👋). Salir, continuar y reiniciar.
 - Base de datos (Supabase, mismo proyecto de /reservas): historial de partidas, cofre de cristales por niño, notas de prueba. No se guardan nombres (0 = Jero, 1 = Luciana).
@@ -31,10 +34,10 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 
 ## 3. Código y cómo se publica
 - El código fuente NO está en `main` (main es el sitio web). Está en la rama `claude/install-claude-council-skill-gkkqke`, carpeta `clases-ingles/s24-time-travel-stage/`:
-  - `src/engine.js` (motor), `src/games/b1.js` … `b5.js` (contenido de cada bloque), `src/looks.js` (My Look), `src/admin.js` (panel), `src/pass.js` (firmas), `src/db.js`, `supabase/saga.sql` y `supabase/notas.sql`.
-  - Compilar: `npm install` y `node build.mjs` (escribe `juegos/*.html`). Beta: `BETA=1 node build.mjs b5`.
-  - Pruebas: `test/verify_b1.mjs` (Me Town), `test/verify.mjs` (Time Travel), `test/verify_mates.mjs` (dos niños en línea).
-- Publicar: rama nueva desde el `main` más reciente, copiar SOLO los archivos de los juegos que cambiaron (`juegos/me-town.html`, `my-world.html`, `my-stories.html`, `time-travel.html`, `profe.html`, `beta/...`), abrir PR, el profe hace el merge y luego se verifica en GitHub.
+  - `src/engine.js` (motor), `src/games/b1.js` … `b5.js` y `b5c.js` (Connect City) (contenido de cada bloque), `src/looks.js` (My Look), `src/admin.js` (panel), `src/pass.js` (firmas), `src/db.js`, `supabase/saga.sql` y `supabase/notas.sql`.
+  - Compilar: `npm install` y `node build.mjs` (escribe `juegos/*.html`). Beta: `BETA=1 node build.mjs b5` (solo escribe en `juegos/beta/`). Ojo: `node build.mjs` también escribe `juegos/i-am-ready.html`; ese archivo no se publica mientras el Bloque 5 completo siga en beta.
+  - Pruebas: `test/verify_b1.mjs` (Me Town), `test/verify.mjs` (Time Travel), `test/verify_mates.mjs` (dos niños en línea). Necesitan la clave del profe en `PROFE_KEY` para la parte del profe; sin ella, usar una compilación de prueba con una clave temporal (nunca publicarla).
+- Publicar: rama nueva desde el `main` más reciente, copiar SOLO los archivos de los juegos que cambiaron (`juegos/me-town.html`, `my-world.html`, `my-stories.html`, `time-travel.html`, `connect-city.html`, `profe.html`, `beta/...`), abrir PR, el profe hace el merge y luego se verifica en GitHub.
 - Clave del profe: la de ahora empieza con `PUB = "BNW1yN2F..."` en `src/pass.js`, y su huella en Supabase empieza con `311384da...`. Cualquier otro valor es de la clave anterior, que ya no sirve: antes de compilar, comprobar que `pass.js` tiene el valor de arriba. La clave misma nunca va al repositorio.
 - No tocar ni sobrescribir: `juegos/lab.html`, `juegos/lab-data.js`, `juegos/progreso.html`, `juegos/what-if.html`, y conservar el enlace "English Lab" en `juegos/index.html`.
 
@@ -45,7 +48,8 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - `juegos/what-if.html` (The What-If Room) también es de otro chat.
 
 ## 5. Pendientes conocidos
-- Bloque 5 en beta: falta que el profe lo pruebe y diga "pásalo a los niños".
+- Bloque 5 completo (I Am Ready) queda en beta para otro curso; los niños usan Connect City.
+- Probar el medidor de voz en la casa de los niños (ruido de fondo, celulares).
 - Informe final para la mamá con videos de clase: falta que el profe comparta la carpeta de Drive.
 - Exámenes orales finales de los 5 bloques: `clases-ingles/examenes-orales/` en la rama de trabajo.
 

@@ -11,7 +11,7 @@ const GAMES = [
   { id: 'b3', file: 'my-stories.html', name: 'My Stories', sub: 'Bloque 3 · My Stories' },
   { id: 'b4', file: 'time-travel.html', name: 'The Time Travel Stage', sub: 'Bloque 4 · The World is Mine' },
   // beta: only in juegos/beta/ for now (the kids' link opens the beta until it is promoted)
-  { id: 'b5c', file: 'connect-city.html', name: 'Connect City', sub: 'Bloque 5 · Conectores: but, so, because, however, although (beta)', beta: true },
+  { id: 'b5c', file: 'connect-city.html', name: 'Connect City', sub: 'Bloque 5 · Conectores: but, so, because, however, although' },
   { id: 'b5', file: 'i-am-ready.html', name: 'I Am Ready', sub: 'Bloque 5 completo, para otro curso (beta)', beta: true },
 ];
 const DAYS = [

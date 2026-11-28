@@ -8,7 +8,8 @@ Mismo motor y mismas mecánicas en todos los bloques (caminar, saltar, pisar la 
 | 2 · My World Around Me | `Bloque2_MyWorld.html` | Listo · gimnasiodelcerebro.co/juegos/my-world.html |
 | 3 · My Stories | `Bloque3_MyStories.html` | Listo · gimnasiodelcerebro.co/juegos/my-stories.html |
 | 4 · The World is Mine | `S24_TimeTravelStage.html` | Listo · gimnasiodelcerebro.co/juegos/time-travel.html |
-| 5 · I Am Ready | `Bloque5_IAmReady.html` | Beta · gimnasiodelcerebro.co/juegos/beta/i-am-ready.html |
+| 5 · I Am Ready (conectores) | `Bloque5_ConnectCity.html` | Listo · gimnasiodelcerebro.co/juegos/connect-city.html |
+| 5 · I Am Ready (completo, otro curso) | `Bloque5_IAmReady.html` | Beta · gimnasiodelcerebro.co/juegos/beta/i-am-ready.html |
 
 ## Bloque 1 · Me Town
 - **HELLO PARK:** Presentation Stations (S1), Meet 3 new friends (S2: escucha al amigo, escoge 2 preguntas, las dice en voz alta y oye la respuesta), Question Stones (do/does), Report Stones (he likes / she plays).

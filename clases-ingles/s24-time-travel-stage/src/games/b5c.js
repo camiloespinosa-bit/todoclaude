@@ -135,7 +135,7 @@ const WORLDS = [
     quests: [
       { type: 'order', name: 'Connect the Story', short: 'Story', sign: 'CONNECT THE STORY', bank: CONNECT_STORIES, count: 2 },
       { type: 'stones', name: 'Mix Stones', short: 'All five', title: 'Mix Stones', bank: MIX, count: 6, showcase: true },
-      { type: 'talk', name: 'The Connect Show', seconds: 120 },
+      { type: 'talk', name: 'The Connect Show', seconds: 90 },
       { type: 'portal', name: 'Go to the graduation stage', final: true },
     ],
   },
