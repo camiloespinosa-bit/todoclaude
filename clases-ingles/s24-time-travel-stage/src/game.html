@@ -354,6 +354,13 @@ body.is-profe #btn-teacher { display: inline-flex; }
 #nogl h2 { font-size: var(--fs-xl); margin: 0 0 .3em; color: var(--orange); }
 #nogl p { font-size: var(--fs-l); margin: .3em 0; }
 
+/* graduation card (Bloque 5) */
+.grad { display: none; border: .25em double #D4A017; border-radius: 1em; padding: .8em 1.2em; margin: 1vh 0; text-align: center; background: #FFFDF5; }
+.grad.on { display: block; }
+.grad .gt { font-weight: 800; color: #B8860B; letter-spacing: .06em; text-transform: uppercase; font-size: var(--fs); }
+.grad .gn { font-weight: 800; font-size: var(--fs-xl); color: var(--deep); line-height: 1.2; }
+.grad .gl { font-weight: 600; font-size: var(--fs); color: var(--deep); }
+.grad .gd { font-size: calc(var(--fs) * .85); color: #546E7A; margin-top: .2em; }
 /* teacher test mode (?prueba=1) */
 .testbar { position: absolute; left: 50%; top: .8vh; transform: translateX(-50%); display: none; gap: .5em; align-items: center; font-size: var(--fs); }
 body.testing .testbar { display: flex; }
@@ -501,6 +508,7 @@ body.testing .testbar { display: flex; }
         <div class="tot"><div class="big" style="color:var(--green)">✓<span id="f-pts">0</span></div><small>challenges</small></div>
         <div class="tot"><div class="big" style="color:#00BFA5"><span class="gem big-gem"></span><span id="f-crys">0</span></div><small>crystals</small></div>
       </div>
+      <div class="grad" id="f-grad"></div>
       <div class="earned"><span class="gem big-gem"></span> You earned <b id="f-earn">+0</b> crystals! You have <b id="f-wallet">0</b>. Spend them in <b>My Look</b>.</div>
       <div class="edit-tip">Teacher: click the stars to change them.</div>
       <div id="f-rows" style="display:flex;flex-direction:column;gap:1vh"></div>

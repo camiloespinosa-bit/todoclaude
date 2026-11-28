@@ -10,6 +10,8 @@ const GAMES = [
   { id: 'b2', file: 'my-world.html', name: 'My World', sub: 'Bloque 2 · My World Around Me' },
   { id: 'b3', file: 'my-stories.html', name: 'My Stories', sub: 'Bloque 3 · My Stories' },
   { id: 'b4', file: 'time-travel.html', name: 'The Time Travel Stage', sub: 'Bloque 4 · The World is Mine' },
+  // beta: only in juegos/beta/ for now (the kids' link opens the beta until it is promoted)
+  { id: 'b5', file: 'i-am-ready.html', name: 'I Am Ready', sub: 'Bloque 5 · I Am Ready (beta)', beta: true },
 ];
 const DAYS = [
   { d: 1, label: '1 día' },
@@ -51,8 +53,9 @@ try {
 const saveCodes = () => ls.set('ccaCodes', JSON.stringify(codes));
 const gameOf = (id) => GAMES.find((g) => g.id === id) || GAMES[0];
 const fileUrl = (file) => new URL(file, location.href).href.split('?')[0];
-const kidLink = (c) => `${fileUrl(gameOf(c.game).file)}?room=${c.code}&pase=${c.pase}`;
-const liveLink = (c) => `${fileUrl(gameOf(c.game).file)}?room=${c.code}&panel=1`;
+const pathOf = (g) => (g.beta ? `beta/${g.file}` : g.file);
+const kidLink = (c) => `${fileUrl(pathOf(gameOf(c.game)))}?room=${c.code}&pase=${c.pase}`;
+const liveLink = (c) => `${fileUrl(pathOf(gameOf(c.game)))}?room=${c.code}&panel=1`;
 const fmtDate = (ms) => new Date(ms).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function show(view) {
@@ -316,7 +319,7 @@ $('list').addEventListener('click', async (e) => {
 
 $('cr-game').innerHTML = GAMES.map((g) => `<option value="${g.id}">${esc(g.name)} · ${esc(g.sub)}</option>`).join('');
 $('cr-days').innerHTML = DAYS.map((d) => `<option value="${d.d}"${d.d === 7 ? ' selected' : ''}>${d.label}</option>`).join('');
-$('games').innerHTML = GAMES.map((g) => `<a class="game" href="${g.file}" target="_blank" rel="noopener">${esc(g.name)}<span>${esc(g.sub)}</span></a>`).join('');
+$('games').innerHTML = GAMES.map((g) => `<a class="game" href="${pathOf(g)}" target="_blank" rel="noopener">${esc(g.name)}<span>${esc(g.sub)}</span></a>`).join('');
 // ---------- test mode and beta ----------
 const betaOk = {};
 async function checkBeta() {
@@ -335,7 +338,7 @@ function renderTests() {
     <div><b>${esc(g.name)}</b>${betaOk[g.id] ? '<span class="tag">beta lista</span>' : ''}<div class="note">${esc(g.sub)}</div></div>
     <div class="cb">
       ${betaOk[g.id] ? `<a class="btn main" href="beta/${g.file}?prueba=1" target="_blank" data-test="1">Probar beta</a>` : ''}
-      <a class="btn" href="${g.file}?prueba=1" target="_blank" data-test="1">Probar versión de los niños</a>
+      ${g.beta ? '' : `<a class="btn" href="${g.file}?prueba=1" target="_blank" data-test="1">Probar versión de los niños</a>`}
     </div>
   </div>`).join('');
 }

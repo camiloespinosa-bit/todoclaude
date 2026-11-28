@@ -3163,7 +3163,7 @@ function start() {
           C.add(disp);
         }
         const text = esc(it.s).replace('___', '<u>&nbsp;?&nbsp;</u>');
-        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · Run to the right zone!`, it.obj ? text : `"${text}"`, optsHTML(labels).replace(/<b>[AB]<\/b>/g, ''));
+        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · Run to the right zone!`, it.obj || Q.def.plain ? text : `"${text}"`, optsHTML(labels).replace(/<b>[AB]<\/b>/g, ''));
         Q.ready = true;
       },
       count: (Q) => `${Q.idx}/${Q.max}`,
@@ -4038,14 +4038,16 @@ function start() {
   function renderTimer() {
     $('t-timer').textContent = fmt(S.talkLeft);
     $('t-timer').classList.toggle('low', S.talkLeft <= 10);
-    $('t-bar').style.transform = `scaleX(${S.talkLeft / TALK_SECONDS})`;
+    $('t-bar').style.transform = `scaleX(${S.talkLeft / (S.talkMax || TALK_SECONDS)})`;
   }
   function startTalk() {
     if (S.mode !== 'play') return;
     S.mode = 'talk';
     S.lastTalkWi = S.wi;
     logEvent('On the stage: talking now', true);
-    S.talkLeft = TALK_SECONDS;
+    // a talk can ask for more time (the big final show); ?t= in the link still wins
+    S.talkMax = params.get('t') ? TALK_SECONDS : clamp((S.Q && S.Q.def.seconds) || TALK_SECONDS, 3, 600);
+    S.talkLeft = S.talkMax;
     S.talkRunning = true;
     S.stars[S.wi] = 0;
     placeAvatar(V(STAGE.x, STAGE.top, STAGE.z), 0);
@@ -4273,6 +4275,16 @@ function start() {
       S.rows.push({ player: name, world: w.short, challenge: 'Time crystals (bonus)', score: S.crystals[i], max: S.crystalsMax[i], details: '', date: when });
     });
     S.finalRows = S.rows.slice(before);
+    // graduation (last block): a certificate card and a crystal gift
+    const grad = $('f-grad');
+    if (grad) {
+      grad.classList.toggle('on', !!GAME.graduation);
+      if (GAME.graduation) {
+        earn(GAME.graduation.bonus || 0, 'graduation gift');
+        const day = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+        grad.innerHTML = `<div class="gt">🎓 Certificate</div><div class="gn">${esc(name)}</div><div class="gl">${GAME.graduation.line}</div><div class="gd">${esc(day)}</div>`;
+      }
+    }
     $('f-earn').textContent = `+${S.earned || 0}`;
     $('f-wallet').textContent = walletFor(S.player).crystals;
     if (NET.tx) {
@@ -4426,7 +4438,7 @@ function start() {
         if (starKey(e) !== null) giveStars(starKey(e));
         else if (k === 'Enter' || k === 'k' || k === 'K') endTalk();
         else if (k === 'r' || k === 'R') {
-          S.talkLeft = TALK_SECONDS;
+          S.talkLeft = S.talkMax || TALK_SECONDS;
           S.talkRunning = true;
           renderTimer();
           sfx.click();

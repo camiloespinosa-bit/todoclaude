@@ -5,15 +5,25 @@ Mismo motor y mismas mecánicas en todos los bloques (caminar, saltar, pisar la 
 | Bloque | Archivo | Estado |
 |---|---|---|
 | 1 · Me and My World | `Bloque1_MeTown.html` | Listo · en línea: gimnasiodelcerebro.co/juegos/me-town.html |
-| 2 · My World Around Me | (pendiente) | |
-| 3 · My Stories | (pendiente) | |
-| 4 · The World is Mine | `S24_TimeTravelStage.html` | Listo (sin conexión) |
-| 5 · I Am Ready | (pendiente) | |
+| 2 · My World Around Me | `Bloque2_MyWorld.html` | Listo · gimnasiodelcerebro.co/juegos/my-world.html |
+| 3 · My Stories | `Bloque3_MyStories.html` | Listo · gimnasiodelcerebro.co/juegos/my-stories.html |
+| 4 · The World is Mine | `S24_TimeTravelStage.html` | Listo · gimnasiodelcerebro.co/juegos/time-travel.html |
+| 5 · I Am Ready | `Bloque5_IAmReady.html` | Beta · gimnasiodelcerebro.co/juegos/beta/i-am-ready.html |
 
 ## Bloque 1 · Me Town
 - **HELLO PARK:** Presentation Stations (S1), Meet 3 new friends (S2: escucha al amigo, escoge 2 preguntas, las dice en voz alta y oye la respuesta), Question Stones (do/does), Report Stones (he likes / she plays).
 - **DESCRIBE IT TOWN:** Opposites Run con objetos 3D (S3), Describe Stones, I Like It Because... (S7).
 - **MY DAY STREET:** My Day Track (S5), Your Day: meet 3 neighbors (S6), I or He / She?, He Wakes Up! (tercera persona, do/does/don't/doesn't), My 1-Minute Show (S8).
+
+## Bloque 5 · I Am Ready (beta)
+- **CONNECT CITY:** Connector Stones (but, so, because, because of, as a result, however, although), Connect the Story (orden por los conectores), Feelings Park (I feel ... because / I was ... when).
+- **PRO TALK PLAZA:** Ask Like a Pro (Could you tell me where the library is?), The Help Desk (preguntas educadas en voz alta), Opinion Arena (In my opinion ... because), The Big Interview (respuesta corta o respuesta pro) y entrevista en el escenario.
+- **GRAND FINALE STAGE:** A Great Story (inicio, problema, solución, final), My Year in English (First, Then, Finally), The Grand Finale Show (4 minutos) y certificado de graduación con regalo de cristales.
+
+## Probar antes que los niños (modo prueba y beta)
+- **Beta:** `BETA=1 node build.mjs b5` publica en `juegos/beta/` con el letrero BETA. Los enlaces de los niños siguen abriendo `juegos/`. Para pasar una beta a los niños: `node build.mjs b5` y copiar el archivo de `juegos/`.
+- **Modo prueba:** en el Panel, "Probar juegos". Abre el juego con `?prueba=1` y la clave del profe del dispositivo: partida y cristales aparte (999), nada en el historial, 🧭 para saltar a cualquier reto y 📝 para dejar notas.
+- **Notas:** se guardan en Supabase (`supabase/notas.sql`, también al final de `saga.sql`). El Panel las lista y las marca como resueltas. Las notas abiertas se pueden leer con la llave pública (`saga_notes_open`): no escribir datos personales.
 
 ## Panel del profe y modo en línea
 La página web está cerrada: sin enlace o código de clase nadie puede jugar.
