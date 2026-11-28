@@ -2162,6 +2162,67 @@ function start() {
   $('h-task').addEventListener('click', (e) => {
     if (e.target.closest('.replay') && lastLine) npcSay(lastLine.text, lastLine.she);
   });
+  // ---------- Voice meter: the game goes on when the kid speaks out loud ----------
+  // It only measures loudness, live, on this device: nothing is recorded, saved or sent, and it
+  // does not understand words (the teacher judges what was said). Without a microphone, or if the
+  // permission is refused, the old countdown is used instead. ?novoice=1 turns it off.
+  const VOICE = { st: 'idle', an: null, buf: null, floor: 0.01, lvl: 0 };
+  function micStart() {
+    if (VOICE.st !== 'idle') return;
+    if (params.has('novoice') || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      VOICE.st = 'off';
+      return;
+    }
+    VOICE.st = 'asking';
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((stream) => {
+      const A = window.AudioContext || window.webkitAudioContext;
+      const ctx = new A();
+      const src = ctx.createMediaStreamSource(stream);
+      VOICE.an = ctx.createAnalyser();
+      VOICE.an.fftSize = 1024;
+      VOICE.buf = new Float32Array(VOICE.an.fftSize);
+      src.connect(VOICE.an);
+      VOICE.ctx = ctx;
+      VOICE.st = 'on';
+      document.body.classList.add('mic-on');
+    }).catch(() => {
+      VOICE.st = 'off';
+    });
+  }
+  // true while the kid must talk (Enter / OK cannot skip it; the teacher can, and test mode can)
+  const voiceLocked = () => VOICE.st === 'on' && !NET.test;
+  // call every frame while waiting; returns true once the kid has spoken for G.need seconds
+  function voiceTick(G, dt) {
+    if (VOICE.st !== 'on') return false;
+    if (VOICE.ctx && VOICE.ctx.state === 'suspended') VOICE.ctx.resume().catch(() => {});
+    VOICE.an.getFloatTimeDomainData(VOICE.buf);
+    let sum = 0;
+    for (let i = 0; i < VOICE.buf.length; i++) sum += VOICE.buf[i] * VOICE.buf[i];
+    const lvl = Math.sqrt(sum / VOICE.buf.length);
+    VOICE.lvl = lvl;
+    // the room noise is learned slowly; a voice is clearly louder than it
+    if (lvl < VOICE.floor * 1.6 || !G.prog) VOICE.floor = VOICE.floor * 0.98 + lvl * 0.02;
+    const loud = lvl > Math.max(0.018, VOICE.floor * 3);
+    // the short gaps between syllables count as talking too
+    if (loud) G.hot = 0.25;
+    const speaking = loud || (G.hot || 0) > 0;
+    G.hot = Math.max(0, (G.hot || 0) - dt);
+    if (speaking) G.prog = (G.prog || 0) + Math.min(dt, 0.1);
+    const bar = $('h-vm');
+    if (bar) {
+      bar.style.width = `${Math.min(100, ((G.prog || 0) / G.need) * 100)}%`;
+      bar.parentNode.classList.toggle('hot', speaking);
+    }
+    // a microphone that hears nothing at all for 20 s (muted, broken): go on, and tell the teacher
+    G.t = (G.t || 0) + dt;
+    if (!G.prog && G.t > 20) {
+      logEvent('The microphone heard nothing for 20 s', false);
+      return true;
+    }
+    return (G.prog || 0) >= G.need;
+  }
+  const voiceBar = '<span class="vmeter" title="Speak!"><i id="h-vm"></i></span>';
+
   // all the choices of one slot: { key (to own it), value, name, price, hex? }
   function lookOptions(slot) {
     const S0 = SLOTS.find((x) => x.id === slot);
@@ -2669,7 +2730,7 @@ function start() {
           Q.sayLeft -= dt;
           const el = $('h-say');
           if (el) el.textContent = Math.max(0, Math.ceil(Q.sayLeft));
-          if (Q.sayLeft <= 0) this.next(Q);
+          if (voiceTick(Q.voice, dt) || (VOICE.st !== 'on' && Q.sayLeft <= 0)) this.done(Q);
           return;
         }
         if (!Q.ready || !AV.onGround) return;
@@ -2680,15 +2741,20 @@ function start() {
             Q.phase = 'say';
             Q.cur = k;
             Q.sayLeft = Q.def.seconds || 12;
+            Q.voice = { need: 2.5, prog: 0 };
+            micStart();
             sfx.good();
             p.mesh.material = mat('#FDD835');
             burst(V(p.x, 1, p.z), ['#FDD835', '#FFFFFF'], 16, { speed: 4, up: 6 });
-            task(`${Q.items[k].label} · Say it out loud! <span class="say" id="h-say">${Math.ceil(Q.sayLeft)}</span>`, Q.items[k].say);
+            task(`${Q.items[k].label} · Say it out loud! ${voiceBar}<span class="say" id="h-say">${Math.ceil(Q.sayLeft)}</span>`, Q.items[k].say);
             logEvent(`${Q.def.title}: talking at ${Q.items[k].label}`, true);
           }
         });
       },
       next(Q) {
+        if (!voiceLocked()) this.done(Q);
+      },
+      done(Q) {
         if (Q.phase !== 'say') return;
         const k = Q.cur;
         Q.doneK.add(k);
@@ -2764,7 +2830,9 @@ function start() {
         logEvent(`Asked ${p.name}: "${Q.qa[0]}"`, true);
         sfx.click();
         lastLine = { text: Q.qa[0], she: null }; // 🔊 = how to say it (it is not read out by itself)
-        this.phase(Q, 'say', Q.def.sayTime || 6, `Say it out loud to your teacher! ${replayBtn}`, `<span class="mic">🎤</span> "${esc(Q.qa[0])}"`);
+        Q.voice = { need: 1.0, prog: 0 };
+        micStart();
+        this.phase(Q, 'say', Q.def.sayTime || 6, `Say it out loud! ${voiceBar} ${replayBtn}`, `<span class="mic">🎤</span> "${esc(Q.qa[0])}"`);
       },
       answer(Q) {
         const p = Q.cur.person;
@@ -2788,7 +2856,12 @@ function start() {
           if (el) el.textContent = Math.max(0, Math.ceil(Q.left));
           // the character finishes the sentence before we go on (at most 8 s more)
           const speaking = (Q.phase === 'listen' || Q.phase === 'answer') && talking() && Q.left > -8;
-          if (Q.left <= 0 && !speaking) this.next(Q);
+          // the kid's question: with a microphone it waits until the kid says it
+          if (Q.phase === 'say' && VOICE.st === 'on') {
+            if (voiceTick(Q.voice, dt)) this.answer(Q);
+            return;
+          }
+          if (Q.left <= 0 && !speaking) this.next(Q, true);
           return;
         }
         if (!Q.ready) return;
@@ -2816,10 +2889,12 @@ function start() {
         }
       },
       // Enter: go on to the next step
-      next(Q) {
+      next(Q, timer = false) {
         if (!Q.chat) return;
         if (Q.phase === 'listen') this.choose(Q);
-        else if (Q.phase === 'say') this.answer(Q);
+        else if (Q.phase === 'say') {
+          if (timer || !voiceLocked()) this.answer(Q);
+        }
         else if (Q.phase === 'answer') this.choose(Q);
       },
       skip(Q) {
@@ -3446,14 +3521,39 @@ function start() {
       show(Q) {
         const t = W.ladder[Q.idx];
         W.ladder.forEach((l, k) => (l.tile.material = mat(l.done ? '#7CB342' : k === Q.idx ? '#FDD835' : '#E3EAF0')));
-        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · Say it, then step on the yellow box!`, t.say);
+        Q.wait = null;
+        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · Step on the yellow box and say it!`, t.say);
       },
       count: (Q) => `${Q.idx}/${Q.max}`,
       goal: (Q) => (W.ladder[Q.idx] ? V(W.ladder[Q.idx].x, 0, LADDER.z) : null),
-      update(Q) {
+      update(Q, dt) {
         const t = W.ladder[Q.idx];
-        if (!t || !AV.onGround) return;
+        if (!t) return;
+        // on the box: it stays orange until the kid says the sentence out loud
+        if (Q.wait) {
+          Q.wait.left -= dt;
+          const el = $('h-say');
+          if (el) el.textContent = Math.max(0, Math.ceil(Q.wait.left));
+          if (voiceTick(Q.wait, dt) || (VOICE.st !== 'on' && Q.wait.left <= 0)) this.say(Q);
+          return;
+        }
+        if (!AV.onGround) return;
         if (Math.abs(AV.pos.x - t.x) < LADDER.half && Math.abs(AV.pos.z - LADDER.z) < LADDER.half) {
+          micStart();
+          Q.wait = { need: 1.2, prog: 0, left: 3 };
+          t.tile.material = mat('#F57C00');
+          sfx.click();
+          task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · 🎤 Say it out loud! ${voiceBar}<span class="say" id="h-say">3</span>`, t.say);
+        }
+      },
+      next(Q) {
+        if (Q.wait && !voiceLocked()) this.say(Q);
+      },
+      say(Q) {
+        const t = W.ladder[Q.idx];
+        if (!Q.wait || !t) return;
+        Q.wait = null;
+        {
           t.done = true;
           Q.score++;
           Q.details.push(t.verb);
@@ -3471,6 +3571,7 @@ function start() {
       },
       skip(Q) {
         Q.details.push('skipped by teacher');
+        Q.wait = null;
         Q.idx = Q.max;
         completeQuest();
       },
@@ -3503,7 +3604,7 @@ function start() {
           Q.sayLeft -= dt;
           const el = $('h-say');
           if (el) el.textContent = Math.max(0, Math.ceil(Q.sayLeft));
-          if (Q.sayLeft <= 0) this.next(Q);
+          if (voiceTick(Q.voice, dt) || (VOICE.st !== 'on' && Q.sayLeft <= 0)) this.done(Q);
           return;
         }
         if (!Q.ready || !AV.onGround) return;
@@ -3515,17 +3616,22 @@ function start() {
             Q.ready = false;
             Q.phase = 'say';
             Q.sayLeft = SAY_SECONDS;
+            Q.voice = { need: 2.0, prog: 0 };
+            micStart();
             Q.details.push(`${choice} (${it.a} vs ${it.b})`);
             S.clues[S.wi].push({ label: choice.toLowerCase() });
             sfx.good();
             ar.flash = 1;
             burst(ar.c.clone().add(V(0, 1.5, 0)), ['#FDD835', '#FFFFFF', ar.col], 24, { speed: 6, up: 8 });
-            task(`${Q.def.name} · Say it out loud! <span class="say" id="h-say">${SAY_SECONDS}</span>`, (Q.def.frame || 'I think <u>{x}</u> are better because ...').replace('{x}', esc(choice.toLowerCase())));
+            task(`${Q.def.name} · Say it out loud! ${voiceBar}<span class="say" id="h-say">${SAY_SECONDS}</span>`, (Q.def.frame || 'I think <u>{x}</u> are better because ...').replace('{x}', esc(choice.toLowerCase())));
             logEvent(`${Q.def.name}: chose "${choice}" (${it.a} vs ${it.b})`, true);
           }
         });
       },
       next(Q) {
+        if (!voiceLocked()) this.done(Q);
+      },
+      done(Q) {
         if (Q.phase !== 'say') return;
         Q.phase = '';
         Q.score++;
@@ -5209,6 +5315,7 @@ function start() {
     quest: () => (S.Q ? { type: S.Q.def.type, idx: S.Q.idx, max: S.Q.max, score: S.Q.score, done: !!S.Q.done, started: !!S.Q.started, phase: S.Q.phase, ready: S.Q.ready } : null),
     teleport: (x, z, y = 0) => placeAvatar(V(x, y, z), AV.yaw),
     enter: (wi, q = 0) => enterWorld(wi, q),
+    voice: () => ({ st: VOICE.st, lvl: VOICE.lvl, floor: VOICE.floor }),
     answer: () => {
       const Q = S.Q;
       if (!Q) return null;

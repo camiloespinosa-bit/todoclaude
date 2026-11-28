@@ -407,6 +407,12 @@ body.testing[data-layer="look"] .testbar { display: none; }
 /* phones: the "You can say" box leaves room for the OK and JUMP buttons */
 body.touch .frames { left: 2vw; transform: none; width: auto; right: 150px; max-width: none; }
 @media (orientation: portrait) { body.touch .frames { right: 2vw; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 196px); } }
+/* voice meter: fills while the kid talks (no recording) */
+.vmeter { display: none; width: 6em; height: .7em; border-radius: 999px; background: #E3EAF0; overflow: hidden; vertical-align: middle; margin: 0 .3em; box-shadow: inset 0 0 0 2px rgba(0,0,0,.06); }
+.vmeter i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width .1s linear; }
+.vmeter.hot { outline: 3px solid #FDD835; }
+body.mic-on .vmeter { display: inline-block; }
+body.mic-on .task .say { display: none; }
 </style>
 </head>
 <body>
