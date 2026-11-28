@@ -1174,7 +1174,8 @@ function start() {
       const letter = textSprite(['A', 'B', 'C'][k], { bg: inkOf(w), font: 120, w: 256, h: 220, scale: 0.45 });
       letter.position.set(x, 1.4, PADS.z + PADS.half);
       B.group.add(letter);
-      B.pads.push({ x, z: PADS.z, mesh: pad, word, flash: 0, flashColor: null, shake: 0, answer: '' });
+      word.userData.base = word.scale.clone();
+      B.pads.push({ x, z: PADS.z, mesh: pad, word, wordY: 3.4, flash: 0, flashColor: null, shake: 0, answer: '' });
       B.platforms.push({ rect: true, x, z: PADS.z, hw: PADS.half, hd: PADS.half, top: 0.3 });
     });
     const startRing = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.12, 6, 28), glow('#FFFFFF', 0.9));
@@ -1187,16 +1188,19 @@ function start() {
     B.padSign = sign;
     if (qs.some((x) => x.showcase === 'wide')) {
       const ped = new THREE.Group();
+      // a tall stage behind the stones: the scene sits above the floating answer words
       ped.position.set(PADS.xs[1], 0, PADS.z - 7.5);
-      ped.add(at(mesh(new THREE.BoxGeometry(12, 2, 4.6), '#F7FAFC'), 0, 1, 0));
-      ped.add(at(mesh(new THREE.BoxGeometry(12.2, 0.12, 4.8), w.color), 0, 2.02, 0));
+      ped.add(at(mesh(new THREE.BoxGeometry(12, 3.6, 4.6), '#F7FAFC'), 0, 1.8, 0));
+      ped.add(at(mesh(new THREE.BoxGeometry(12.2, 0.12, 4.8), w.color), 0, 3.62, 0));
       const holder = new THREE.Group();
-      holder.position.y = 2.08;
       holder.scale.setScalar(1.35);
       ped.add(holder);
       B.group.add(ped);
-      B.colliders.push({ x: PADS.xs[1] - 3.8, z: PADS.z - 7.5, r: 2.4 }, { x: PADS.xs[1], z: PADS.z - 7.5, r: 2.4 }, { x: PADS.xs[1] + 3.8, z: PADS.z - 7.5, r: 2.4 });
+      B.colliders.push({ x: PADS.xs[1] - 3.8, z: PADS.z - 7.5, r: 2.4, show: true }, { x: PADS.xs[1], z: PADS.z - 7.5, r: 2.4, show: true }, { x: PADS.xs[1] + 3.8, z: PADS.z - 7.5, r: 2.4, show: true });
       B.showcase = holder;
+      B.showPed = ped;
+      B.showY = 3.68; // still: "next to", "behind"... must not turn around
+      B.showSpin = false;
     } else if (qs.some((x) => x.showcase)) {
       const ped = new THREE.Group();
       ped.position.set(PADS.xs[1], 0, PADS.z - 5.5);
@@ -1206,8 +1210,11 @@ function start() {
       holder.position.y = 2.6;
       ped.add(holder);
       B.group.add(ped);
-      B.colliders.push({ x: PADS.xs[1], z: PADS.z - 5.5, r: 1.7 });
+      B.colliders.push({ x: PADS.xs[1], z: PADS.z - 5.5, r: 1.7, show: true });
       B.showcase = holder;
+      B.showPed = ped;
+      B.showY = 3.2;
+      B.showSpin = true;
     }
     if (qs.some((x) => x.advice)) {
       const bed = new THREE.Group();
@@ -2443,6 +2450,24 @@ function start() {
   function startQuest(i, delay = 0) {
     S.q = i;
     const def = WORLDS[S.wi].quests[i];
+    // the showcase stage is only there for its own challenge (it was in the way of the next ones)
+    if (W.showPed) {
+      const on = def.type === 'stones' && !!def.showcase;
+      W.showPed.visible = on;
+      for (const c of W.colliders) if (c.show) c.off = !on;
+      // with a scene behind the stones the answer words go lower and smaller, so they never cover it
+      const low = on && W.showSpin === false;
+      W.showY = W.showSpin === false ? 3.7 : 3.2;
+      // the signs of the zones challenge stand right behind the scene: hidden while it shows
+      if (W.zones) for (const ar of W.zones.areas) {
+        ar.sign.visible = !low;
+        if (low) ar.sub.visible = false;
+      }
+      for (const p of W.pads) {
+        p.wordY = low ? 2.2 : 3.4;
+        p.word.scale.copy(p.word.userData.base).multiplyScalar(low ? 0.7 : 1);
+      }
+    }
     const Q = { def, score: 0, max: 0, details: [], idx: 0, attempts: 0, ready: false, phase: '', started: false };
     S.Q = Q;
     const H = HANDLERS[def.type];
@@ -4744,6 +4769,7 @@ function start() {
   }
   function resolve(x, z, y) {
     for (const c of W.colliders) {
+      if (c.off) continue;
       const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = c.r + 0.5;
       if (d < m && d > 0.0001) {
         x = c.x + (dx / d) * m;
@@ -5011,12 +5037,12 @@ function start() {
         }
         if (p.shake > 0) p.shake -= dt;
         p.mesh.position.x = p.x + (p.shake > 0 ? Math.sin(t * 60) * 0.15 : 0);
-        p.word.position.y = 3.4 + Math.sin(t * 2 + k) * 0.15;
+        p.word.position.y = (p.wordY || 3.4) + Math.sin(t * 2 + k) * 0.15;
       }
       if (W.patient) W.patient.rotation.z = Math.sin(t * 1.5) * 0.08;
       if (W.showcase) {
-        W.showcase.rotation.y += dt * 0.8;
-        W.showcase.position.y = 3.2 + Math.sin(t * 2) * 0.15;
+        if (W.showSpin) W.showcase.rotation.y += dt * 0.8;
+        W.showcase.position.y = W.showY + Math.sin(t * 2) * (W.showSpin ? 0.15 : 0.06);
       }
       if (W.people) for (const npc of W.people) {
         npc.f(t);
