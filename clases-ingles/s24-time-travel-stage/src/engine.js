@@ -1897,6 +1897,7 @@ function start() {
       .sort((a, b) => a.price - b.price);
     const affordable = shop.filter((x) => x.price <= n).pop();
     const next = shop.find((x) => x.price > n);
+    const before = el.innerHTML;
     if (affordable) {
       el.innerHTML = `You can buy the <b>${esc(affordable.name)}</b>! 👕`;
       el.classList.add('on', 'ready');
@@ -1905,6 +1906,12 @@ function start() {
       el.classList.add('on');
       el.classList.remove('ready');
     } else el.classList.remove('on', 'ready');
+    // the goal shows for a few seconds when it changes, then hides (it covers the world)
+    if (el.innerHTML !== before) {
+      el.classList.remove('quiet');
+      clearTimeout(renderWallet.t);
+      renderWallet.t = setTimeout(() => el.classList.add('quiet'), 7000);
+    }
   }
   // rewards for using English (and a little for exploring)
   function earn(n, why = '') {
@@ -1982,11 +1989,16 @@ function start() {
 
   function renderQuests() {
     const qs = WORLDS[S.wi].quests;
-    $('h-quests').innerHTML = qs.map((q, i) => {
+    // short card: the mission now and what comes next (tap it to see the whole list)
+    const cnt = S.Q && S.Q.count && S.Q.max ? `<span class="cnt">${S.Q.count()}</span>` : '';
+    const now = qs[S.q], next = qs[S.q + 1];
+    const all = qs.map((q, i) => {
       const st = i < S.q ? 'done' : i === S.q ? 'now' : '';
-      const cnt = i === S.q && S.Q && S.Q.count && S.Q.max ? `<span class="cnt">${S.Q.count()}</span>` : '';
-      return `<div class="q ${st}"><span class="dot">${i < S.q ? '✓' : i + 1}</span>${q.name}${cnt}</div>`;
+      return `<div class="q ${st}"><span class="dot">${i < S.q ? '✓' : i + 1}</span>${q.name}${i === S.q ? cnt : ''}</div>`;
     }).join('');
+    $('h-quests').innerHTML = `<div class="qhead">🎯 MISSION ${Math.min(S.q + 1, qs.length)}/${qs.length}<span class="qmore">▾</span></div>
+      <div class="qshort">${now ? `<div class="q now"><span class="dot">${S.q + 1}</span>${now.name}${cnt}</div>` : ''}${next ? `<div class="qnext">Next: ${next.name}</div>` : ''}</div>
+      <div class="qall">${all}</div>`;
   }
   function renderPack() {
     const showSlots = WORLDS[S.wi].quests.some((q) => q.type === 'collect');
@@ -2227,6 +2239,28 @@ function start() {
   }
   $('b-look').addEventListener('click', openLook);
   $('btn-look-hud').addEventListener('click', () => S.mode === 'play' && openLook());
+  // the mission card opens the whole list; the ☰ button hides or shows the buttons on the right
+  $('h-quests').addEventListener('click', () => document.body.classList.toggle('quests-all'));
+  const setHudMin = (on) => {
+    document.body.classList.toggle('hud-min', on);
+    $('btn-hud').textContent = on ? '☰' : '✕';
+    $('btn-hud').title = on ? 'Show the buttons' : 'Hide the buttons';
+  };
+  try {
+    setHudMin(localStorage.getItem('ccaHudMin') === '1');
+  } catch (e) {
+    setHudMin(false);
+  }
+  $('btn-hud').addEventListener('mousedown', (e) => e.preventDefault());
+  $('btn-hud').addEventListener('click', () => {
+    const on = !document.body.classList.contains('hud-min');
+    setHudMin(on);
+    try {
+      localStorage.setItem('ccaHudMin', on ? '1' : '0');
+    } catch (e) {
+      /* private mode */
+    }
+  });
   $('btn-look-end').addEventListener('click', () => S.mode === 'finale' && openLook());
   $('lk-done').addEventListener('click', closeLook);
   $('lk-tabs').addEventListener('click', (e) => {
