@@ -899,7 +899,7 @@ function start() {
     const w = WORLDS[wi];
     const g = new THREE.Group();
     const types = w.quests.map((q) => q.type);
-    const B = { def: w, group: g, colliders: [], platforms: [], pickups: [], pads: [], zones: null, opin: null, ladder: [], npcs: [], crystals: [], tramps: [], updaters: [] };
+    const B = { def: w, group: g, decor: [], colliders: [], platforms: [], pickups: [], pads: [], zones: null, opin: null, ladder: [], npcs: [], crystals: [], tramps: [], updaters: [] };
 
     // island
     g.add(at(mesh(new THREE.CylinderGeometry(42, 41, 2, 32), w.ground), 0, -1, 0));
@@ -976,6 +976,7 @@ function start() {
         d.position.set(x, 0, z);
         d.rotation.y = -a + Math.PI / 2;
         g.add(d);
+        B.decor.push(d);
         B.colliders.push({ x, z, r: big ? 2.6 : 1.1 });
       }
     }
@@ -983,6 +984,7 @@ function start() {
       const wm = windmill();
       wm.position.set(33, 0, 20);
       g.add(wm);
+      B.decor.push(wm);
       B.colliders.push({ x: 33, z: 20, r: 2.2 });
       B.updaters.push((t) => (wm.userData.blades.rotation.z = t * 0.8));
     }
@@ -990,6 +992,7 @@ function start() {
       const ft = fountain();
       ft.position.set(-33, 0, -2);
       g.add(ft);
+      B.decor.push(ft);
       B.colliders.push({ x: -33, z: -2, r: 2.6 });
       for (let k = 0; k < 6; k++) {
         const b = butterfly(['#F57C00', '#FDD835', '#E91E63'][k % 3]);
@@ -1863,6 +1866,7 @@ function start() {
       scene.remove(W.group);
       W.group.traverse((o) => o.geometry && o.geometry !== starGeo && o.geometry !== partGeo && o.geometry.dispose());
     }
+    faded = new Set();
     W = buildWorld(wi);
     scene.add(W.group);
     applyAtmosphere(WORLDS[wi]);
@@ -5102,6 +5106,58 @@ function start() {
     camRig.target.lerp(wantT, k);
     camera.position.copy(camRig.pos);
     camera.lookAt(camRig.target);
+    seeThrough(dt);
+  }
+
+  // trees, houses and the windmill between the camera and the kid turn see-through
+  const fadeRay = new THREE.Raycaster();
+  const fadeMats = new Map();
+  let fadeT = 0;
+  let faded = new Set();
+  function fadeOf(m) {
+    if (!fadeMats.has(m)) {
+      const f = m.clone();
+      f.transparent = true;
+      f.opacity = 0.22;
+      f.depthWrite = false;
+      fadeMats.set(m, f);
+    }
+    return fadeMats.get(m);
+  }
+  function setFaded(d, on) {
+    d.traverse((o) => {
+      if (!o.isMesh) return;
+      if (on && !o.userData.solid) {
+        o.userData.solid = o.material;
+        o.material = fadeOf(o.material);
+      } else if (!on && o.userData.solid) {
+        o.material = o.userData.solid;
+        o.userData.solid = null;
+      }
+    });
+  }
+  function seeThrough(dt) {
+    fadeT -= dt;
+    if (fadeT > 0 || !W || !W.decor || !W.decor.length) return;
+    fadeT = 0.12;
+    const now = new Set();
+    if (avatarHolder.visible && (S.mode === 'play' || S.mode === 'talk' || S.mode === 'look')) {
+      for (const h of [0.6, 1.6, 2.6]) {
+        const to = AV.pos.clone().add(V(0, h, 0));
+        const dir = to.clone().sub(camera.position);
+        const dist = dir.length();
+        fadeRay.set(camera.position, dir.normalize());
+        fadeRay.far = dist - 0.4;
+        for (const hit of fadeRay.intersectObjects(W.decor, true)) {
+          let o = hit.object;
+          while (o && !W.decor.includes(o)) o = o.parent;
+          if (o) now.add(o);
+        }
+      }
+    }
+    for (const d of faded) if (!now.has(d)) setFaded(d, false);
+    for (const d of now) if (!faded.has(d)) setFaded(d, true);
+    faded = now;
   }
 
   // ---------- Loop ----------
@@ -5316,6 +5372,7 @@ function start() {
     teleport: (x, z, y = 0) => placeAvatar(V(x, y, z), AV.yaw),
     enter: (wi, q = 0) => enterWorld(wi, q),
     voice: () => ({ st: VOICE.st, lvl: VOICE.lvl, floor: VOICE.floor }),
+    faded: () => faded.size,
     answer: () => {
       const Q = S.Q;
       if (!Q) return null;
