@@ -21,6 +21,7 @@ const targets = [
   { entry: 'src/games/b2.js', template: 'src/game.html', out: 'Bloque2_MyWorld.html', title: 'My World', site: 'my-world.html' },
   { entry: 'src/games/b3.js', template: 'src/game.html', out: 'Bloque3_MyStories.html', title: 'My Stories', site: 'my-stories.html' },
   { entry: 'src/games/b5.js', template: 'src/game.html', out: 'Bloque5_IAmReady.html', title: 'I Am Ready', site: 'i-am-ready.html' },
+  { entry: 'src/games/b5c.js', template: 'src/game.html', out: 'Bloque5_ConnectCity.html', title: 'Connect City', site: 'connect-city.html' },
   { entry: 'src/main.js', template: 'src/template.html', out: 'S24_TimeTravelStage_v1.html' },
   { entry: 'src/admin.js', template: 'src/admin.html', out: 'Panel_Profe.html', site: 'profe.html', noArtifact: true },
 ];
@@ -29,7 +30,7 @@ const targets = [
 // no teacher panel). The kids' links keep opening the normal juegos/ files.
 const BETA = process.env.BETA === '1';
 const only = process.argv.slice(2);
-const ids = (t) => (t.entry.match(/games\/(b\d+)\.js/) || [])[1];
+const ids = (t) => (t.entry.match(/games\/(b\d+\w*)\.js/) || [])[1];
 for (const t of targets) {
   if (BETA && (!t.site || t.noArtifact)) continue;
   if (only.length && !only.includes(ids(t)) && !only.includes(t.site)) continue;
