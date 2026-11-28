@@ -61,6 +61,11 @@ async function solveRounds(page, type, { wrongFirst = false, shot = null } = {})
     if (shot && i === 0) await page.screenshot({ path: join(OUT, shot) });
     const a = await answer(page);
     await tpTo(page, a);
+    // the track waits until the kid says the sentence (no microphone here: Enter = said it)
+    if (type === 'ladder') {
+      await wait(400);
+      await page.keyboard.press('Enter');
+    }
     await wait(type === 'ladder' ? 500 : 2400);
   }
   return page.waitForFunction((t) => { const q = window.__TTS.quest(); return !q || q.type !== t || q.done; }, type, { timeout: 8000 }).then(() => true, () => false);
