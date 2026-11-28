@@ -64,6 +64,36 @@ a.game span { font-weight: 500; font-size: .9rem; color: var(--muted); }
 .run table { border-collapse: collapse; width: 100%; margin-top: 6px; }
 .run td { padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .run td.n { text-align: right; white-space: nowrap; font-weight: 700; }
+.rv-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 8px; }
+.rv-tools > div { min-width: 180px; }
+.rv-next { background: #FFF8E1; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+.rv-next h3 { margin: 0 0 6px; font-size: 1rem; }
+.rv-next ol { margin: 0; padding-left: 20px; }
+.rv-next li { margin: 6px 0; }
+.rv-next .sent { display: block; color: var(--muted); font-size: .9rem; }
+.rv-wrap { overflow-x: auto; margin-top: 12px; }
+table.rv { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .92rem; }
+table.rv th { text-align: left; color: var(--muted); font-weight: 600; font-size: .82rem; padding: 6px; border-bottom: 2px solid var(--line); }
+table.rv td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.rv td.n { text-align: right; white-space: nowrap; }
+table.rv .meta { color: var(--muted); font-size: .82rem; }
+table.rv .rv-gm { display: none; }
+@media (max-width: 600px) {
+  table.rv { min-width: 0; }
+  table.rv, table.rv tbody, table.rv tr, table.rv td { display: block; }
+  table.rv tr:first-child, table.rv .rv-g { display: none; }
+  table.rv .rv-gm { display: block; }
+  table.rv tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.rv td { border: 0; padding: 2px 0; }
+  table.rv td.n { text-align: left; }
+  table.rv td[data-l] { display: inline-block; margin-right: 14px; }
+  table.rv td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: .82rem; }
+}
+table.rv .bar { display: inline-block; width: 64px; height: 8px; border-radius: 99px; background: var(--line); vertical-align: middle; margin-right: 6px; overflow: hidden; }
+table.rv .bar i { display: block; height: 100%; }
+.rv-kids { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.rv-kid { background: var(--soft); border-radius: 12px; padding: 8px 12px; font-size: .92rem; }
+.rv-kid.late { background: #FFEBEE; }
 #report { position: fixed; inset: 0; background: var(--bg); overflow: auto; z-index: 10; padding: 16px; }
 .rp-bar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .rp { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 6px 20px rgba(29,63,84,.10); }
@@ -170,6 +200,18 @@ a.game span { font-weight: 500; font-size: .9rem; color: var(--muted); }
       </div>
       <div class="cb" style="margin-top:12px"><button class="btn big" id="rp-go" type="button">Ver informe</button></div>
       <p class="note" style="margin-top:10px">Sale de las partidas guardadas en el historial. Puedes escribir tu comentario y luego imprimirlo o guardarlo como PDF.</p>
+    </section>
+
+    <section style="margin-top:20px">
+      <div class="hh"><h2>Repaso por tema</h2><div class="cb"><button class="btn" id="rv-reload" type="button">Actualizar</button></div></div>
+      <p class="note">Cada frase de los retos Stones y Zones, por niño. Cuenta solo la primera respuesta de cada vez que la ve. <b>Dominada</b>: la acertó a la primera en 3 juegos distintos, repartidos en al menos 4 días. Si falla, vuelve a empezar.</p>
+      <div class="rv-tools">
+        <div><label for="rv-kid">Niño</label><select id="rv-kid"><option value="all">Todos</option><option value="0">Jerónimo</option><option value="1">Luciana</option></select></div>
+      </div>
+      <p class="msg" id="rv-msg">Cargando...</p>
+      <div id="rv-kids" class="rv-kids"></div>
+      <div id="rv-next"></div>
+      <div class="rv-wrap"><table class="rv" id="rv-table" hidden></table></div>
     </section>
 
     <section style="margin-top:20px">

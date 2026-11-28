@@ -46,6 +46,17 @@ Privacidad: los mensajes van cifrados con el código de clase y sin nombres (p0 
 3. Listo: cada partida se guarda (avance y resultados) y el Panel del profe muestra el "Historial de partidas" con CSV.
 Las tablas quedan cerradas a la llave pública; la página solo usa 3 funciones (guardar, continuar, historial). El historial pide el token del profe, que sale de la clave del profe. No se guardan nombres (0 = Jerónimo, 1 = Luciana).
 
+## Motor de repaso (repetición espaciada)
+Apagado en los juegos de los niños. Se prende con `?repaso=1` en cualquier juego (también en modo prueba) y siempre está prendido en las compilaciones beta. `?repaso=0` lo apaga en una beta.
+- **Qué guarda:** cada frase de los retos Stones y Zones, por niño. Cuenta solo la primera respuesta de cada vez que la ve (si se equivoca y luego acierta, cuenta como error).
+- **Cajas:** acertar a la primera sube la frase una caja, fallar la devuelve a la caja 0. Solo sube si ya le tocaba (acertar dos veces el mismo día no cuenta doble). Días hasta que vuelve: caja 0 = el próximo juego, 1 = 1 día, 2 = 3 días, 3 = 7 días, 4 = 16 días, 5 = 35 días. Son un punto de partida: ajustarlos con los datos reales.
+- **Dominada:** caja 3 o más (acertó a la primera en 3 juegos distintos, repartidos en al menos 4 días).
+- **En el juego:** al empezar (no al continuar), si hay frases para hoy de cualquier bloque, sale "Warm-up Review" como primer reto del primer mundo, con hasta 5 frases. Dentro de cada reto, las frases que le tocan salen primero, luego las nuevas.
+- **Base de datos:** correr `supabase/repaso.sql` en Supabase (también está al final de `saga.sql`). Sin ella el repaso funciona igual en el dispositivo y se sube cuando haya conexión.
+- **Panel:** sección "Repaso por tema": acierto a la primera por tema, frases para hoy, dominadas, última vez que repasó cada niño (en rojo si pasó más de una semana) y "Para empezar la próxima clase" (los 3 temas más débiles con las frases que más fallaron).
+- **Prueba:** `node test/verify_review.mjs` (lógica, juego en computador y celular, panel).
+- **Código:** `src/review.js` (cajas y copia en el dispositivo), `src/review-report.js` (resumen del panel), ganchos en `src/engine.js` (buscar `reviewMark`, `reviewOrder`, `setWarmup`).
+
 ## Cámaras
 Tecla `C` o el botón de la cámara: Normal, Aerial (desde arriba), Side (lateral) y Close (cerca). Las flechas siempre siguen la pantalla.
 

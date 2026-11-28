@@ -8,6 +8,7 @@ import { joinRoom, newRoomCode, PUBLIC_BROKERS, SAGA_SUPABASE } from './net.js';
 import { openTeacher, signPass, checkPass, teacherToken } from './pass.js';
 import { DB } from './db.js';
 import { makeWallet } from './wallet.js';
+import { makeReview, itemId, prioritize, payloadOf, asStone } from './review.js';
 import { SLOTS, ITEMS, SKINS, PAID_COLORS, GOLD, STYLES, styleKey, styleOf, defaultLook, colorName } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,9 @@ const TEST_ASKED = params.has('prueba');
 // beta builds (gimnasiodelcerebro.co/juegos/beta/) carry a BETA badge
 // eslint-disable-next-line no-undef
 const BETA = typeof __BETA__ !== 'undefined' && !!__BETA__;
+// Review engine (spaced repetition, src/review.js): beta builds, or any build with ?repaso=1.
+// Off in the kids' games until the teacher says so (?repaso=0 turns it off in a beta).
+const REVIEW_ON = params.get('repaso') === '0' ? false : BETA || params.has('repaso');
 const TALK_SECONDS = clamp(parseInt(params.get('t'), 10) || 60, 3, 600);
 const SAY_SECONDS = 10;
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
@@ -91,7 +95,7 @@ let renderer = null;
 export function runGame(cfg) {
   GAME = cfg;
   PLAYERS = cfg.players || DEFAULT_PLAYERS;
-  WORLDS = cfg.worlds.map((w) => ({ theme: w.key, ...w }));
+  WORLDS = cfg.worlds.map((w) => ({ theme: w.key, ...w, baseQuests: w.quests }));
   document.title = cfg.title || document.title;
   const setText = (id, v) => { const el = $(id); if (el && v != null) el.innerHTML = v; };
   setText('t-brand', cfg.brand);
@@ -1886,6 +1890,46 @@ function start() {
     AV.model.root.rotation.y = AV.yaw;
   }
 
+  // ---------- Review engine (spaced repetition of the sentences the kid answers) ----------
+  const REVIEWS = {};
+  function reviewFor(p) {
+    if (!REVIEW_ON || p == null) return null;
+    if (!REVIEWS[p]) {
+      REVIEWS[p] = NET.test ? makeReview(`test${p}`, () => false) : makeReview(p, () => WEB && NET.unlocked && !params.has('nodb'));
+      REVIEWS[p].sync();
+    }
+    return REVIEWS[p];
+  }
+  const reviewText = (it) => it.s || it.p || '';
+  const reviewIdOf = (it) => it._rid || itemId(GAME.id, reviewText(it));
+  // order a challenge's sentences: the ones due for review first, then new ones, then the rest
+  function reviewOrder(bank) {
+    const R = reviewFor(S.player);
+    return R ? prioritize(bank, reviewIdOf, R.items, Date.now()) : shuffle(bank);
+  }
+  // the first answer of a sentence (kind: 's' stones, 'z' zones)
+  function reviewMark(Q, it, kind, correct) {
+    const R = reviewFor(S.player);
+    if (!R || !reviewText(it) || Q.def.dress) return;
+    if (it._rid) return R.mark({ id: it._rid, g: it._g, t: it._t, q: it._q }, correct);
+    R.mark({
+      id: reviewIdOf(it), g: GAME.id, t: Q.def.short || Q.def.name, q: Q.def.name,
+      it: it.p ? null : payloadOf(kind, it, Q.def.labels),
+    }, correct);
+  }
+  // the warm-up at the start of the first world: up to 5 sentences due today, from any game
+  function setWarmup(entries) {
+    WORLDS.forEach((w) => (w.quests = w.baseQuests));
+    S.warmup = null;
+    if (!REVIEW_ON || !entries || !entries.length) return;
+    const bank = entries.map(asStone);
+    S.warmup = entries;
+    WORLDS[0].quests = [
+      { type: 'stones', name: 'Warm-up Review', short: 'Review', title: 'Warm-up Review', review: true, showcase: true, bank, count: bank.length },
+      ...WORLDS[0].baseQuests,
+    ];
+  }
+
   // ---------- Crystal wallet (crystals are money: they buy clothes in "My Look") ----------
   const WALLETS = {};
   function walletFor(p) {
@@ -2084,7 +2128,8 @@ function start() {
     $('b-resume').classList.toggle('on', !!sv);
     if (!sv) return;
     const w = WORLDS[sv.wi];
-    const q = w && w.quests[sv.q];
+    // with a warm-up the first world has one challenge more at the start
+    const q = w && (sv.warmup && sv.wi === 0 ? sv.q === 0 ? { name: 'Warm-up Review' } : w.baseQuests[sv.q - 1] : w.baseQuests[sv.q]);
     $('b-rinfo').innerHTML = `You were in <b>${esc(w ? w.name : '')}</b>${q ? ` · ${esc(q.name)}` : ''}.`;
   }
   function snapshot(q) {
@@ -2093,6 +2138,7 @@ function start() {
       where: `${WORLDS[S.wi].name}${WORLDS[S.wi].quests[q] ? ` · ${WORLDS[S.wi].quests[q].name}` : ''}`,
       results: S.results, stars: S.stars, clues: S.clues, crystals: S.crystals, crystalsMax: S.crystalsMax,
       met: S.met, events: S.events.slice(-30), lastTalkWi: S.lastTalkWi,
+      warmup: S.warmup || null,
     };
   }
   function saveProgress(q) {
@@ -2464,6 +2510,10 @@ function start() {
     AV.wear = [];
     walletFor(S.player);
     setAvatar(S.player);
+    {
+      const R = reviewFor(S.player);
+      setWarmup(resume ? resume.warmup : jump || !R ? null : R.due());
+    }
     if (resume && WORLDS[resume.wi]) {
       const fit = (a, d) => Array.from({ length: n }, (x, i) => (a && a[i] != null ? a[i] : d()));
       S.results = fit(resume.results, () => []);
@@ -3329,7 +3379,7 @@ function start() {
       start(Q) {
         let bank = typeof Q.def.bank === 'function' ? Q.def.bank(S.met[S.wi] || []) : Q.def.bank;
         bank = (bank || []).filter(Boolean);
-        Q.list = shuffle(bank).slice(0, Q.def.count).map((x) => ({ ...x, opts: shuffle(x.a) }));
+        Q.list = (Q.def.review ? bank : reviewOrder(bank)).slice(0, Q.def.count).map((x) => ({ ...x, opts: shuffle(x.a) }));
         Q.max = Q.list.length;
         if (W.padSign) W.padSign.userData.draw(Q.def.title.toUpperCase(), inkOf(WORLDS[S.wi]));
         if (!Q.max) return completeQuest();
@@ -3338,9 +3388,10 @@ function start() {
       load(Q) {
         const it = Q.list[Q.idx];
         W.pads.forEach((p, k) => {
-          p.answer = it.opts[k];
+          // a review sentence from a two-zone challenge has two answers: the third stone stays empty
+          p.answer = it.opts[k] || '';
           p.word.userData.draw(p.answer, '#1D3F54');
-          p.mesh.material = mat(WORLDS[S.wi].light);
+          p.mesh.material = mat(p.answer ? WORLDS[S.wi].light : '#E3EAF0');
         });
         if (W.showcase) {
           while (W.showcase.children.length) W.showcase.remove(W.showcase.children[0]);
@@ -3353,7 +3404,9 @@ function start() {
         }
         // a new challenge while still standing on a stone: back to the start circle (no surprise answer)
         if (W.pads.some((p) => Math.abs(AV.pos.x - p.x) < PADS.half && Math.abs(AV.pos.z - p.z) < PADS.half)) backToStart(PADS.start);
-        const lab = `${Q.def.title} ${Q.idx + 1} / ${Q.max} · Step on the right answer!`;
+        const lab = Q.def.review
+          ? `🔁 ${Q.def.title} ${Q.idx + 1} / ${Q.max} · ${esc(it._q || '')} · Step on the right answer!`
+          : `${Q.def.title} ${Q.idx + 1} / ${Q.max} · Step on the right answer!`;
         const s = Q.def.advice ? `The patient says: <i>"${esc(it.p)}"</i>` : esc(it.s).replace('___', '<u>&nbsp;?&nbsp;</u>');
         task(Q.def.advice ? `${lab} ${replayBtn}` : lab, s, optsHTML(it.opts));
         if (Q.def.advice) npcSay(it.p);
@@ -3363,7 +3416,7 @@ function start() {
       goal: () => PADS.start,
       update(Q) {
         if (!Q.ready || !AV.onGround) return;
-        const onPad = W.pads.findIndex((p) => Math.abs(AV.pos.x - p.x) < PADS.half && Math.abs(AV.pos.z - p.z) < PADS.half);
+        const onPad = W.pads.findIndex((p) => p.answer && Math.abs(AV.pos.x - p.x) < PADS.half && Math.abs(AV.pos.z - p.z) < PADS.half);
         if (onPad >= 0) this.step(Q, onPad);
       },
       step(Q, k) {
@@ -3372,6 +3425,7 @@ function start() {
         Q.ready = false;
         Q.attempts++;
         logEvent(`${Q.def.title}: "${it.s || it.p}" → ${pad.answer}`, pad.answer === it.a[0]);
+        if (Q.attempts === 1) reviewMark(Q, it, 's', pad.answer === it.a[0]);
         if (pad.answer === it.a[0]) {
           if (Q.attempts === 1) Q.score++;
           sfx.good();
@@ -3382,7 +3436,7 @@ function start() {
           if (Q.def.advice) {
             $('h-ts').innerHTML = `<i>"${esc(it.p)}"</i> → <u>${esc(it.a[0])}</u>`;
             if (W.patient) burst(W.patient.getWorldPosition(new THREE.Vector3()).add(V(0, 1.5, 0)), ['#E91E63', '#FFFFFF'], 14, { speed: 3, up: 5 });
-          } else $('h-ts').innerHTML = esc(it.s).replace('___', `<u>${esc(it.a[0])}</u>`);
+          } else $('h-ts').innerHTML = esc(it.s).replace('___', `<u>${esc(it.ans || it.a[0])}</u>`);
           if (Q.def.dress && it.wear) {
             // the traveler puts it on, then the kid says it
             AV.wear = [...new Set([...(AV.wear || []), it.wear])];
@@ -3433,7 +3487,7 @@ function start() {
     zones: {
       start(Q) {
         const bank = Q.def.bank;
-        const a = shuffle(bank.filter((x) => x.z === 0)), b = shuffle(bank.filter((x) => x.z === 1));
+        const a = reviewOrder(bank.filter((x) => x.z === 0)), b = reviewOrder(bank.filter((x) => x.z === 1));
         const half = Math.ceil(Q.def.count / 2);
         Q.list = shuffle([...a.slice(0, half), ...b.slice(0, Q.def.count - half)]).map((x) => {
           if (!x.labels || Math.random() < 0.5) return x;
@@ -3480,6 +3534,7 @@ function start() {
         Q.ready = false;
         Q.attempts++;
         logEvent(`${Q.def.name}: "${it.s}" → ${labels[k]}`, k === it.z);
+        if (Q.attempts === 1) reviewMark(Q, it, 'z', k === it.z);
         if (k === it.z) {
           if (Q.attempts === 1) Q.score++;
           if (it.ans) $('h-ts').innerHTML = esc(it.s).replace('___', `<u>${esc(it.ans)}</u>`);
@@ -5199,7 +5254,7 @@ function start() {
       for (const [k, p] of W.pads.entries()) {
         if (p.flash > 0) {
           p.flash -= dt;
-          if (p.flash <= 0) p.mesh.material = mat(S.Q && S.Q.def.type === 'stones' && !S.Q.done ? WORLDS[S.wi].light : '#E3EAF0');
+          if (p.flash <= 0) p.mesh.material = mat(S.Q && S.Q.def.type === 'stones' && !S.Q.done && p.answer ? WORLDS[S.wi].light : '#E3EAF0');
           else p.mesh.material = mat(p.flashColor);
         }
         if (p.shake > 0) p.shake -= dt;

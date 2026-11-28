@@ -44,6 +44,17 @@ export const DB = {
   wallet(player, { op, amount = 0, item = null, price = 0, look = null }) {
     return rpc('saga_wallet', { p_player: player, p_op: op, p_amount: amount, p_item: item, p_price: price, p_look: look }, 8000);
   },
+  // review engine (supabase/repaso.sql): first answers of each sentence, and the device copy
+  reviewPut(player, rows) {
+    return rpc('saga_review_put', { p_player: player, p_rows: rows }, 10000);
+  },
+  reviewGet(player) {
+    return rpc('saga_review_get', { p_player: player }, 8000);
+  },
+  // teacher only: every tracked sentence of every kid (the panel groups them by topic)
+  reviewItems(token) {
+    return rpc('saga_review_items', { p_token: token }, 15000);
+  },
   // teacher only: token derived from the teacher key (see teacherToken in pass.js)
   history(token, days = 365) {
     return rpc('saga_history', { p_token: token, p_days: days }, 15000);

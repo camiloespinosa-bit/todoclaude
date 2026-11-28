@@ -2,6 +2,7 @@
 // copy or send the kids' link, and open the live view of a class.
 import { openTeacher, signPass, checkPass, cleanKey, teacherToken } from './pass.js';
 import { DB } from './db.js';
+import { summarize } from './review-report.js';
 import { ITEMS } from './looks.js';
 import { joinRoom, newRoomCode, PUBLIC_BROKERS, SAGA_SUPABASE } from './net.js';
 
@@ -87,6 +88,7 @@ async function login(key, remember) {
   token = await teacherToken(key);
   loadHistory();
   loadNotes();
+  loadReview();
   return true;
 }
 
@@ -228,6 +230,51 @@ $('rp-go').addEventListener('click', async () => {
 $('rp-close').addEventListener('click', () => ($('report').hidden = true));
 $('rp-print').addEventListener('click', () => window.print());
 $('hi-reload').addEventListener('click', loadHistory);
+
+// ---------- review by topic (spaced repetition, supabase/repaso.sql) ----------
+let reviewRows = [];
+const rvPct = (x) => (x == null ? '·' : `${Math.round(x * 100)}%`);
+const accColor = (x) => (x == null ? 'var(--line)' : x >= 0.8 ? 'var(--green)' : x >= 0.6 ? 'var(--orange)' : 'var(--red)');
+const ago = (t) => {
+  if (!t) return 'nunca';
+  const d = Math.floor((Date.now() - t) / 864e5);
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
+};
+async function loadReview() {
+  if (!token) return;
+  $('rv-msg').className = 'msg';
+  $('rv-msg').textContent = 'Cargando...';
+  const r = await DB.reviewItems(token);
+  if (!r.ok) {
+    reviewRows = [];
+    renderReview();
+    $('rv-msg').className = 'msg bad';
+    $('rv-msg').textContent = r.status === 404 || r.status === 400
+      ? 'El repaso todavía no está activado en la base de datos (falta correr supabase/repaso.sql en Supabase).'
+      : r.status === 0 ? 'No hay conexión con la base de datos. Revisa internet y pulsa Actualizar.' : `La base de datos respondió con un error (${r.status}).`;
+    return;
+  }
+  reviewRows = r.data || [];
+  renderReview();
+}
+function renderReview() {
+  const kid = $('rv-kid').value;
+  const { topics, next, kids } = summarize(reviewRows, kid);
+  const who = (p) => esc(PLAYERS[p] || `Jugador ${p + 1}`);
+  $('rv-msg').className = 'msg';
+  $('rv-msg').textContent = reviewRows.length
+    ? `${topics.length} temas · ${topics.reduce((a, t) => a + t.items, 0)} frases con respuestas.`
+    : 'Todavía no hay respuestas. Se llenan cuando los niños juegan con el repaso activado.';
+  $('rv-kids').innerHTML = kids.map((k) => `<div class="rv-kid${k.late ? ' late' : ''}"><b>${who(k.player)}</b> · repasó ${ago(k.last)} · ${k.due} frases para hoy</div>`).join('');
+  $('rv-next').innerHTML = next.length
+    ? `<div class="rv-next"><h3>Para empezar la próxima clase (5 minutos)</h3><ol>${next.map((t) => `<li><b>${esc(t.topic)}</b> · ${esc(gameOf(t.game).name)} · ${rvPct(t.acc)} a la primera${t.sentences.map((x) => `<span class="sent">"${esc(x.sentence)}" · falló ${x.wrong} ${x.wrong === 1 ? 'vez' : 'veces'}${kid === 'all' ? ` (${x.players.map(who).join(', ')})` : ''}</span>`).join('')}</li>`).join('')}</ol></div>`
+    : '';
+  const tb = $('rv-table');
+  tb.hidden = !topics.length;
+  tb.innerHTML = `<tr><th>Tema</th><th class="rv-g">Juego</th><th class="n">Frases</th><th>Acierto a la primera</th><th class="n">Para hoy</th><th class="n">Dominadas</th><th>Última vez</th></tr>${topics.map((t) => `<tr><td><b>${esc(t.topic)}</b>${t.quest && t.quest !== t.topic ? `<div class="meta">${esc(t.quest)}</div>` : ''}<div class="meta rv-gm">${esc(gameOf(t.game).name)}</div></td><td class="rv-g">${esc(gameOf(t.game).name)}</td><td class="n" data-l="Frases">${t.items}</td><td data-l="A la primera"><span class="bar"><i style="width:${t.acc == null ? 0 : Math.round(t.acc * 100)}%;background:${accColor(t.acc)}"></i></span>${rvPct(t.acc)} <span class="meta">(${t.seen - t.wrong}/${t.seen})</span></td><td class="n" data-l="Para hoy">${t.due}</td><td class="n" data-l="Dominadas">${t.mastered}/${t.items}</td><td data-l="Última vez">${ago(t.last)}</td></tr>`).join('')}`;
+}
+$('rv-reload').addEventListener('click', loadReview);
+$('rv-kid').addEventListener('change', renderReview);
 $('hi-csv').addEventListener('click', () => (runs.length ? historyCSV() : loadHistory()));
 
 // keep a copy of "this class is open until ..." on the live channel, so a kid who types the
@@ -403,4 +450,4 @@ $('logout').addEventListener('click', () => {
 })();
 
 // for tests
-window.__ADMIN = { checkPass, codes: () => codes };
+window.__ADMIN = { checkPass, codes: () => codes, review: (rows) => { reviewRows = rows; renderReview(); } };

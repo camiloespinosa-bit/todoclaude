@@ -30,13 +30,14 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - Base de datos (Supabase, mismo proyecto de /reservas): historial de partidas, cofre de cristales por niño, notas de prueba. No se guardan nombres (0 = Jero, 1 = Luciana).
 - Panel del profe: `juegos/profe.html` (crear códigos y enlaces, ver en vivo, historial, CSV, informe para padres, probar juegos, notas de prueba).
 - Modo prueba (`?prueba=1`, necesita la clave del profe en el dispositivo): partida y cristales aparte, 🧭 saltar a cualquier reto, 📝 dejar notas. Las notas abiertas se leen con la función `saga_notes_open`.
+- Motor de repaso (repetición espaciada, hecho el 28 nov 2026, apagado para los niños): se prende con `?repaso=1` o en beta. Guarda cada frase de Stones y Zones por niño, la devuelve según cajas (0, 1, 3, 7, 16, 35 días), abre el juego con un "Warm-up Review" y el panel muestra "Repaso por tema". Falta correr `supabase/repaso.sql` en Supabase. Detalle en el README de `s24-time-travel-stage`.
 - Beta: los juegos nuevos salen primero en `juegos/beta/`; pasan a `juegos/` cuando el profe dice "pásalo a los niños".
 
 ## 3. Código y cómo se publica
 - El código fuente NO está en `main` (main es el sitio web). Está en la rama `claude/install-claude-council-skill-gkkqke`, carpeta `clases-ingles/s24-time-travel-stage/`:
-  - `src/engine.js` (motor), `src/games/b1.js` … `b5.js` y `b5c.js` (Connect City) (contenido de cada bloque), `src/looks.js` (My Look), `src/admin.js` (panel), `src/pass.js` (firmas), `src/db.js`, `supabase/saga.sql` y `supabase/notas.sql`.
+  - `src/engine.js` (motor), `src/games/b1.js` … `b5.js` y `b5c.js` (Connect City) (contenido de cada bloque), `src/looks.js` (My Look), `src/admin.js` (panel), `src/pass.js` (firmas), `src/db.js`, `src/review.js` y `src/review-report.js` (motor de repaso), `supabase/saga.sql`, `supabase/notas.sql` y `supabase/repaso.sql`.
   - Compilar: `npm install` y `node build.mjs` (escribe `juegos/*.html`). Beta: `BETA=1 node build.mjs b5` (solo escribe en `juegos/beta/`). Ojo: `node build.mjs` también escribe `juegos/i-am-ready.html`; ese archivo no se publica mientras el Bloque 5 completo siga en beta.
-  - Pruebas: `test/verify_b1.mjs` (Me Town), `test/verify.mjs` (Time Travel), `test/verify_mates.mjs` (dos niños en línea). Necesitan la clave del profe en `PROFE_KEY` para la parte del profe; sin ella, usar una compilación de prueba con una clave temporal (nunca publicarla).
+  - Pruebas: `test/verify_b1.mjs` (Me Town), `test/verify.mjs` (Time Travel), `test/verify_mates.mjs` (dos niños en línea), `test/verify_review.mjs` (motor de repaso). Necesitan la clave del profe en `PROFE_KEY` para la parte del profe; sin ella, usar una compilación de prueba con una clave temporal (nunca publicarla).
 - Publicar: rama nueva desde el `main` más reciente, copiar SOLO los archivos de los juegos que cambiaron (`juegos/me-town.html`, `my-world.html`, `my-stories.html`, `time-travel.html`, `connect-city.html`, `profe.html`, `beta/...`), abrir PR, el profe hace el merge y luego se verifica en GitHub.
 - Clave del profe: la de ahora empieza con `PUB = "BNW1yN2F..."` en `src/pass.js`, y su huella en Supabase empieza con `311384da...`. Cualquier otro valor es de la clave anterior, que ya no sirve: antes de compilar, comprobar que `pass.js` tiene el valor de arriba. La clave misma nunca va al repositorio.
 - No tocar ni sobrescribir: `juegos/lab.html`, `juegos/lab-data.js`, `juegos/progreso.html`, `juegos/what-if.html`, y conservar el enlace "English Lab" en `juegos/index.html`.
@@ -49,6 +50,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 
 ## 5. Pendientes conocidos
 - Bloque 5 completo (I Am Ready) queda en beta para otro curso; los niños usan Connect City.
+- Piloto con colegios (calendario A, enero y febrero de 2027): hecho el motor de repaso. Falta: correr `supabase/repaso.sql`, que el profe lo pruebe con `?repaso=1`, lista de estudiantes por curso (hoy el sistema es para 2 niños: jugador 0 y 1), vista de grupo en el panel, banco de preguntas por grado, prueba corta al inicio y al final, autorización de los padres (Ley 1581 de 2012, que la revise un abogado).
 - Probar el medidor de voz en la casa de los niños (ruido de fondo, celulares).
 - Informe final para la mamá con videos de clase: falta que el profe comparta la carpeta de Drive.
 - Exámenes orales finales de los 5 bloques: `clases-ingles/examenes-orales/` en la rama de trabajo.
@@ -92,4 +94,4 @@ Conversación del 28 de noviembre de 2026. Son ideas, no tareas: el profe decide
 - 7° a 11°: estética menos infantil, problemas más difíciles, decisiones en la historia, retos en equipo. Base: teoría de la autodeterminación (Deci y Ryan): autonomía, competencia y conexión con otros.
 
 ### Primer paso sugerido
-Repetición espaciada de los retos fallados más un reporte por tema en el panel: no necesita gráficos nuevos y es lo más defendible ante un colegio.
+Repetición espaciada de los retos fallados más un reporte por tema en el panel: no necesita gráficos nuevos y es lo más defendible ante un colegio. Hecho (motor de repaso, ver sección 2).
