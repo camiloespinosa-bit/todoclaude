@@ -954,6 +954,11 @@ function start() {
     const reserved = [];
     if (types.includes('carry')) reserved.push({ x0: 3, x1: 29.5, z0: -27, z1: -7 });
     if (types.some((t) => ['places', 'follow', 'guide'].includes(t))) reserved.push({ x0: -7.5, x1: 33, z0: -30, z1: 8.5 });
+    // the challenge areas and the way the kid walks to them: no trees there (they hid the kid from the camera)
+    if (types.some((t) => ['stones', 'stations'].includes(t))) reserved.push({ x0: -38, x1: -8, z0: -18, z1: 5 });
+    if (types.includes('zones')) reserved.push({ x0: -33, x1: -1, z0: -33, z1: -9 });
+    if (types.includes('opinion')) reserved.push({ x0: 1, x1: 32, z0: -33, z1: -9 });
+    if (types.some((t) => ['ladder', 'order'].includes(t))) reserved.push({ x0: 2, x1: 30, z0: -20, z1: -8 });
     const inReserved = (x, z, m = 0) => reserved.some((r) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m);
     const free = (x, z, d) => !inReserved(x, z, 2) && keyPts.every((p) => Math.hypot(p.x - x, p.z - z) > d);
     let n = 0;
@@ -5203,6 +5208,7 @@ function start() {
     world: () => W,
     quest: () => (S.Q ? { type: S.Q.def.type, idx: S.Q.idx, max: S.Q.max, score: S.Q.score, done: !!S.Q.done, started: !!S.Q.started, phase: S.Q.phase, ready: S.Q.ready } : null),
     teleport: (x, z, y = 0) => placeAvatar(V(x, y, z), AV.yaw),
+    enter: (wi, q = 0) => enterWorld(wi, q),
     answer: () => {
       const Q = S.Q;
       if (!Q) return null;
