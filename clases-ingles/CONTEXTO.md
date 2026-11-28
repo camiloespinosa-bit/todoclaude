@@ -9,7 +9,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
   - Repetición espaciada (práctica distribuida). Fuente: Cepeda y colegas, 2006, *Psychological Bulletin*.
   - Práctica de recuperación (recordar, no releer). Fuente: Roediger y Karpicke, 2006, *Psychological Science*.
   - Retroalimentación inmediata, intercalar temas y producción oral.
-- Ideas por aterrizar (no hechas): entrar a casas y edificios (interiores con retos), versiones por edad (primaria baja con más voz y dibujos; bachillerato con estética menos infantil), repaso espaciado automático de los retos fallados, reporte por tema para el profesor.
+- Ideas por aterrizar (no hechas): ver la sección 7.
 
 ## 2. Juegos de los niños (gimnasiodelcerebro.co/juegos/)
 | Bloque | Página | Mundos |
@@ -57,3 +57,39 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - Responder en español, directo, sin guiones largos, sin vender humo. Decir qué se probó y qué no.
 - No inventar fuentes ni cifras. Si algo no está claro, preguntar.
 - Probar en computador y celular antes de abrir el PR. Pedirle al profe el merge y luego verificar en GitHub que quedó publicado.
+
+## 7. Ideas por aterrizar (nada de esto está hecho)
+Conversación del 28 de noviembre de 2026. Son ideas, no tareas: el profe decide cuándo se construye algo.
+
+### Entrar a casas y edificios
+- Hoy NO existe. "Put it there!" (Bloque 2, `buildRoom` en `engine.js`) es un cuadro abierto con muebles: el niño lleva un objeto al lado del mueble, pero no cruza ninguna puerta ni entra a otro espacio.
+- Lo nuevo sería: el niño camina hasta una puerta, la abre con un reto (recordar la respuesta) y la escena cambia a un interior cerrado con sus propios retos.
+- Variantes:
+  - cada cuarto es un tema (casa: cocina = comida, cuarto = rutina, sala = descripciones; también hospital, museo, supermercado);
+  - edificio por pisos, cada piso más difícil, y el ascensor solo sube si recuerda lo del piso anterior (repaso dentro del juego).
+- Otras materias: biología (entrar a una célula u órgano, cada cuarto una parte), química (laboratorio donde mezclar mal tiene consecuencias visibles), matemáticas (tienda con dinero, cambio y descuentos).
+- Ojo con lo que se promete: el método de los lugares (palacio de la memoria) tiene buena evidencia para memorizar listas, sobre todo en adultos; para niños y aprendizaje escolar es más débil. El estudio de memoria por contexto con buzos (Godden y Baddeley, 1975) tiene replicaciones dudosas: verificar antes de citarlo. Los interiores se justifican mejor por motivación y por ordenar el contenido.
+
+### Principios de aprendizaje (verificar cada fuente antes de ponerla en una propuesta)
+- Práctica de recuperación: Roediger y Karpicke, 2006, *Psychological Science*.
+- Repetición espaciada: Cepeda y colegas, 2006, *Psychological Bulletin*. El mejor intervalo depende de para cuándo hay que recordar (Cepeda y colegas, 2008): no hay un "1, 3, 7 días" científico; empezar con intervalos crecientes y ajustar con datos.
+- Retroalimentación inmediata y específica: Hattie y Timperley, 2007, *Review of Educational Research*.
+- Intercalar temas: Rohrer y Taylor, 2007 (matemáticas).
+- Efecto de producción (decirlo en voz alta): MacLeod y colegas, 2010.
+- Revisión general: Dunlosky y colegas, 2013, *Psychological Science in the Public Interest*.
+- No usar: "estilos de aprendizaje" (sin evidencia, Pashler y colegas, 2008). No prometer que "la gamificación mejora el rendimiento" en general: la evidencia es mixta. Lo que sostiene el producto es recuperación, espaciado y retroalimentación.
+
+### Ciclo docente, niño y panel
+1. El docente da su clase normal y marca en el panel el tema de la semana (más adelante, sube sus propias preguntas).
+2. El niño juega en casa sesiones cortas (10 a 15 minutos, propuesta sin dato): tema nuevo, lo que falló antes y temas viejos intercalados.
+3. El juego reprograma solo: lo fallado vuelve en próximas sesiones; lo dominado aparece cada vez menos.
+4. El panel dice qué hacer mañana: temas que más falló el grupo (repaso de 5 minutos al iniciar clase), quién no ha jugado, quién se estancó y en qué, resumen para padres.
+- Se apoya en lo que ya existe: historial en Supabase, panel del profe y la escala New / Practicing / Mastered del English Lab.
+
+### Versiones por edad
+- 1° y 2° de primaria: casi no leen, todo con voz e imágenes, retos más cortos, lo oral lo califica el profe o los papás.
+- 3° a 6°: lo que hay hoy (Jero y Luciana).
+- 7° a 11°: estética menos infantil, problemas más difíciles, decisiones en la historia, retos en equipo. Base: teoría de la autodeterminación (Deci y Ryan): autonomía, competencia y conexión con otros.
+
+### Primer paso sugerido
+Repetición espaciada de los retos fallados más un reporte por tema en el panel: no necesita gráficos nuevos y es lo más defendible ante un colegio.
