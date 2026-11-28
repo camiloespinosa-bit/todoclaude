@@ -2117,6 +2117,39 @@ function start() {
       /* no voice on this device */
     }
   }
+  // the characters talk out loud (the browser's English voice; she = higher, he = lower).
+  // Stage directions in brackets are not read. 🔊 in the card says it again.
+  let lastLine = null;
+  function npcSay(text, she = null) {
+    lastLine = { text, she };
+    const clean = String(text).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    try {
+      if (!window.speechSynthesis || !clean) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      u.pitch = she === true ? 1.25 : she === false ? 0.8 : 1;
+      const vs = speechSynthesis.getVoices().filter((x) => /^en(-|_)US/i.test(x.lang));
+      const want = she === true ? /female|samantha|zira|aria|jenny|google us english/i : she === false ? /male|david|guy|daniel|alex|fred/i : null;
+      const v = (want && vs.find((x) => want.test(x.name) && !(she === false && /female/i.test(x.name)))) || vs[0] || speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {
+      /* no voice on this device */
+    }
+  }
+  const talking = () => {
+    try {
+      return !!(window.speechSynthesis && speechSynthesis.speaking);
+    } catch (e) {
+      return false;
+    }
+  };
+  const replayBtn = '<button type="button" class="replay" title="Listen again">🔊</button>';
+  $('h-task').addEventListener('click', (e) => {
+    if (e.target.closest('.replay') && lastLine) npcSay(lastLine.text, lastLine.she);
+  });
   // all the choices of one slot: { key (to own it), value, name, price, hex? }
   function lookOptions(slot) {
     const S0 = SLOTS.find((x) => x.id === slot);
@@ -2681,7 +2714,8 @@ function start() {
       },
       listen(Q) {
         const p = Q.cur.person;
-        this.phase(Q, 'listen', Q.def.listen || 7, `${esc(p.name)} says... Listen!`, `<span class="who">${esc(p.name)}:</span> "${esc(p.facts)}"`);
+        this.phase(Q, 'listen', Q.def.listen || 7, `${esc(p.name)} says... Listen! ${replayBtn}`, `<span class="who">${esc(p.name)}:</span> "${esc(p.facts)}"`);
+        npcSay(p.facts, !!p.she);
       },
       choose(Q) {
         const p = Q.cur.person;
@@ -2699,13 +2733,15 @@ function start() {
         Q.details.push(`${p.name}: ${Q.qa[0]}`);
         logEvent(`Asked ${p.name}: "${Q.qa[0]}"`, true);
         sfx.click();
-        this.phase(Q, 'say', Q.def.sayTime || 6, 'Say it out loud to your teacher!', `<span class="mic">🎤</span> "${esc(Q.qa[0])}"`);
+        lastLine = { text: Q.qa[0], she: null }; // 🔊 = how to say it (it is not read out by itself)
+        this.phase(Q, 'say', Q.def.sayTime || 6, `Say it out loud to your teacher! ${replayBtn}`, `<span class="mic">🎤</span> "${esc(Q.qa[0])}"`);
       },
       answer(Q) {
         const p = Q.cur.person;
         sfx.good();
         burst(V(Q.cur.spot.x, 3, Q.cur.spot.z), ['#FDD835', '#FFFFFF', WORLDS[S.wi].color], 14, { speed: 4, up: 6 });
-        this.phase(Q, 'answer', Q.def.answerTime || 5, `${esc(p.name)} answers:`, `<span class="who">${esc(p.name)}:</span> "${esc(Q.qa[1])}"`);
+        this.phase(Q, 'answer', Q.def.answerTime || 5, `${esc(p.name)} answers: ${replayBtn}`, `<span class="who">${esc(p.name)}:</span> "${esc(Q.qa[1])}"`);
+        npcSay(Q.qa[1], !!p.she);
       },
       done(Q) {
         Q.phase = '';
@@ -2720,7 +2756,9 @@ function start() {
           Q.left -= dt;
           const el = $('h-say');
           if (el) el.textContent = Math.max(0, Math.ceil(Q.left));
-          if (Q.left <= 0) this.next(Q);
+          // the character finishes the sentence before we go on (at most 8 s more)
+          const speaking = (Q.phase === 'listen' || Q.phase === 'answer') && talking() && Q.left > -8;
+          if (Q.left <= 0 && !speaking) this.next(Q);
           return;
         }
         if (!Q.ready) return;
@@ -2994,7 +3032,11 @@ function start() {
         const p = Q.list[Q.idx];
         const route = Q.cmds.length ? Q.cmds.map((c) => `<b>${esc(CMD_TEXT[c].replace('.', ''))}</b>`).join(' → ') : '<i>tap the arrows</i>';
         const btn = (k, t) => `<button class="opt qbtn" data-pick="${k}">${t}</button>`;
-        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · The tourist asks: "Where is the ${esc(p.name)}?"`,
+        if (Q.saidIdx !== Q.idx) {
+          Q.saidIdx = Q.idx;
+          npcSay(`Excuse me! Where is the ${p.name}?`, false);
+        }
+        task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · The tourist asks: "Where is the ${esc(p.name)}?" ${replayBtn}`,
           `${msg ? `${msg}<br>` : ''}${route}`,
           btn(0, '⬆ Go straight') + btn(1, '⬅ Turn left') + btn(2, '➡ Turn right') + btn(3, '↩ Undo') + btn(4, '▶ Go!'));
       },
@@ -3049,7 +3091,8 @@ function start() {
           Q.details.push(`${p.name}: ${Q.cmds.map((c) => CMD_TEXT[c]).join(' ')}`);
           sfx.good();
           burst(T.group.position.clone().add(V(0, 2.5, 0)), ['#FDD835', '#FFFFFF', p.color], 30, { speed: 6, up: 9, geo: starGeo, size: 0.3 });
-          task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · The tourist says:`, `"Thank you! Here is the ${esc(p.name)}!"`);
+          task(`${Q.def.name} ${Q.idx + 1} / ${Q.max} · The tourist says: ${replayBtn}`, `"Thank you! Here is the ${esc(p.name)}!"`);
+          npcSay(`Thank you! Here is the ${p.name}!`, false);
           setTimeout(() => {
             if (S.Q !== Q) return;
             Q.idx++;
@@ -3203,7 +3246,8 @@ function start() {
         if (W.pads.some((p) => Math.abs(AV.pos.x - p.x) < PADS.half && Math.abs(AV.pos.z - p.z) < PADS.half)) backToStart(PADS.start);
         const lab = `${Q.def.title} ${Q.idx + 1} / ${Q.max} · Step on the right answer!`;
         const s = Q.def.advice ? `The patient says: <i>"${esc(it.p)}"</i>` : esc(it.s).replace('___', '<u>&nbsp;?&nbsp;</u>');
-        task(lab, s, optsHTML(it.opts));
+        task(Q.def.advice ? `${lab} ${replayBtn}` : lab, s, optsHTML(it.opts));
+        if (Q.def.advice) npcSay(it.p);
         Q.ready = true;
       },
       count: (Q) => `${Q.idx}/${Q.max}`,
