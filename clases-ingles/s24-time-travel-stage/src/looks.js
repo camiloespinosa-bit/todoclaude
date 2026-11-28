@@ -36,12 +36,18 @@ export const SLOTS = [
   { id: 'pants', label: 'Pants', kind: 'color', noun: 'pants', colors: COLORS },
   { id: 'shoes', label: 'Shoes', kind: 'color', noun: 'shoes', colors: COLORS },
   { id: 'scarf', label: 'Scarf', kind: 'color', noun: 'scarf', colors: COLORS, none: true },
-  { id: 'hat', label: 'Hats', kind: 'item' },
-  { id: 'hatColor', label: 'Hat color', kind: 'color', noun: 'hat', colors: COLORS },
-  { id: 'belt', label: 'Belt', kind: 'item' },
-  { id: 'glasses', label: 'Glasses', kind: 'item' },
-  { id: 'back', label: 'On my back', kind: 'item' },
-  { id: 'ears', label: 'Ears', kind: 'item' },
+  { id: 'hat', label: 'Hats', kind: 'item', paint: 'hatColor' },
+  { id: 'belt', label: 'Belt', kind: 'item', paint: 'beltColor' },
+  { id: 'glasses', label: 'Glasses', kind: 'item', paint: 'glassesColor' },
+  { id: 'back', label: 'On my back', kind: 'item', paint: 'backColor' },
+  { id: 'ears', label: 'Ears', kind: 'item', paint: 'earsColor' },
+  // colors of the things above: shown under each item (not as tabs). "of" = the item they paint;
+  // "nouns" = what the kid hears ("blue cap"); items not listed there cannot be painted.
+  { id: 'hatColor', kind: 'color', tab: false, of: 'hat', noun: 'hat', nouns: { cap: 'cap', beanie: 'beanie', sunhat: 'hat band' }, colors: COLORS },
+  { id: 'beltColor', kind: 'color', tab: false, of: 'belt', noun: 'belt', nouns: { belt: 'belt' }, colors: COLORS },
+  { id: 'glassesColor', kind: 'color', tab: false, of: 'glasses', noun: 'glasses', nouns: { goggles: 'goggles', round: 'glasses', sunglasses: 'sunglasses' }, colors: COLORS },
+  { id: 'backColor', kind: 'color', tab: false, of: 'back', noun: 'backpack', nouns: { clockpack: 'time backpack', backpack: 'backpack', cape: 'cape' }, colors: COLORS },
+  { id: 'earsColor', kind: 'color', tab: false, of: 'ears', noun: 'headphones', nouns: { headphones: 'headphones' }, colors: COLORS },
 ];
 export { SKINS };
 

@@ -408,7 +408,7 @@ function start() {
       body.add(at(mesh(new THREE.BoxGeometry(0.06, 0.8, 0.02), '#ECEFF1'), 0, 1.38, 0.31));
     }
     const belt = p.belt !== 'none';
-    if (belt) body.add(at(mesh(new THREE.BoxGeometry(0.86, 0.14, 0.56), '#1D3F54'), 0, 1.02, 0));
+    if (belt) body.add(at(mesh(new THREE.BoxGeometry(0.86, 0.14, 0.56), p.beltColor || '#1D3F54'), 0, 1.02, 0));
     if (p.hero && belt) {
       const buckle = at(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 10), '#FDD835'), 0, 1.02, 0.29);
       buckle.rotation.x = Math.PI / 2;
@@ -435,15 +435,16 @@ function start() {
     }
     // on the back
     if (back === 'clockpack') {
-      body.add(at(mesh(new THREE.BoxGeometry(0.62, 0.66, 0.3), '#2C5F7C'), 0, 1.45, -0.4));
+      body.add(at(mesh(new THREE.BoxGeometry(0.62, 0.66, 0.3), p.backColor || '#2C5F7C'), 0, 1.45, -0.4));
       const clockFace = at(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 14), '#FDD835', { emissive: '#B08800', emissiveIntensity: 0.6 }), 0, 1.5, -0.57);
       clockFace.rotation.x = Math.PI / 2;
       body.add(clockFace);
     } else if (back === 'backpack') {
-      body.add(at(mesh(new THREE.BoxGeometry(0.64, 0.72, 0.3), '#43A047'), 0, 1.42, -0.41));
-      body.add(at(mesh(new THREE.BoxGeometry(0.44, 0.3, 0.1), '#2E7D32'), 0, 1.3, -0.6));
+      const bag = p.backColor || '#43A047';
+      body.add(at(mesh(new THREE.BoxGeometry(0.64, 0.72, 0.3), bag), 0, 1.42, -0.41));
+      body.add(at(mesh(new THREE.BoxGeometry(0.44, 0.3, 0.1), '#' + new THREE.Color(bag).multiplyScalar(0.75).getHexString()), 0, 1.3, -0.6));
     } else if (back === 'cape') {
-      const cape = at(mesh(new THREE.BoxGeometry(0.92, 1.25, 0.05), '#C62828'), 0, 1.2, -0.33);
+      const cape = at(mesh(new THREE.BoxGeometry(0.92, 1.25, 0.05), p.backColor || '#C62828'), 0, 1.2, -0.33);
       cape.rotation.x = 0.12;
       body.add(cape);
     }
@@ -508,17 +509,19 @@ function start() {
     const shades = wear.has('sunglasses') ? 'sunglasses' : glasses;
     if (shades === 'goggles') {
       for (const s of [-1, 1]) {
-        const gg = at(mesh(new THREE.TorusGeometry(0.11, 0.04, 6, 12), '#57A6B5'), s * 0.15, 0.3, 0.42);
+        const gg = at(mesh(new THREE.TorusGeometry(0.11, 0.04, 6, 12), p.glassesColor || '#57A6B5'), s * 0.15, 0.3, 0.42);
         gg.rotation.x = -0.3;
         head.add(gg);
       }
       head.add(at(mesh(new THREE.BoxGeometry(0.98, 0.06, 0.1), '#1D3F54'), 0, 0.3, 0.3));
     } else if (shades === 'sunglasses') {
-      for (const s of [-1, 1]) head.add(at(mesh(new THREE.BoxGeometry(0.26, 0.15, 0.05), '#111111'), s * 0.17, 0.05, 0.47));
-      head.add(at(mesh(new THREE.BoxGeometry(0.12, 0.04, 0.04), '#111111'), 0, 0.08, 0.48));
+      const sc = wear.has('sunglasses') ? '#111111' : p.glassesColor || '#111111';
+      for (const s of [-1, 1]) head.add(at(mesh(new THREE.BoxGeometry(0.26, 0.15, 0.05), sc), s * 0.17, 0.05, 0.47));
+      head.add(at(mesh(new THREE.BoxGeometry(0.12, 0.04, 0.04), sc), 0, 0.08, 0.48));
     } else if (shades === 'round') {
-      for (const s of [-1, 1]) head.add(at(mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 14), '#3E2723'), s * 0.17, 0.04, 0.47));
-      head.add(at(mesh(new THREE.BoxGeometry(0.1, 0.03, 0.03), '#3E2723'), 0, 0.06, 0.48));
+      const rc = p.glassesColor || '#3E2723';
+      for (const s of [-1, 1]) head.add(at(mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 14), rc), s * 0.17, 0.04, 0.47));
+      head.add(at(mesh(new THREE.BoxGeometry(0.1, 0.03, 0.03), rc), 0, 0.06, 0.48));
     }
     // hats
     // the kid picks the hat color in My Look ("Hat color"); the brim / band is a darker shade
@@ -550,7 +553,7 @@ function start() {
       const arc = at(mesh(new THREE.TorusGeometry(0.53, 0.05, 6, 18, Math.PI), '#263238'), 0, 0.05, 0);
       head.add(arc);
       for (const s of [-1, 1]) {
-        const cup = at(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 12), '#57A6B5'), s * 0.52, 0.02, 0);
+        const cup = at(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 12), p.earsColor || '#57A6B5'), s * 0.52, 0.02, 0);
         cup.rotation.z = Math.PI / 2;
         head.add(cup);
       }
@@ -1860,6 +1863,7 @@ function start() {
   // ---------- Layers & HUD helpers ----------
   function showLayer(name) {
     for (const el of document.querySelectorAll('.layer')) el.classList.toggle('on', el.id === 'L-' + name);
+    document.body.dataset.layer = name;
   }
   function showHint(text) {
     if ($('h-task').classList.contains('on')) return;
@@ -2037,7 +2041,8 @@ function start() {
     const S0 = SLOTS.find((x) => x.id === slot);
     if (S0.kind === 'skin') return SKINS.map((hex, i) => ({ key: '', value: hex, name: SKIN_NAMES[i], price: 0, hex }));
     if (S0.kind === 'item') return ITEMS.filter((i) => i.slot === slot).map((i) => ({ key: i.price ? i.id : '', value: i.value, name: i.name, price: i.price }));
-    const list = S0.colors.map((c) => ({ key: '', value: c.hex, name: `${c.id} ${S0.noun}`, price: 0, hex: c.hex }));
+    const noun = (S0.nouns && LK.edit && S0.nouns[LK.edit[S0.of]]) || S0.noun;
+    const list = S0.colors.map((c) => ({ key: '', value: c.hex, name: `${c.id} ${noun}`, price: 0, hex: c.hex }));
     const goldPrice = PAID_COLORS[`${slot}:gold`];
     if (goldPrice) list.push({ key: `${slot}:gold`, value: GOLD.hex, name: `gold ${S0.noun}`, price: goldPrice, hex: GOLD.hex });
     if (S0.none) list.unshift({ key: '', value: 'none', name: `no ${S0.noun}`, price: 0, hex: 'transparent' });
@@ -2067,17 +2072,30 @@ function start() {
     $('lk-msg').textContent = '';
   }
   function renderLook() {
-    $('lk-tabs').innerHTML = SLOTS.map((x) => `<button type="button" data-slot="${x.id}" class="${x.id === LK.slot ? 'on' : ''}">${esc(x.label)}</button>`).join('');
+    $('lk-tabs').innerHTML = SLOTS.filter((x) => x.tab !== false).map((x) => `<button type="button" data-slot="${x.id}" class="${x.id === LK.slot ? 'on' : ''}">${esc(x.label)}</button>`).join('');
     const cur = LK.edit[LK.slot];
     $('lk-items').innerHTML = lookOptions(LK.slot).map((o, i) => `<button type="button" data-i="${i}" class="${o.value === cur ? 'on' : ''}${owns(o) ? '' : ' locked'}">
         ${o.hex ? `<span class="sw" style="background:${o.hex}${o.value === 'none' ? ';border:2px dashed #90A4AE' : ''}"></span>` : ''}
         <span>${esc(o.name)}</span>${o.price ? `<span class="price">${owns(o) ? '✓' : `<span class="gem"></span>${o.price}`}</span>` : ''}
-      </button>`).join('');
+      </button>`).join('') + paintRow();
   }
-  function pickLook(i) {
-    const o = lookOptions(LK.slot)[i];
+  // colors for the chosen item, right under the items ("Pick a color for your cap!")
+  function paintRow() {
+    const S0 = SLOTS.find((x) => x.id === LK.slot);
+    const P = S0 && S0.paint && SLOTS.find((x) => x.id === S0.paint);
+    if (!P) return '';
+    const item = LK.edit[P.of];
+    if (!P.nouns[item]) {
+      const what = { hatColor: 'a hat', beltColor: 'the belt', glassesColor: 'glasses', backColor: 'something for your back', earsColor: 'headphones' }[P.id];
+      return item === 'crown' ? '<div class="lk-paint"><b>The gold crown is always gold! 👑</b></div>' : `<div class="lk-paint"><b>🎨 Choose ${what}, then pick its color here.</b></div>`;
+    }
+    const cur = LK.edit[P.id];
+    return `<div class="lk-paint"><b>🎨 Color of my ${esc(P.nouns[item])}:</b><div class="sws">${lookOptions(P.id).map((o, i) => `<button type="button" data-ci="${i}" title="${esc(o.name)}" class="${o.value === cur ? 'on' : ''}"><span class="sw" style="background:${o.hex}"></span></button>`).join('')}</div></div>`;
+  }
+  function pickLook(i, slot = LK.slot) {
+    const o = lookOptions(slot)[i];
     if (!o) return;
-    LK.edit[LK.slot] = o.value;
+    LK.edit[slot] = o.value;
     setAvatar(S.player, LK.edit);
     sfx.click();
     speak(o.name);
@@ -2144,6 +2162,11 @@ function start() {
     renderLook();
   });
   $('lk-items').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-ci]');
+    if (c) {
+      const S0 = SLOTS.find((x) => x.id === LK.slot);
+      return pickLook(+c.dataset.ci, S0.paint);
+    }
     const b = e.target.closest('[data-i]');
     if (b) pickLook(+b.dataset.i);
   });

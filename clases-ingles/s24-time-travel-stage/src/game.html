@@ -213,6 +213,10 @@ body.has-save #b-go { display: none; }
 .lk-items { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr)); gap: .5em; align-content: start; padding: .2em; }
 .lk-items button { background: #F7FAFC; border: 3px solid transparent; border-radius: 16px; padding: .4em; display: flex; flex-direction: column; align-items: center; gap: .2em; font-weight: 700; color: var(--deep); font-size: .85em; min-height: 4.6em; }
 .lk-items button.on { border-color: var(--green); background: #F1F8E9; }
+.lk-paint { grid-column: 1 / -1; background: #FFF8E1; border-radius: 16px; padding: .5em .7em; color: var(--deep); font-size: .9em; }
+.lk-paint .sws { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .4em; }
+.lk-items .lk-paint button { min-height: 0; padding: .2em; border-radius: 999px; background: #fff; }
+.lk-paint .sw { width: 1.9em; height: 1.9em; border-radius: 50%; display: block; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
 .lk-items button .sw { width: 2em; height: 2em; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
 .lk-items button .price { display: inline-flex; align-items: center; gap: .2em; color: #00897B; font-size: .9em; }
 .lk-items button.locked { opacity: .9; }
@@ -364,6 +368,7 @@ body.is-profe #btn-teacher { display: inline-flex; }
 /* teacher test mode (?prueba=1) */
 .testbar { position: absolute; left: 50%; top: .8vh; transform: translateX(-50%); display: none; gap: .5em; align-items: center; font-size: var(--fs); }
 body.testing .testbar { display: flex; }
+body.testing[data-layer="look"] .testbar { display: none; }
 .testbar .tb-badge { background: #6A1B9A; color: #fff; font-weight: 800; letter-spacing: .04em; padding: .3em .8em; border-radius: 999px; font-size: .85em; }
 .testbar .tb-badge.beta { background: #E65100; }
 .testbar button { font: inherit; font-weight: 700; font-size: .9em; border: 0; border-radius: 999px; padding: .35em .9em; background: #fff; color: var(--deep); box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
