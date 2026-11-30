@@ -1989,7 +1989,9 @@ function start() {
     if (why) logEvent(`+${n} crystals: ${why}`, true);
   }
 
+  let clearTargetHook = null; // the mouse walk target is dropped when the game moves the kid
   function placeAvatar(pos, yaw = Math.PI) {
+    if (clearTargetHook) clearTargetHook();
     AV.pos.copy(pos);
     AV.vel.set(0, 0, 0);
     AV.yaw = yaw;
@@ -2290,6 +2292,9 @@ function start() {
     if (!['brief', 'play', 'finale'].includes(S.mode)) return;
     LK.back = S.mode;
     LK.yaw = AV.yaw;
+    MOUSE.lookTurn = 0;
+    MOUSE.lookDrag = false;
+    clearTarget();
     keys.clear();
     S.mode = 'look';
     LK.edit = lookOf(S.player);
@@ -4978,10 +4983,27 @@ function start() {
     }
     {
       // arrows follow the screen, whatever camera is chosen
-      const [fx, fz] = activeCam().f;
+      const [fx, fz] = camForward();
       const mx = -fz * ix - fx * iz, mz = fx * ix - fz * iz;
       ix = mx;
       iz = mz;
+    }
+    // click to walk (mouse): any key or the joystick cancels it
+    if (MOUSE.target) {
+      if (len > 0.05 || S.mode !== 'play' || (S.Q && S.Q.chat)) clearTarget();
+      else {
+        const dx = MOUSE.target.x - AV.pos.x, dz = MOUSE.target.z - AV.pos.z, d = Math.hypot(dx, dz);
+        if (d < 0.45) clearTarget();
+        else {
+          const sp = Math.min(1, d / 1.2);
+          ix = (dx / d) * sp;
+          iz = (dz / d) * sp;
+          // walking against a wall or a tree: stop
+          MOUSE.stuck = MOUSE.last && Math.hypot(AV.pos.x - MOUSE.last.x, AV.pos.z - MOUSE.last.z) < 0.015 ? MOUSE.stuck + dt : 0;
+          MOUSE.last = { x: AV.pos.x, z: AV.pos.z };
+          if (MOUSE.stuck > 0.8) clearTarget();
+        }
+      }
     }
     const k = 1 - Math.exp(-dt * 12);
     AV.vel.x = lerp(AV.vel.x, ix * SPEED, k);
@@ -5105,12 +5127,96 @@ function start() {
   const inTown = () => S.mode === 'play' && !!S.Q && !S.Q.done && ['places', 'follow', 'guide'].includes(S.Q.def.type);
   const mapView = () => inTown() && mapOn;
   const activeCam = () => (mapView() ? CAMS[1] : CAMS[camIdx]);
+
+  // ---------- Mouse: click to walk, drag to turn the camera, wheel to zoom ----------
+  const UP = V(0, 1, 0);
+  const MOUSE = { yaw: 0, zoom: 1, target: null, last: null, stuck: 0, lookTurn: 0, lookDrag: false };
+  const camYaw = () => (mapView() ? 0 : MOUSE.yaw);
+  function camForward() {
+    const [fx, fz] = activeCam().f;
+    const v = V(fx, 0, fz).applyAxisAngle(UP, camYaw());
+    return [v.x, v.z];
+  }
+  const tgtRing = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 6, 28), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9, depthWrite: false }));
+  tgtRing.rotation.x = Math.PI / 2;
+  tgtRing.visible = false;
+  scene.add(tgtRing);
+  function clearTarget() {
+    MOUSE.target = null;
+    MOUSE.stuck = 0;
+    MOUSE.last = null;
+    tgtRing.visible = false;
+  }
+  clearTargetHook = clearTarget;
+  const pickRay = new THREE.Raycaster();
+  function clickWalk(cx, cy) {
+    if (S.mode !== 'play' || S.paused || (S.Q && S.Q.chat) || !W) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    pickRay.setFromCamera({ x: ((cx - r.left) / r.width) * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1 }, camera);
+    // the first thing under the mouse (ground, a stone, a person, a crystal): walk to that spot
+    const hit = pickRay.intersectObject(W.group, true).find((h) => h.object.visible && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.3));
+    if (!hit) return;
+    let { x, z } = hit.point;
+    const d = Math.hypot(x, z);
+    if (d > ISLAND_R - 1) {
+      x *= (ISLAND_R - 1) / d;
+      z *= (ISLAND_R - 1) / d;
+    }
+    MOUSE.target = { x, z };
+    MOUSE.stuck = 0;
+    MOUSE.last = null;
+    tgtRing.position.set(x, groundAt(x, z, 50) + 0.08, z);
+    tgtRing.visible = true;
+    ac();
+  }
+  {
+    const cv = renderer.domElement;
+    const P = { down: false, x: 0, y: 0, moved: 0, btn: 0 };
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // phones use the joystick
+      P.down = true;
+      P.x = e.clientX;
+      P.y = e.clientY;
+      P.moved = 0;
+      P.btn = e.button;
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch (err) {
+        /* old browser */
+      }
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!P.down) return;
+      const dx = e.clientX - P.x;
+      P.moved += Math.abs(dx) + Math.abs(e.clientY - P.y);
+      P.x = e.clientX;
+      P.y = e.clientY;
+      if (P.moved < 6) return;
+      if (S.mode === 'look') {
+        MOUSE.lookDrag = true;
+        MOUSE.lookTurn += dx * 0.012;
+      } else if (S.mode === 'play' && !mapView()) MOUSE.yaw -= dx * 0.008;
+    });
+    cv.addEventListener('pointerup', () => {
+      if (!P.down) return;
+      P.down = false;
+      if (P.moved < 6 && P.btn === 0) clickWalk(P.x, P.y);
+    });
+    cv.addEventListener('wheel', (e) => {
+      if (S.mode !== 'play' || mapView()) return;
+      e.preventDefault();
+      MOUSE.zoom = clamp(MOUSE.zoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.55, 1.7);
+    }, { passive: false });
+  }
   let camLabel = '';
   function syncCamLabel() {
     const l = mapView() ? 'Map' : CAMS[camIdx].name;
     if (l !== camLabel) $('cam-name').textContent = camLabel = l;
   }
   function nextCam() {
+    MOUSE.yaw = 0;
+    MOUSE.zoom = 1;
     if (inTown()) mapOn = !mapOn;
     else setCam(camIdx + 1);
     camLabel = '';
@@ -5138,9 +5244,12 @@ function start() {
       // directions: show the whole town at once
       const whole = townQ && S.Q.def.type !== 'places';
       const focus = whole ? V(camera.aspect > 1 ? 19 : 10, 0, camera.aspect > 1 ? -13 : -9) : AV.pos;
-      wantP = focus.clone().add(whole ? V(0, 46, 13 * wideP) : townQ ? V(0, 30, 9 * wideP) : C.p(wideP));
-      wantT = focus.clone().add(C.t);
-      if (C.id === 'follow') wantP.y = Math.max(wantP.y, 8.5);
+      // the mouse turns (drag) and zooms (wheel) the kid's own camera; the town map stays still
+      const yaw = camYaw();
+      const own = C.p(wideP).multiplyScalar(MOUSE.zoom).applyAxisAngle(UP, yaw);
+      wantP = focus.clone().add(whole ? V(0, 46, 13 * wideP) : townQ ? V(0, 30, 9 * wideP) : own);
+      wantT = focus.clone().add(townQ ? C.t : C.t.clone().applyAxisAngle(UP, yaw));
+      if (C.id === 'follow') wantP.y = Math.max(wantP.y, 8.5 * Math.min(1, MOUSE.zoom));
     } else if (S.mode === 'look') {
       const portrait = camera.aspect < 1;
       const side = portrait ? V(0, 0.2, 0) : V(2.1, 1.5, 0);
@@ -5221,7 +5330,8 @@ function start() {
     if (W) for (const c of W.group.children) if (c.userData.spin) c.rotation.y += dt * c.userData.spin;
     syncTouchClasses();
     syncCamLabel();
-    if (S.mode === 'look') AV.yaw = Math.sin(t * 0.7) * 0.7;
+    if (tgtRing.visible) tgtRing.scale.setScalar(1 + Math.sin(t * 6) * 0.12);
+    if (S.mode === 'look') AV.yaw = MOUSE.lookTurn + (MOUSE.lookDrag ? 0 : Math.sin(t * 0.7) * 0.7);
     if (S.mode === 'play' || S.mode === 'talk' || S.mode === 'finale') updateAvatar(dt);
     if (S.mode !== 'title' && S.mode !== 'brief' && S.mode !== 'teacher') animateAvatar(dt, t);
     sendPos(dt);
@@ -5425,6 +5535,8 @@ function start() {
     world: () => W,
     quest: () => (S.Q ? { type: S.Q.def.type, idx: S.Q.idx, max: S.Q.max, score: S.Q.score, done: !!S.Q.done, started: !!S.Q.started, phase: S.Q.phase, ready: S.Q.ready } : null),
     teleport: (x, z, y = 0) => placeAvatar(V(x, y, z), AV.yaw),
+    screenOf: (x, z, y = 0) => { const v = V(x, y, z).project(camera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight }; },
+    mouse: () => ({ yaw: MOUSE.yaw, zoom: MOUSE.zoom, target: MOUSE.target, ring: tgtRing.visible }),
     enter: (wi, q = 0) => enterWorld(wi, q),
     voice: () => ({ st: VOICE.st, lvl: VOICE.lvl, floor: VOICE.floor }),
     faded: () => faded.size,

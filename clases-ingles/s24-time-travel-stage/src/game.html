@@ -216,7 +216,8 @@ body.has-save #b-go { display: none; }
 .brief-crys { display: inline-flex; align-items: center; gap: .3em; font-weight: 800; color: #00897B; }
 .lookbtn { background: #8E24AA; color: #fff; }
 /* ---------- My Look ---------- */
-#L-look { pointer-events: auto; }
+#L-look { pointer-events: none; }
+#L-look .look-panel { pointer-events: auto; }
 .look-panel { position: absolute; right: 2vw; top: 2vh; bottom: 2vh; width: min(44vw, 620px); display: flex; flex-direction: column; gap: 1vh; padding: 1.6vh 1.4vw; }
 .look-top { display: flex; justify-content: space-between; align-items: center; }
 .look-top b { font-size: var(--fs-l); }
@@ -451,6 +452,7 @@ body.mic-on .task .say { display: none; }
       <div class="controls">
         <div class="ctrl"><span class="key">←</span><span class="key">↑</span><span class="key">↓</span><span class="key">→</span> move</div>
         <div class="ctrl"><span class="key">SPACE</span> jump</div>
+        <div class="ctrl only-keys">🖱️ click = walk · drag = turn the camera · wheel = zoom</div>
       </div>
       <p class="small-p"><span class="brief-crys"><span class="gem"></span> <span id="b-crys">0</span> crystals</span> · <button class="btn lookbtn" id="b-look" type="button" style="display:inline-flex">👕 My Look</button></p>
       <p class="small-p only-touch">Move with the joystick. Tap <b>JUMP</b> to jump and <b>OK</b> to go on.</p>
