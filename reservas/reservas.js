@@ -93,8 +93,8 @@ const NOMBRE_MODALIDAD = { presencial: "presencial", virtual: "virtual" };
 
 // Devuelve las horas de inicio para el tipo, la modalidad y la fase elegidos.
 // Cada opción: { minutos, disponible, detalle }.
-// Las clases presenciales se reservan con 24 horas de anticipación (la base de datos también
-// lo revisa); las virtuales, hasta que empiecen.
+// Las clases se reservan con 24 horas de anticipación, presenciales y virtuales (la base de
+// datos también lo revisa).
 function antesDe24Horas(fecha, minutos) {
   const { fecha: hoy, minutos: ahora } = hoyEnBogota();
   const manana = sumarDias(hoy, 1);
@@ -113,7 +113,7 @@ function horasDisponibles(fecha, tipo, modalidad, fase, { grupos, pruebas }) {
     // empiece a las y media (por ejemplo, el viernes desde las 4:30 p.m.).
     for (let m = Math.ceil(inicio / paso) * paso; m + minutosClase <= fin; m += paso) {
       if (fecha === ahora.fecha && m <= ahora.minutos) continue;
-      if (modalidad === "presencial" && antesDe24Horas(fecha, m)) {
+      if (antesDe24Horas(fecha, m)) {
         opciones.push({ minutos: m, disponible: false, detalle: "Con 24 h de anticipación" });
         continue;
       }
@@ -509,16 +509,13 @@ function pintarHorasFijas() {
 // La primera clase de cada día elegido: la próxima fecha con ese día de la semana, desde
 // hoy si la hora todavía no ha pasado.
 // La primera clase de cada día elegido: la próxima fecha con ese día de la semana que todavía
-// se puede reservar (presencial: con 24 horas de anticipación).
+// se puede reservar (con 24 horas de anticipación).
 function primerasClases() {
-  const { fecha: hoy, minutos } = hoyEnBogota();
-  const muyPronto = (fecha) => (estado.modalidad === "presencial"
-    ? antesDe24Horas(fecha, estado.horaFija)
-    : fecha === hoy && estado.horaFija <= minutos);
+  const { fecha: hoy } = hoyEnBogota();
   return [...estado.dias].map((dia) => {
     for (let i = 0; i < 14; i++) {
       const fecha = sumarDias(hoy, i);
-      if (diaSemana(fecha) === dia && !muyPronto(fecha)) return { fecha, hora: estado.horaFija };
+      if (diaSemana(fecha) === dia && !antesDe24Horas(fecha, estado.horaFija)) return { fecha, hora: estado.horaFija };
     }
     return { fecha: sumarDias(hoy, 7), hora: estado.horaFija };
   });
@@ -662,7 +659,7 @@ const ERRORES = {
   SIN_CUPO: "Ese grupo se acaba de llenar. Elige otra hora.",
   YA_RESERVADO: "Ya tienes una reserva en esa hora con este correo.",
   HORA_PASADA: "Esa hora ya pasó. Elige otra.",
-  ANTICIPACION_24H: "Las clases presenciales se reservan con 24 horas de anticipación. Elige otra hora o una clase virtual.",
+  ANTICIPACION_24H: "Las clases se reservan con 24 horas de anticipación. Elige otra hora.",
   FUERA_DE_HORARIO: "Esa hora está fuera del horario de atención.",
   PERSONAS_INVALIDAS: "Revisa el número de personas (de 1 a 5).",
   AUTORIZACION_REQUERIDA: "Para reservar debes autorizar el tratamiento de tus datos.",
@@ -678,7 +675,7 @@ const MOTIVOS = {
   SIN_CUPO: "el grupo está lleno",
   YA_RESERVADO: "ya tenías esa reserva",
   HORA_PASADA: "esa hora ya pasó",
-  ANTICIPACION_24H: "falta menos de 24 horas (clase presencial)",
+  ANTICIPACION_24H: "falta menos de 24 horas",
   FUERA_DE_HORARIO: "día cerrado o fuera del horario",
 };
 
