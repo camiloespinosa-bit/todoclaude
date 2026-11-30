@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Informe para familias · Gimnasio del Cerebro</title>
+<style>
+@font-face{font-family:'Poppins';font-weight:400;font-display:swap;src:url('../assets/fonts/poppins-400.woff') format('woff')}
+@font-face{font-family:'Poppins';font-weight:600;font-display:swap;src:url('../assets/fonts/poppins-600.woff') format('woff')}
+@font-face{font-family:'Poppins';font-weight:800;font-display:swap;src:url('../assets/fonts/poppins-800.woff') format('woff')}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:400;font-display:swap;src:url('../assets/fonts/poppins-400i.woff') format('woff')}
+:root{
+  --azul:#145389; --azul-vivo:#1C6BA8; --verde:#7CB342; --verde-profundo:#5E9433; --naranja:#F57C00; --turquesa:#57A6B5;
+  --tint-azul:#EAF4F6; --tint-verde:#F1F8E9; --tint-naranja:#FFF3E0;
+  --fondo:#F0F4F8; --tarjeta:#FFFFFF; --texto:#1D2733; --suave:#4B5A68; --borde:#E2E8F0;
+  --antes:#9AA9B8; --sombra:0 2px 8px rgba(20,83,137,.08); --radio:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:"Poppins",-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.marca{font-weight:800;color:var(--azul);font-size:15px;letter-spacing:.2px}
+.marca span{color:var(--naranja)}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-pri{background:var(--naranja);color:#fff}
+.btn-sec{background:var(--tarjeta);color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
+.card{background:var(--tarjeta);border-radius:var(--radio);box-shadow:var(--sombra);padding:22px;margin:16px 0}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 8px;color:var(--azul)}
+h2{font-size:22px;margin:0 0 12px;color:var(--azul)}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0 10px}
+.suave{color:var(--suave)}
+/* acceso */
+#acceso{max-width:460px;margin:8vh auto 0;text-align:center}
+#acceso input{width:100%;font:inherit;font-size:18px;letter-spacing:1px;text-align:center;text-transform:uppercase;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;margin:14px 0}
+#acceso .err{color:#B3261E;min-height:1.5em;font-size:14px}
+/* pestañas */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tab{background:var(--tarjeta);color:var(--azul);box-shadow:var(--sombra)}
+.tab[aria-selected="true"]{background:var(--azul);color:#fff}
+/* cifras */
+.metric{padding:12px 0;border-bottom:1px solid var(--borde)}
+.metric:last-child{border-bottom:0}
+.metric .lab{display:flex;justify-content:space-between;gap:12px;font-weight:600;flex-wrap:wrap}
+.metric .delta{color:var(--verde-profundo);white-space:nowrap}
+.bar{display:grid;grid-template-columns:70px 1fr 64px;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.bar .t{color:var(--suave)}
+.bar .v{text-align:right;font-weight:600}
+.track{background:var(--fondo);border-radius:6px;height:14px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.fill.antes{background:var(--antes)}
+.fill.hoy{background:var(--azul-vivo)}
+.metric .nota{font-size:13px;color:var(--suave);margin-top:6px}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.b-ok{background:var(--tint-verde);color:var(--verde-profundo)}
+.b-work{background:var(--tint-naranja);color:#A8550A}
+.b-ref{background:var(--tint-azul);color:var(--azul)}
+/* estructuras */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--fondo);border-radius:999px;padding:4px 11px;font-size:14px}
+.chip.nueva{background:var(--tint-verde);color:var(--verde-profundo);font-weight:600}
+ul.lista{margin:6px 0;padding-left:20px}
+ul.lista li{margin:4px 0}
+.quote{font-style:italic;color:var(--texto)}
+.bloque{border-left:4px solid var(--turquesa);padding:4px 0 4px 14px;margin:14px 0}
+.bloque h4{margin:0 0 4px;font-size:16px}
+.video{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--tint-azul)}
+.firma{font-weight:600;margin-top:10px}
+footer{font-size:13px;color:var(--suave);margin-top:28px}
+[hidden]{display:none!important}
+@media (max-width:640px){.cols{grid-template-columns:1fr}.card{padding:18px}.bar{grid-template-columns:56px 1fr 56px}}
+@media print{
+  body{background:#fff}.no-print,.tabs{display:none!important}
+  .kid[hidden]{display:block!important}.kid{page-break-before:always}
+  .card{box-shadow:none;border:1px solid var(--borde)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="marca">Gimnasio <span>del Cerebro</span></div>
+    <div class="no-print" id="acciones" hidden>
+      <button class="btn btn-sec" id="imprimir" type="button">Guardar PDF</button>
+      <button class="btn btn-sec" id="salir" type="button">Salir</button>
+    </div>
+  </header>
+
+  <section id="acceso" class="card">
+    <h1>Informe para familias</h1>
+    <p class="suave">Escribe el código que te entregó el profe. El informe es privado: solo se abre con ese código.</p>
+    <form id="f-acceso" autocomplete="off">
+      <label for="codigo" class="suave" style="font-size:14px">Código familiar</label>
+      <input id="codigo" name="codigo" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+      <button class="btn btn-pri" type="submit" id="abrir">Abrir informe</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="informe" hidden></main>
+
+  <footer>Este informe es privado y no aparece en buscadores. Si recibiste este código por error, avísale al profe.</footer>
+</div>
+
+<script>
+(() => {
+  const SUPA = 'https://xpqjejiezbxaxsdodkyb.supabase.co';
+  const KEY = 'sb_publishable_lZIw2yjnXLgt9llOBG-5fA_9MMDJktd';
+  const params = new URLSearchParams(location.search);
+  const BASE = (params.get('db') || SUPA).replace(/\/$/, ''); // las pruebas apuntan a un servidor falso
+  const $ = (s) => document.querySelector(s);
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+               set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+
+  // ---- construir elementos sin innerHTML: el contenido viene de la base y se trata como texto ----
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return n;
+  }
+  const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } };
+  const fmt = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',')) : String(v ?? ''));
+  const norm = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  async function fetchReport(code) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`${BASE}/rest/v1/rpc/saga_report_get`, {
+        method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_code: norm(code) }), signal: ctl.signal,
+      });
+      if (!r.ok) return { error: 'net' };
+      const txt = await r.text(); const data = txt ? JSON.parse(txt) : null;
+      return data ? { data } : { error: 'code' };
+    } catch (e) { return { error: 'net' }; } finally { clearTimeout(t); }
+  }
+
+  // ---- piezas del informe ----
+  function metric(m) {
+    const max = Math.max(Number(m.before) || 0, Number(m.after) || 0) || 1;
+    const pct = (v) => Math.max(2, Math.round(((Number(v) || 0) / max) * 100)) + '%';
+    let delta = null;
+    if (typeof m.before === 'number' && typeof m.after === 'number') {
+      const d = m.after - m.before; const better = m.lower_is_better ? d < 0 : d > 0;
+      if (d !== 0 && better) delta = el('span', { class: 'delta', text: (d > 0 ? '+' : '') + fmt(Math.round(d * 10) / 10) + (m.unit ? ' ' + m.unit : '') });
+    }
+    const tag = m.fair === false ? el('span', { class: 'badge b-ref', text: 'referencia' }) : null;
+    return el('div', { class: 'metric' },
+      el('div', { class: 'lab' }, el('span', {}, m.label, ' ', tag), delta),
+      el('div', { class: 'bar' }, el('span', { class: 't', text: m.before_label || 'Abril' }),
+        el('div', { class: 'track' }, el('div', { class: 'fill antes', style: `width:${pct(m.before)}` })), el('span', { class: 'v', text: fmt(m.before) })),
+      el('div', { class: 'bar' }, el('span', { class: 't', text: m.after_label || 'Hoy' }),
+        el('div', { class: 'track' }, el('div', { class: 'fill hoy', style: `width:${pct(m.after)}` })), el('span', { class: 'v', text: fmt(m.after) })),
+      m.note ? el('div', { class: 'nota', text: m.note }) : null);
+  }
+
+  function videoCard(v, title) {
+    const url = v && safeUrl(v.url);
+    if (!url) return null;
+    return el('div', { class: 'card video' },
+      el('div', {}, el('h3', { style: 'margin:0', text: title }), v.text ? el('p', { class: 'suave', style: 'margin:2px 0 0', text: v.text }) : null),
+      el('a', { class: 'btn btn-pri no-print', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Ver video' }));
+  }
+
+  function kidSection(k, i) {
+    const s = el('section', { class: 'kid', id: 'kid-' + i, role: 'tabpanel' });
+    s.append(el('div', { class: 'card' }, el('h2', { text: k.name }), k.summary ? el('p', { text: k.summary }) : null,
+      k.highlights?.length ? [el('h3', { text: 'Lo más destacado' }), el('ul', { class: 'lista' }, k.highlights.map((h) => el('li', { text: h })))] : null));
+    s.append(videoCard(k.video, 'Su video del año'));
+    if (k.metrics?.length) s.append(el('div', { class: 'card' }, el('h2', { text: 'Antes y ahora' }),
+      k.metrics_intro ? el('p', { class: 'suave', text: k.metrics_intro }) : null, k.metrics.map(metric)));
+    if (k.structures) {
+      const before = new Set((k.structures.before || []).map((x) => x.toLowerCase()));
+      s.append(el('div', { class: 'card' }, el('h2', { text: 'Estructuras que usa' }),
+        el('div', { class: 'cols' },
+          el('div', {}, el('h3', { text: k.structures.before_label || 'Al comienzo' }), el('div', { class: 'chips' }, (k.structures.before || []).map((x) => el('span', { class: 'chip', text: x })))),
+          el('div', {}, el('h3', { text: k.structures.now_label || 'Hoy' }), el('div', { class: 'chips' }, (k.structures.now || []).map((x) => el('span', { class: 'chip' + (before.has(x.toLowerCase()) ? '' : ' nueva'), text: x }))))),
+        el('p', { class: 'suave', style: 'font-size:13px;margin-top:10px' }, el('span', { class: 'chip nueva', text: 'en verde' }), ' las que empezó a usar durante el año.')));
+    }
+    if (k.blocks?.length) s.append(el('div', { class: 'card' }, el('h2', { text: 'Bloque por bloque' }),
+      k.blocks.map((b) => el('div', { class: 'bloque' },
+        el('h4', { text: `Bloque ${b.n} · ${b.title}` }),
+        b.quotes?.length ? el('p', { class: 'quote', text: b.quotes.map((q) => `"${q}"`).join('  ·  ') }) : null,
+        (b.ok || []).map((t) => el('p', {}, el('span', { class: 'badge b-ok', text: 'LO LOGRA' }), ' ', t)),
+        (b.work || []).map((t) => el('p', {}, el('span', { class: 'badge b-work', text: 'EN PROCESO' }), ' ', t))))));
+    if (k.next?.length) s.append(el('div', { class: 'card' }, el('h2', { text: 'Para seguir avanzando' }), el('ul', { class: 'lista' }, k.next.map((h) => el('li', { text: h })))));
+    return s;
+  }
+
+  function render(d) {
+    const m = $('#informe'); m.replaceChildren();
+    m.append(el('div', { class: 'card' }, el('h1', { text: d.title || 'Informe final' }), d.subtitle ? el('p', { class: 'suave', text: d.subtitle }) : null,
+      (d.intro || []).map((p) => el('p', { text: p }))));
+    const kids = d.kids || [];
+    const panels = kids.map(kidSection);
+    const together = d.together ? el('section', { class: 'kid', id: 'kid-t', role: 'tabpanel' },
+      videoCard(d.together.video, d.together.title || 'Los dos juntos'),
+      d.together.text?.length ? el('div', { class: 'card' }, (d.together.text || []).map((p) => el('p', { text: p }))) : null) : null;
+    const all = together ? [...panels, together] : panels;
+    if (all.length > 1) {
+      const names = [...kids.map((k) => k.name), ...(together ? [d.together.tab || 'Los dos'] : [])];
+      const tabs = el('div', { class: 'tabs', role: 'tablist' }, names.map((n, i) => el('button', { class: 'btn tab', type: 'button', role: 'tab', 'aria-selected': i === 0 ? 'true' : 'false', 'data-i': i, text: n })));
+      tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('.tab'); if (!b) return;
+        tabs.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t === b ? 'true' : 'false'));
+        all.forEach((p, j) => { p.hidden = j !== +b.dataset.i; });
+      });
+      m.append(tabs);
+    }
+    all.forEach((p, j) => { p.hidden = j !== 0; m.append(p); });
+    if (d.method?.length) m.append(el('div', { class: 'card' }, el('h2', { text: 'Cómo medimos' }), el('ul', { class: 'lista' }, d.method.map((h) => el('li', { text: h })))));
+    if (d.teacher?.message) m.append(el('div', { class: 'card' }, el('h2', { text: 'Mensaje del profe' }),
+      (Array.isArray(d.teacher.message) ? d.teacher.message : [d.teacher.message]).map((p) => el('p', { text: p })),
+      d.teacher.name ? el('p', { class: 'firma', text: d.teacher.name }) : null));
+    $('#acceso').hidden = true; m.hidden = false; $('#acciones').hidden = false;
+    document.title = (d.title || 'Informe') + ' · Gimnasio del Cerebro';
+  }
+
+  async function open(code) {
+    const btn = $('#abrir'); btn.disabled = true; $('#err').textContent = 'Abriendo…';
+    const r = await fetchReport(code);
+    btn.disabled = false;
+    if (r.data) { ss.set('informeCodigo', norm(code)); $('#err').textContent = ''; render(r.data); return; }
+    ss.set('informeCodigo', null);
+    $('#err').textContent = r.error === 'code' ? 'Ese código no abre ningún informe. Revísalo e inténtalo de nuevo.' : 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.';
+  }
+
+  $('#f-acceso').addEventListener('submit', (e) => { e.preventDefault(); const c = $('#codigo').value; if (norm(c).length >= 12) open(c); else $('#err').textContent = 'El código es más largo. Revísalo.'; });
+  $('#imprimir').addEventListener('click', () => window.print());
+  $('#salir').addEventListener('click', () => { ss.set('informeCodigo', null); location.hash = ''; location.reload(); });
+
+  // el código puede llegar en el enlace después de # (no se envía al servidor de la página) o quedar en esta pestaña
+  const takeHash = () => {
+    const h = norm(decodeURIComponent((location.hash || '').replace(/^#(codigo=)?/, '')));
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    return h;
+  };
+  const start = takeHash() || ss.get('informeCodigo');
+  if (start && start.length >= 12) { $('#codigo').value = start; open(start); }
+  window.addEventListener('hashchange', () => { const h = takeHash(); if (h.length >= 12) { $('#codigo').value = h; open(h); } });
+  window.__informe = { render, norm }; // para pruebas
+})();
+</script>
+</body>
+</html>
