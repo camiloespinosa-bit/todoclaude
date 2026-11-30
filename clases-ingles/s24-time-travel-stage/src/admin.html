@@ -141,6 +141,12 @@ table.rv .bar i { display: block; height: 100%; }
 .nt .meta { color: var(--muted); font-size: .85rem; }
 .nt p { margin: 2px 0 0; white-space: pre-wrap; }
 .nt.done { opacity: .5; }
+.vc { border-top: 1px solid var(--line); padding: 10px 2px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; }
+.vc:first-child { border-top: 0; }
+.vc .meta { color: var(--muted); font-size: .85rem; }
+.vc audio { grid-column: 1 / -1; width: 100%; }
+.vc .cb { justify-content: flex-end; }
+.vc .kept { color: #B8860B; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -181,6 +187,12 @@ table.rv .bar i { display: block; height: 100%; }
       <h2>Probar juegos</h2>
       <p class="note">Abre el juego en <b>modo prueba</b>: juegas como Jero o Luciana, pero nada va a su historial ni a sus cristales, tienes 999 cristales y puedes saltar a cualquier reto (🧭) y dejar notas (📝). La <b>beta</b> es la versión nueva que todavía no ven los niños.</p>
       <div id="tests" style="margin-top:10px"></div>
+    </section>
+    <section style="margin-top:20px">
+      <div class="hh"><h2>Voces del escenario</h2><div class="cb"><select id="vc-kid" style="width:auto"><option value="">Los dos</option><option value="0">Jerónimo</option><option value="1">Luciana</option></select><label class="check" style="margin:0"><input type="checkbox" id="vc-test"> Ver pruebas</label><button class="btn" id="vc-reload" type="button">Actualizar</button></div></div>
+      <p class="note">Lo que cada niño dijo en el escenario. Se borran solas a los 90 días, salvo las que guardes con ⭐.</p>
+      <p class="msg" id="vc-msg"></p>
+      <div id="vc-list"></div>
     </section>
     <section style="margin-top:20px">
       <div class="hh"><h2>Notas de prueba</h2><div class="cb"><label class="check" style="margin:0"><input type="checkbox" id="nt-all"> Ver también las resueltas</label><button class="btn" id="nt-reload" type="button">Actualizar</button></div></div>

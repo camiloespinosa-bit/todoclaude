@@ -59,6 +59,19 @@ export const DB = {
   history(token, days = 365) {
     return rpc('saga_history', { p_token: token, p_days: days }, 15000);
   },
+  // stage voices (supabase/voces.sql): the game adds a recording; only the teacher lists and plays them
+  voicePut(v) {
+    return rpc('saga_voice_put', { p_room: v.room, p_game: v.game, p_player: v.player, p_run: v.run, p_wi: v.wi, p_world: v.world, p_secs: v.secs, p_mime: v.mime, p_data: v.data, p_test: !!v.test }, 60000);
+  },
+  voices(token) {
+    return rpc('saga_voices', { p_token: token }, 15000);
+  },
+  voiceGet(token, id) {
+    return rpc('saga_voice_get', { p_token: token, p_id: id }, 30000);
+  },
+  voiceSet(token, id, { keep = null, del = false } = {}) {
+    return rpc('saga_voice_set', { p_token: token, p_id: id, p_keep: keep, p_delete: del }, 10000);
+  },
   // teacher test notes (test mode in the games, list in the panel)
   noteAdd(token, { game, build, place, note, device }) {
     return rpc('saga_note_add', { p_token: token, p_game: game, p_build: build, p_place: place, p_note: note, p_device: device }, 10000);

@@ -88,6 +88,7 @@ async function login(key, remember) {
   token = await teacherToken(key);
   loadHistory();
   loadNotes();
+  loadVoices();
   loadReview();
   return true;
 }
@@ -421,6 +422,76 @@ $('nt-list').addEventListener('click', async (e) => {
   loadNotes();
 });
 $('nt-reload').addEventListener('click', loadNotes);
+
+// ---------- stage voices ----------
+let voices = [];
+const fmtSecs = (s) => `${Math.floor((s || 0) / 60)}:${String((s || 0) % 60).padStart(2, '0')}`;
+async function loadVoices() {
+  if (!token) return;
+  $('vc-msg').className = 'msg';
+  $('vc-msg').textContent = 'Cargando...';
+  const r = await DB.voices(token);
+  if (!r.ok) {
+    $('vc-list').innerHTML = '';
+    $('vc-msg').className = 'msg bad';
+    $('vc-msg').textContent = r.status === 404 || r.status === 400 ? 'Falta activar las voces: corre supabase/voces.sql en Supabase.' : 'No se pudieron cargar las voces.';
+    return;
+  }
+  voices = r.data || [];
+  renderVoices();
+}
+function renderVoices() {
+  const kid = $('vc-kid').value;
+  const list = voices.filter((v) => (kid === '' || String(v.player) === kid) && ($('vc-test').checked || !v.test));
+  $('vc-msg').textContent = list.length ? `${list.length} grabaciones.` : 'Todavía no hay grabaciones.';
+  $('vc-list').innerHTML = list.map((v) => `<div class="vc" data-id="${v.id}">
+    <div><b>${esc(PLAYERS[v.player] || `Jugador ${v.player + 1}`)}</b> · ${esc(gameOf(v.game).name)} · ${esc(v.world || '')}${v.test ? ' (prueba)' : ''}${v.keep ? ' <span class="kept">⭐ guardada</span>' : ''}
+      <div class="meta">${fmtWhen(v.created_at)} · ${fmtSecs(v.secs)} · ${v.kb} KB · código ${esc(v.room || '')}</div></div>
+    <div class="cb">
+      <button class="btn main" data-vact="play" type="button">▶ Escuchar</button>
+      <button class="btn" data-vact="keep" type="button">${v.keep ? 'Quitar ⭐' : '⭐ Guardar'}</button>
+      <button class="btn ghost" data-vact="del" type="button">🗑</button>
+    </div>
+  </div>`).join('');
+}
+$('vc-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-vact]');
+  if (!b || !token) return;
+  const row = b.closest('.vc');
+  const id = +row.dataset.id;
+  const v = voices.find((x) => x.id === id);
+  if (b.dataset.vact === 'play') {
+    b.disabled = true;
+    b.textContent = 'Cargando...';
+    const r = await DB.voiceGet(token, id);
+    const d = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+    if (!d) {
+      b.textContent = 'No se pudo cargar';
+      return;
+    }
+    const bytes = Uint8Array.from(atob(d.data), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+    const ext = d.mime.includes('mp4') ? 'm4a' : d.mime.includes('ogg') ? 'ogg' : 'webm';
+    const name = `${PLAYERS[v.player] || 'voz'}_${gameOf(v.game).name}_${String(v.created_at).slice(0, 10)}.${ext}`.replace(/\s+/g, '_');
+    b.replaceWith(Object.assign(document.createElement('a'), { className: 'btn', href: url, download: name, textContent: '⬇ Descargar' }));
+    const au = document.createElement('audio');
+    au.controls = true;
+    au.src = url;
+    row.appendChild(au);
+    au.play().catch(() => {});
+  } else if (b.dataset.vact === 'keep') {
+    b.disabled = true;
+    await DB.voiceSet(token, id, { keep: !v.keep });
+    loadVoices();
+  } else if (b.dataset.vact === 'del') {
+    if (!confirm('¿Borrar esta grabación? No se puede deshacer.')) return;
+    await DB.voiceSet(token, id, { del: true });
+    loadVoices();
+  }
+});
+$('vc-reload').addEventListener('click', loadVoices);
+$('vc-kid').addEventListener('change', renderVoices);
+$('vc-test').addEventListener('change', renderVoices);
 $('nt-all').addEventListener('change', loadNotes);
 renderTests();
 checkBeta();

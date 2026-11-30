@@ -2079,6 +2079,7 @@ function start() {
 
   // ---------- Title / briefing ----------
   function toTitle() {
+    recStop();
     S.mode = 'title';
     S.paused = false;
     S.Q = null;
@@ -2235,6 +2236,7 @@ function start() {
       VOICE.buf = new Float32Array(VOICE.an.fftSize);
       src.connect(VOICE.an);
       VOICE.ctx = ctx;
+      VOICE.stream = stream;
       VOICE.st = 'on';
       document.body.classList.add('mic-on');
     }).catch(() => {
@@ -2274,6 +2276,70 @@ function start() {
     return (G.prog || 0) >= G.need;
   }
   const voiceBar = '<span class="vmeter" title="Speak!"><i id="h-vm"></i></span>';
+
+  // ---------- Stage recordings ("On Stage"): the teacher listens to them in the panel ----------
+  // Parents agreed. Only on the stage, with 🔴 REC on the screen; saved in the class database
+  // (supabase/voces.sql), listened to only with the teacher key. ?norec=1 turns it off.
+  const REC = { mr: null, chunks: [], t0: 0, meta: null };
+  const recOn = () => WEB && !params.has('norec') && !!window.MediaRecorder && (!!NET.room || !!NET.test);
+  async function recStart() {
+    if (!recOn() || REC.mr) return;
+    micStart();
+    for (let i = 0; i < 40 && VOICE.st === 'asking'; i++) await new Promise((r) => setTimeout(r, 150));
+    if (VOICE.st !== 'on' || !VOICE.stream || S.mode !== 'talk' || REC.mr) return;
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => {
+      try {
+        return MediaRecorder.isTypeSupported(m);
+      } catch (e) {
+        return false;
+      }
+    });
+    try {
+      const mr = new MediaRecorder(VOICE.stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+      REC.chunks = [];
+      REC.t0 = performance.now();
+      REC.meta = { room: NET.room || 'TEST', game: GAME.id, player: S.player, run: NET.runId, wi: S.wi, world: WORLDS[S.wi].name, test: !!NET.test };
+      mr.ondataavailable = (e) => e.data && e.data.size && REC.chunks.push(e.data);
+      mr.start(1000);
+      REC.mr = mr;
+      document.body.classList.add('recording');
+      logEvent('Recording the talk 🔴', true);
+    } catch (e) {
+      REC.mr = null;
+    }
+  }
+  function recStop() {
+    const mr = REC.mr;
+    if (!mr) return;
+    REC.mr = null;
+    document.body.classList.remove('recording');
+    const meta = { ...REC.meta, secs: Math.round((performance.now() - REC.t0) / 1000) };
+    mr.onstop = () => {
+      const blob = new Blob(REC.chunks, { type: mr.mimeType || 'audio/webm' });
+      REC.chunks = [];
+      if (blob.size < 2000 || blob.size > 4.4e6) return;
+      const fr = new FileReader();
+      fr.onload = async () => {
+        const data = String(fr.result).split(',')[1] || '';
+        const v = { ...meta, mime: (blob.type || 'audio/webm').split(';')[0], data };
+        for (let i = 0; i < 3; i++) {
+          const r = await DB.voicePut(v);
+          if (r.ok) {
+            logEvent('Talk recording saved ✓', true);
+            return;
+          }
+          await new Promise((res) => setTimeout(res, 4000));
+        }
+        logEvent('The talk recording could not be saved', false);
+      };
+      fr.readAsDataURL(blob);
+    };
+    try {
+      mr.stop();
+    } catch (e) {
+      /* already stopped */
+    }
+  }
 
   // all the choices of one slot: { key (to own it), value, name, price, hex? }
   function lookOptions(slot) {
@@ -4435,6 +4501,7 @@ function start() {
     S.mode = 'talk';
     S.lastTalkWi = S.wi;
     logEvent('On the stage: talking now', true);
+    recStart();
     // a talk can ask for more time (the big final show); ?t= in the link still wins
     S.talkMax = params.get('t') ? TALK_SECONDS : clamp((S.Q && S.Q.def.seconds) || TALK_SECONDS, 3, 600);
     S.talkLeft = S.talkMax;
@@ -4464,6 +4531,7 @@ function start() {
   }
   function endTalk() {
     if (S.mode !== 'talk') return;
+    recStop();
     S.talkRunning = false;
     sfx.end();
     talkGroup.visible = false;

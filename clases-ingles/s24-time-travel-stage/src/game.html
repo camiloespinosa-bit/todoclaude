@@ -414,6 +414,9 @@ body.touch .frames { left: 2vw; transform: none; width: auto; right: 150px; max-
 .vmeter.hot { outline: 3px solid #FDD835; }
 body.mic-on .vmeter { display: inline-block; }
 body.mic-on .task .say { display: none; }
+/* stage recording: the kid sees that the talk is being recorded */
+.rec { display: none; position: absolute; top: calc(2.6vh + 4.2em); right: 2.4vw; background: #C62828; color: #fff; font-weight: 800; padding: .2em .7em; border-radius: 999px; font-size: var(--fs); animation: pulse 1.4s ease-in-out infinite; }
+body.recording .rec { display: block; }
 </style>
 </head>
 <body>
@@ -523,6 +526,7 @@ body.mic-on .task .say { display: none; }
       </div>
       <div class="stars" id="t-stars"></div>
       <div class="timer" id="t-timer">1:00</div>
+      <div class="rec" id="t-rec">● REC</div>
     </div>
     <div class="clues" id="t-clues"></div>
     <div class="card frames">
