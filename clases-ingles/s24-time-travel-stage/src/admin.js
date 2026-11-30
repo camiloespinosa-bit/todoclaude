@@ -4,6 +4,7 @@ import { openTeacher, signPass, checkPass, cleanKey, teacherToken } from './pass
 import { DB } from './db.js';
 import { summarize } from './review-report.js';
 import { ITEMS } from './looks.js';
+import { summary, structuresOf, STRUCTURES, words } from './grammar.js';
 import { joinRoom, newRoomCode, PUBLIC_BROKERS, SAGA_SUPABASE } from './net.js';
 
 const GAMES = [
@@ -89,6 +90,7 @@ async function login(key, remember) {
   loadHistory();
   loadNotes();
   loadVoices();
+  loadMsgs();
   loadReview();
   return true;
 }
@@ -154,7 +156,7 @@ function historyCSV() {
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const isTalk = (w) => /Talk stars/i.test(w.challenge || '');
 const isCrys = (w) => /crystals/i.test(w.challenge || '');
-function buildReport(kid, fromMs, wallet) {
+function buildReport(kid, fromMs, wallet, written = []) {
   const mine = runs.filter((x) => x.player === kid && new Date(x.updated_at).getTime() >= fromMs);
   const done = mine.filter((x) => x.status === 'finished' && Array.isArray(x.rows));
   const rows = done.flatMap((x) => x.rows.map((w) => ({ ...w, game: gameOf(x.game).name, when: x.updated_at })));
@@ -211,6 +213,13 @@ function buildReport(kid, fromMs, wallet) {
     </div>
     <h3>Preguntas que hizo en inglés</h3>
     ${qs.size ? `<ul class="qs">${[...qs.keys()].map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : '<p class="fine">No hay preguntas registradas.</p>'}
+    <h3>Lo que escribió en inglés</h3>
+    ${written.length ? (() => {
+      const s = summary(written);
+      const sample = written.slice(0, 8);
+      return `<p>${s.n} ${s.n === 1 ? 'mensaje' : 'mensajes'} escritos en el juego, ${s.avgWords} palabras por mensaje en promedio.${s.used.length ? ` Estructuras que usó: ${s.used.map((u) => `${esc(u.label)} (${u.n})`).join(', ')}.` : ''}</p>
+      <ul class="qs">${sample.map((m) => `<li>"${esc(m.body)}"${m.note ? ` <span style="color:var(--muted)">→ ${esc(m.note)}</span>` : ''}</li>`).join('')}</ul>`;
+    })() : '<p class="fine">No escribió mensajes en este periodo.</p>'}
     <h3>Retos jugados</h3>
     ${list.length ? `<table><thead><tr><th>Juego</th><th>Mundo</th><th>Reto</th><th>Mejor</th><th>Veces</th><th>Aciertos</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : '<p class="fine">No hay partidas terminadas en este periodo.</p>'}
     <h3>Comentario del profe</h3>
@@ -222,7 +231,9 @@ $('rp-go').addEventListener('click', async () => {
   const kid = +$('rp-kid').value;
   const from = $('rp-from').value ? new Date($('rp-from').value + 'T00:00').getTime() : 0;
   const w = await DB.wallet(kid, { op: 'get' });
-  $('rp-body').innerHTML = buildReport(kid, from, w.ok ? w.data : null);
+  if (!msgs.length) await loadMsgs();
+  const written = msgs.filter((m) => m.player === kid && !m.test && new Date(m.created_at).getTime() >= from);
+  $('rp-body').innerHTML = buildReport(kid, from, w.ok ? w.data : null, written);
   $('report').hidden = false;
   window.scrollTo(0, 0);
   const c = $('rp-comment');
@@ -422,6 +433,64 @@ $('nt-list').addEventListener('click', async (e) => {
   loadNotes();
 });
 $('nt-reload').addEventListener('click', loadNotes);
+
+// ---------- written messages ----------
+let msgs = [];
+const tagsOf = (body) => structuresOf(body).map((id) => `<span class="tag2">${esc(STRUCTURES.find((s) => s.id === id).label)}</span>`).join('');
+async function loadMsgs() {
+  if (!token) return;
+  $('ms-msg').className = 'msg';
+  $('ms-msg').textContent = 'Cargando...';
+  const r = await DB.msgs(token);
+  if (!r.ok) {
+    $('ms-list').innerHTML = '';
+    $('ms-sum').innerHTML = '';
+    $('ms-msg').className = 'msg bad';
+    $('ms-msg').textContent = r.status === 404 || r.status === 400 ? 'Falta activar los mensajes: corre supabase/mensajes.sql en Supabase.' : 'No se pudieron cargar los mensajes.';
+    return;
+  }
+  msgs = r.data || [];
+  renderMsgs();
+}
+function renderMsgs() {
+  const kid = $('ms-kid').value;
+  const list = msgs.filter((m) => (kid === '' || String(m.player) === kid) && ($('ms-test').checked || !m.test));
+  $('ms-msg').textContent = list.length ? `${list.length} mensajes.` : 'Todavía no hay mensajes.';
+  const kids = kid === '' ? [0, 1] : [+kid];
+  $('ms-sum').innerHTML = `<div class="ms-sum">${kids.map((k) => {
+    const mine = list.filter((m) => m.player === k);
+    const s = summary(mine);
+    return `<div><b>${esc(PLAYERS[k])}</b> · ${s.n} mensajes · ${s.avgWords} palabras por mensaje<div class="tags">${s.used.map((u) => `<span class="tag2">${esc(u.label)} ×${u.n}</span>`).join('') || '<span class="note">Sin estructuras todavía</span>'}</div></div>`;
+  }).join('')}</div>`;
+  $('ms-list').innerHTML = list.map((m) => `<div class="ms" data-id="${m.id}">
+    <div><div class="body">"${esc(m.body)}"</div><div class="meta">${esc(PLAYERS[m.player] || '')} · ${esc(gameOf(m.game).name)} · ${esc(m.world || '')} · ${fmtWhen(m.created_at)} · ${words(m.body)} palabras${m.test ? ' (prueba)' : ''}</div><div class="tags">${tagsOf(m.body)}</div></div>
+    <button class="btn ghost" data-mact="del" type="button">🗑</button>
+    <div class="fix"><input value="${esc(m.note || '')}" placeholder="Tu corrección o comentario (solo para ti y el informe)"><button class="btn" data-mact="note" type="button">Guardar</button></div>
+  </div>`).join('');
+}
+$('ms-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-mact]');
+  if (!b || !token) return;
+  const row = b.closest('.ms');
+  const id = +row.dataset.id;
+  if (b.dataset.mact === 'note') {
+    const note = row.querySelector('.fix input').value;
+    b.disabled = true;
+    const r = await DB.msgSet(token, id, { note });
+    b.disabled = false;
+    b.textContent = r.ok ? 'Guardado ✓' : 'Error';
+    const m = msgs.find((x) => x.id === id);
+    if (r.ok && m) m.note = note.trim() || null;
+    setTimeout(() => (b.textContent = 'Guardar'), 1500);
+  } else if (b.dataset.mact === 'del') {
+    if (!confirm('¿Borrar este mensaje?')) return;
+    await DB.msgSet(token, id, { del: true });
+    loadMsgs();
+  }
+});
+$('ms-reload').addEventListener('click', loadMsgs);
+$('ms-kid').addEventListener('change', renderMsgs);
+$('ms-test').addEventListener('change', renderMsgs);
 
 // ---------- stage voices ----------
 let voices = [];

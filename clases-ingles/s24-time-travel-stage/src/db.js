@@ -72,6 +72,16 @@ export const DB = {
   voiceSet(token, id, { keep = null, del = false } = {}) {
     return rpc('saga_voice_set', { p_token: token, p_id: id, p_keep: keep, p_delete: del }, 10000);
   },
+  // written messages (supabase/mensajes.sql): the game adds them; only the teacher reads and notes them
+  msgPut(m) {
+    return rpc('saga_msg_put', { p_room: m.room, p_game: m.game, p_player: m.player, p_wi: m.wi, p_world: m.world, p_body: m.body, p_test: !!m.test }, 10000);
+  },
+  msgs(token, days = 365) {
+    return rpc('saga_msgs', { p_token: token, p_days: days }, 15000);
+  },
+  msgSet(token, id, { note = null, del = false } = {}) {
+    return rpc('saga_msg_set', { p_token: token, p_id: id, p_note: note, p_delete: del }, 10000);
+  },
   // teacher test notes (test mode in the games, list in the panel)
   noteAdd(token, { game, build, place, note, device }) {
     return rpc('saga_note_add', { p_token: token, p_game: game, p_build: build, p_place: place, p_note: note, p_device: device }, 10000);

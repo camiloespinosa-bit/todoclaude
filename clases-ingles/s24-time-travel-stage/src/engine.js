@@ -4184,6 +4184,23 @@ function start() {
         }
         if (!m.g.visible || m.pos.distanceTo(V(d.x, d.y, d.z)) > 12) m.pos.set(d.x, d.y, d.z);
       }),
+      NET.tx.sub('msg/+', (k, d) => {
+        const idx = +k.split('/')[1].slice(1);
+        if (!d || idx === S.player || !PLAYERS[idx] || !d.body) return;
+        const m = mateOf(idx);
+        if (!m.bubble) {
+          m.bubble = bubbleSprite();
+          m.g.add(m.bubble);
+        }
+        const body = cleanMsg(d.body);
+        m.bubble.userData.draw(short(body), '#FFFFFF', '#1D3F54');
+        m.bubble.visible = true;
+        m.bubbleT = 8;
+        if (m.g.visible) {
+          sfx.good();
+          feedback(`${PLAYERS[idx].name}: ${body}`, true);
+        }
+      }),
       NET.tx.sub('wave/+', (k, d) => {
         const idx = +k.split('/')[1].slice(1);
         if (idx === S.player || !PLAYERS[idx]) return;
@@ -4239,6 +4256,10 @@ function start() {
       m.M.legL.rotation.x = leg;
       m.M.legR.rotation.x = -leg;
       m.M.armL.rotation.x = -leg;
+      if (m.bubbleT > 0) {
+        m.bubbleT -= dt;
+        if (m.bubbleT <= 0) m.bubble.visible = false;
+      }
       if (m.waveT > 0) {
         m.waveT -= dt;
         m.M.armR.rotation.set(Math.PI - 0.4, 0, 0.5 + Math.sin(t * 14) * 0.45);
@@ -4250,12 +4271,99 @@ function start() {
       }
     }
     document.body.classList.toggle('hasmate', any);
+    // my own message bubble
+    if (MSGB.own && MSGB.ownT > 0) {
+      MSGB.ownT -= dt;
+      MSGB.own.position.set(AV.pos.x, AV.pos.y + 4.3, AV.pos.z);
+      MSGB.own.visible = MSGB.ownT > 0 && S.mode === 'play';
+    }
     // my own wave
     if (MATE.waveT > 0 && AV.model) {
       MATE.waveT -= dt;
       AV.model.armR.rotation.set(Math.PI - 0.4, 0, 0.5 + Math.sin(t * 14) * 0.45);
     }
   }
+  // ---------- Written messages (💬): free English, saved for the teacher (supabase/mensajes.sql) ----------
+  const STARTERS = {
+    b1: ['My name is ...', 'I like ... because ...', 'Do you like ...?', 'Every day I ...'],
+    b2: ['There is a ... in my house.', 'The ... is next to the ...', 'My ... is bigger than ...', 'Go straight and ...'],
+    b3: ['Yesterday I ...', 'Did you ...?', 'First I ..., then I ...', 'My best day was ...'],
+    b4: ['Right now I am ...', 'I am going to ...', 'I can ..., but I can\'t ...', 'You should ...'],
+    b5: ['I like ... because ...', 'I was tired, so ...', 'In my opinion, ...', 'Although ..., ...'],
+    b5c: ['I like ... because ...', '..., so ...', '..., but ...', 'However, ...', 'Although ..., ...'],
+  };
+  const BAD = /\b(fuck\w*|shit\w*|bitch\w*|ass(hole)?|dick|puta\w*|mierda|marica\w*|hijueputa\w*|gonorrea|malparid\w*|idiota|est[uú]pid[oa])\b/gi;
+  const cleanMsg = (t) => String(t || '').replace(/(https?:\/\/|www\.)\S+/gi, '').replace(BAD, (w) => '*'.repeat(w.length)).replace(/\s+/g, ' ').trim().slice(0, 120);
+  const MSGB = { own: null, ownT: 0 };
+  function bubbleSprite() {
+    const b = textSprite('', { bg: '#FFFFFF', fg: '#1D3F54', font: 112, scale: 0.95 });
+    b.position.y = 4.3;
+    b.visible = false;
+    return b;
+  }
+  const short = (t) => (t.length > 38 ? `${t.slice(0, 36)}…` : t);
+  function openMsg() {
+    if (S.mode !== 'play' || $('O-msg').classList.contains('on')) return;
+    const st = STARTERS[GAME.id] || STARTERS.b1;
+    $('msg-starters').innerHTML = st.map((x) => `<button type="button">${esc(x)}</button>`).join('');
+    $('msg-text').value = '';
+    $('msg-info').textContent = '';
+    $('msg-count').textContent = '0/120';
+    $('O-msg').classList.add('on');
+    S.paused = true;
+    keys.clear();
+    clearTarget();
+    setTimeout(() => $('msg-text').focus(), 30);
+  }
+  function closeMsg() {
+    $('O-msg').classList.remove('on');
+    $('msg-text').blur();
+    if (S.mode === 'play') S.paused = false;
+  }
+  function sendMsg() {
+    const body = cleanMsg($('msg-text').value);
+    if (!body) {
+      $('msg-info').textContent = 'Write something first!';
+      return;
+    }
+    closeMsg();
+    sfx.click();
+    if (!MSGB.own) {
+      MSGB.own = bubbleSprite();
+      scene.add(MSGB.own);
+    }
+    MSGB.own.userData.draw(short(body), '#FFFFFF', '#1D3F54');
+    MSGB.own.visible = true;
+    MSGB.ownT = 7;
+    feedback('Sent! ✍️', true);
+    logEvent(`Wrote: "${body}"`, true);
+    if (NET.tx) NET.tx.publish(`msg/p${S.player}`, { body, t: Date.now(), game: GAME.id, wi: S.wi }, false).catch(() => {});
+    if (WEB && (NET.room || NET.test) && !params.has('nodb')) {
+      DB.msgPut({ room: NET.room || 'TEST', game: GAME.id, player: S.player, wi: S.wi, world: WORLDS[S.wi].name, body, test: !!NET.test });
+    }
+  }
+  $('btn-msg').tabIndex = -1;
+  $('btn-msg').addEventListener('mousedown', (e) => e.preventDefault());
+  $('btn-msg').addEventListener('click', openMsg);
+  $('msg-close').addEventListener('click', closeMsg);
+  $('msg-send').addEventListener('click', sendMsg);
+  $('msg-starters').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const inp = $('msg-text');
+    inp.value = (inp.value ? `${inp.value.trim()} ` : '') + b.textContent.replace(/\s*\.\.\.\s*/g, ' ').trim() + ' ';
+    $('msg-count').textContent = `${inp.value.length}/120`;
+    inp.focus();
+  });
+  $('msg-text').addEventListener('input', () => ($('msg-count').textContent = `${$('msg-text').value.length}/120`));
+  $('msg-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMsg();
+    } else if (e.key === 'Escape') closeMsg();
+    e.stopPropagation();
+  });
+
   $('btn-wave').tabIndex = -1;
   $('btn-wave').addEventListener('mousedown', (e) => e.preventDefault());
   $('btn-wave').addEventListener('click', wave);
@@ -4883,6 +4991,11 @@ function start() {
         if (k === ' ') AV.jumpBuf = 0.15;
         if (e.code === 'KeyC' && !e.repeat) nextCam();
         if (e.code === 'KeyY' && !e.repeat) wave();
+        if (e.code === 'KeyT' && !e.repeat) {
+          e.preventDefault();
+          openMsg();
+          return;
+        }
         if (e.code === 'KeyL' && !e.repeat && !(S.Q && S.Q.chat)) openLook();
         if ((k === 'k' || k === 'K') && !e.repeat) skip();
         if (k === 'Enter' && !e.repeat && S.Q && !S.Q.done && HANDLERS[S.Q.def.type].next) HANDLERS[S.Q.def.type].next(S.Q);

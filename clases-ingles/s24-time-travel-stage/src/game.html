@@ -108,6 +108,15 @@ body.quests-all .qhead .qmore { transform: rotate(180deg); }
 .hudtog { pointer-events: auto; border: 0; background: #F0F4F8; color: var(--deep); font-weight: 800; border-radius: 999px; width: 1.8em; height: 1.8em; display: grid; place-items: center; font-size: 1em; cursor: pointer; }
 body.hud-min #btn-cam, body.hud-min #btn-exit, body.hud-min #btn-look-hud, body.hud-min #h-goal, body.hud-min #btn-wave { display: none !important; }
 .goalchip.quiet { display: none !important; }
+/* written messages */
+body.hud-min #btn-msg { display: none !important; }
+.msg-card { width: min(92vw, 640px); }
+.msg-starters { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; margin: .8em 0; }
+.msg-starters button { font: inherit; font-size: calc(var(--fs) * .85); font-weight: 700; background: #E3F2FD; color: var(--deep); border-radius: 999px; padding: .25em .8em; }
+#msg-text { width: 100%; font: inherit; font-size: var(--fs-l); font-weight: 700; color: var(--deep); border: 3px solid #DCE5EC; border-radius: .7em; padding: .4em .7em; }
+#msg-text:focus { outline: none; border-color: #1E88E5; }
+.msg-foot { display: flex; justify-content: space-between; color: #546E7A; font-size: calc(var(--fs) * .85); margin-top: .3em; }
+#O-msg .btn.tclose { background: #ECEFF1; color: var(--deep); }
 .task .replay { pointer-events: auto; border: 0; background: #E3F2FD; border-radius: 999px; padding: .05em .45em; font-size: .95em; cursor: pointer; vertical-align: middle; }
 @keyframes pulse { 50% { transform: scale(1.15); } }
 .pack { position: absolute; top: 2.6vh; right: 2.4vw; display: flex; gap: .8vw; padding: 1vh 1vw; align-items: center; }
@@ -417,6 +426,9 @@ body.mic-on .task .say { display: none; }
 /* stage recording: the kid sees that the talk is being recorded */
 .rec { display: none; position: absolute; top: calc(2.6vh + 4.2em); right: 2.4vw; background: #C62828; color: #fff; font-weight: 800; padding: .2em .7em; border-radius: 999px; font-size: var(--fs); animation: pulse 1.4s ease-in-out infinite; }
 body.recording .rec { display: block; }
+/* 💬 Write button under My Look; the goal chip goes one row lower */
+.cambtn.msgbtn { top: calc(2.6vh + 10.4em); color: #1E88E5; }
+.goalchip { top: calc(2.6vh + 13.2em); }
 </style>
 </head>
 <body>
@@ -489,6 +501,7 @@ body.recording .rec { display: block; }
     <button class="card cambtn lookhud" id="btn-look-hud" type="button" title="My Look (L)">👕 <span>My Look</span></button>
     <div class="card goalchip" id="h-goal"></div>
     <button class="card cambtn wavebtn" id="btn-wave" type="button" title="Say hi (Y)">👋 <span>Hi!</span></button>
+    <button class="card cambtn msgbtn" id="btn-msg" type="button" title="Write a message (T)">💬 <span>Write</span></button>
     <div class="hint" id="h-hint"></div>
     <div class="card task" id="h-task">
       <div class="lab" id="h-tlab"></div>
@@ -593,6 +606,13 @@ body.recording .rec { display: block; }
     <textarea id="tn-text" maxlength="2000" placeholder="¿Qué viste? Ej.: la tarjeta tapa la pista en el celular."></textarea>
     <div id="tn-msg"></div>
     <div class="btns"><button class="btn tclose" id="tn-close" type="button">Cancel</button><button class="btn nextp" id="tn-send" type="button">Save note</button></div>
+  </div></div>
+  <div class="overlay" id="O-msg"><div class="card big-card msg-card">
+    <h2>Write in English ✍️</h2>
+    <div class="msg-starters" id="msg-starters"></div>
+    <input id="msg-text" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Write here...">
+    <div class="msg-foot"><span id="msg-count">0/120</span><span id="msg-info"></span></div>
+    <div class="btns"><button class="btn tclose" id="msg-close" type="button">Cancel</button><button class="btn nextp" id="msg-send" type="button">Send 💬</button></div>
   </div></div>
   <div class="overlay" id="O-exit"><div class="card big-card">
     <h2>Leave the game?</h2>

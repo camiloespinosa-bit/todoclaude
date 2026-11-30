@@ -147,6 +147,17 @@ table.rv .bar i { display: block; height: 100%; }
 .vc audio { grid-column: 1 / -1; width: 100%; }
 .vc .cb { justify-content: flex-end; }
 .vc .kept { color: #B8860B; font-weight: 700; }
+.ms-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.ms-sum > div { background: var(--soft); border-radius: 14px; padding: 10px 14px; }
+.ms-sum b { font-size: 1.05rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tag2 { font-size: .78rem; font-weight: 700; background: #E3F2FD; color: #0D47A1; border-radius: 999px; padding: 1px 8px; }
+.ms { border-top: 1px solid var(--line); padding: 10px 2px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.ms:first-child { border-top: 0; }
+.ms .body { font-weight: 700; font-size: 1.05rem; }
+.ms .meta { color: var(--muted); font-size: .85rem; }
+.ms .fix { grid-column: 1 / -1; display: flex; gap: 8px; }
+.ms .fix input { flex: 1; padding: 6px 10px; }
 </style>
 </head>
 <body>
@@ -187,6 +198,13 @@ table.rv .bar i { display: block; height: 100%; }
       <h2>Probar juegos</h2>
       <p class="note">Abre el juego en <b>modo prueba</b>: juegas como Jero o Luciana, pero nada va a su historial ni a sus cristales, tienes 999 cristales y puedes saltar a cualquier reto (🧭) y dejar notas (📝). La <b>beta</b> es la versión nueva que todavía no ven los niños.</p>
       <div id="tests" style="margin-top:10px"></div>
+    </section>
+    <section style="margin-top:20px">
+      <div class="hh"><h2>Mensajes escritos</h2><div class="cb"><select id="ms-kid" style="width:auto"><option value="">Los dos</option><option value="0">Jerónimo</option><option value="1">Luciana</option></select><label class="check" style="margin:0"><input type="checkbox" id="ms-test"> Ver pruebas</label><button class="btn" id="ms-reload" type="button">Actualizar</button></div></div>
+      <p class="note">Lo que escribieron en el juego (💬). Las estructuras las marca el programa buscando palabras (no corrige): la corrección es tuya y solo la ves tú y el informe.</p>
+      <p class="msg" id="ms-msg"></p>
+      <div id="ms-sum"></div>
+      <div id="ms-list"></div>
     </section>
     <section style="margin-top:20px">
       <div class="hh"><h2>Voces del escenario</h2><div class="cb"><select id="vc-kid" style="width:auto"><option value="">Los dos</option><option value="0">Jerónimo</option><option value="1">Luciana</option></select><label class="check" style="margin:0"><input type="checkbox" id="vc-test"> Ver pruebas</label><button class="btn" id="vc-reload" type="button">Actualizar</button></div></div>
