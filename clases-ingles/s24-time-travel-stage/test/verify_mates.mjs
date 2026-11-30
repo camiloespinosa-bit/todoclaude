@@ -71,6 +71,15 @@ await wait(1500);
 const fb = await jero.evaluate(() => document.body.innerText.includes('Luciana: Hi!'));
 check('Jero gets Luciana\'s wave', fb);
 await jero.screenshot({ path: join(OUT, 'jero_gets_wave.png') });
+// Luciana writes a message: Jero sees it over her head and on his screen
+await luci.keyboard.press('t');
+await wait(500);
+await luci.type('#msg-text', 'Hi Jero! I like this game because it is fun');
+await luci.keyboard.press('Enter');
+await wait(2000);
+const got = await jero.evaluate(() => document.body.innerText.includes('Luciana: Hi Jero! I like this game because it is fun'));
+check("Jero gets Luciana's message", got);
+await jero.screenshot({ path: join(OUT, 'jero_gets_message.png') });
 // Luciana goes to another world: Jero stops seeing her
 await luci.keyboard.press('k');
 await wait(800);
