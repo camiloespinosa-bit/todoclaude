@@ -1,0 +1,213 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#145389;--azulOscuro:#2C5F7C;--verde:#7CB342;--naranja:#F57C00;--fondoClaro:#F0F4F8;--amarillo:#FDD835;--t1:#EAF4F6;--t2:#F1F8E9;--t3:#FFF3E0;--t4:#1D3F54}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Poppins,sans-serif;background:#888}
+/* Publicación 1080x1440 (3:4, el formato de la cuadrícula del perfil) */
+.p{width:1080px;height:1440px;position:relative;overflow:hidden;padding:110px 90px 150px;display:flex;flex-direction:column}
+.dark{background:var(--azulOscuro);color:#fff}
+.light{background:var(--fondoClaro);color:var(--azulOscuro)}
+.kicker{font-weight:700;font-size:32px;letter-spacing:4px;text-transform:uppercase}
+.dark .kicker{color:var(--amarillo)} .light .kicker{color:var(--naranja)}
+h1{font-weight:900;font-size:92px;line-height:1.04;margin-top:20px}
+h2{font-weight:800;font-size:72px;line-height:1.08;margin-top:18px}
+.light h1,.light h2{color:var(--azul)}
+.hl{color:var(--amarillo)} .light .hl{color:var(--naranja)}
+.lead{font-size:40px;line-height:1.42;margin-top:30px}
+.dark .lead{opacity:.9}
+.oki{position:absolute;pointer-events:none}
+.foot{position:absolute;left:90px;right:90px;bottom:56px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:28px;opacity:.8}
+.swipe{font-weight:800;color:var(--naranja)} .dark .swipe{color:var(--amarillo)}
+.stack{display:flex;flex-direction:column;gap:20px;margin-top:40px}
+.card{background:#fff;border-radius:22px;box-shadow:0 4px 16px rgba(0,0,0,.08);border:3px solid #E2E8F0;padding:24px 30px;display:flex;align-items:center;gap:26px;color:var(--azulOscuro)}
+.card b{display:block;font-weight:800;font-size:40px;color:var(--azul)}
+.card span{font-size:30px;line-height:1.3;color:#41566A}
+.dcard{background:var(--t4);border-radius:22px;padding:34px 36px;border:3px solid rgba(255,255,255,.14)}
+.dcard b{display:block;font-weight:800;font-size:48px;color:var(--amarillo)}
+.dcard span{font-size:36px;line-height:1.3;opacity:.9}
+.badge{flex:none;width:104px;height:104px;border-radius:50%;color:#fff;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}
+.note{background:var(--t1);border-left:10px solid var(--azul);border-radius:0 20px 20px 0;padding:24px 30px;font-size:34px;line-height:1.4;margin-top:34px;color:var(--azulOscuro)}
+.big{font-weight:900;font-size:150px;line-height:1;color:var(--naranja)}
+.cta{display:inline-block;background:var(--naranja);color:#fff;font-weight:800;font-size:44px;border-radius:999px;padding:26px 44px;margin-top:40px}
+.row{display:flex;align-items:center;gap:22px;font-size:40px;font-weight:600;margin-top:24px}
+.row i{font-style:normal;font-weight:900;color:var(--azulOscuro);width:58px;height:58px;border-radius:50%;background:var(--amarillo);display:flex;align-items:center;justify-content:center;font-size:32px}
+.stroop{background:var(--t4);border-radius:30px;padding:70px 26px;margin-top:50px;display:grid;grid-template-columns:1fr 1fr;gap:64px 16px;text-align:center}
+.stroop.three{grid-template-columns:1fr 1fr 1fr;gap:70px 10px}
+.stroop div{font-weight:900;font-size:74px}
+.stroop.three div{font-size:50px}
+.lvl{display:inline-block;background:var(--amarillo);color:var(--azulOscuro);font-weight:900;font-size:30px;border-radius:999px;padding:10px 26px;letter-spacing:2px}
+.bags{display:flex;gap:22px;margin-top:50px}
+.bag{width:86px;height:100px;border-radius:12px 12px 20px 20px;background:var(--verde);position:relative}
+.bag:before{content:"";position:absolute;left:22px;top:-26px;width:42px;height:36px;border:8px solid var(--verde);border-bottom:none;border-radius:24px 24px 0 0}
+.bag.x{background:var(--naranja)} .bag.x:before{border-color:var(--naranja)}
+.fall{transform:rotate(24deg) translateY(30px)}
+</style></head><body>
+
+<!-- ============ POST 4: Juegos de vacaciones ============ -->
+<section id="p4-1" class="p light">
+  <div class="kicker">Vacaciones</div>
+  <h1>4 juegos para entrenar el <span class="hl">cerebro</span> de tu hijo en casa</h1>
+  <p class="lead" style="max-width:560px">Sin pantallas ni materiales caros. Guárdalo para estas vacaciones.</p>
+  <img class="oki" src="../../assets/img/oki/oki-celebrando.svg" style="width:460px;right:20px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span class="swipe">Desliza →</span></div>
+</section>
+
+<section id="p4-2" class="p dark">
+  <span class="lvl" style="align-self:flex-start">JUEGO 1 · DESDE LOS 5 AÑOS</span>
+  <h2>“Fui al mercado y compré…”</h2>
+  <p class="lead">Cada uno repite toda la lista y agrega una cosa nueva:</p>
+  <div class="dcard" style="margin-top:30px"><span style="font-size:38px;font-style:italic">“Fui al mercado y compré mangos, pan y… ¡un pulpo!”</span></div>
+  <div class="note" style="max-width:620px"><b>Entrena:</b> memoria de trabajo, sostener información mientras la usas.</div>
+  <img class="oki" src="../../assets/img/oki/oki-pensando.svg" style="width:300px;right:40px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>2/6</span></div>
+</section>
+
+<section id="p4-3" class="p light">
+  <span class="lvl" style="align-self:flex-start">JUEGO 2 · DESDE LOS 3 AÑOS</span>
+  <h2>Simón dice… <span class="hl">con trampa</span></h2>
+  <p class="lead">Solo se obedece si la orden empieza con “Simón dice”. Si no, ¡quieto!</p>
+  <div class="note" style="max-width:620px"><b>Entrena:</b> autocontrol, frenar el impulso de moverse.</div>
+  <div class="note" style="max-width:620px;background:var(--t3);border-color:var(--naranja)"><b>Súbele el nivel:</b> da las órdenes cada vez más rápido.</div>
+  <img class="oki" src="../../assets/img/oki/oki-senalando.svg" style="width:320px;right:30px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>3/6</span></div>
+</section>
+
+<section id="p4-4" class="p dark">
+  <span class="lvl" style="align-self:flex-start">JUEGO 3 · DESDE LOS 4 AÑOS</span>
+  <h2>Estatuas <span class="hl">al revés</span></h2>
+  <p class="lead">Cuando suena la música, todos quietos. Cuando para, ¡a bailar!</p>
+  <p class="lead">Es al revés de lo normal, y por eso cuesta.</p>
+  <div class="note" style="max-width:620px"><b>Entrena:</b> autocontrol y flexibilidad, cambiar una regla que ya era automática.</div>
+  <img class="oki" src="../../assets/img/oki/oki-sorpresa.svg" style="width:300px;right:40px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>4/6</span></div>
+</section>
+
+<section id="p4-5" class="p light">
+  <span class="lvl" style="align-self:flex-start">JUEGO 4 · DESDE LOS 4 AÑOS</span>
+  <h2>Cambia la regla</h2>
+  <p class="lead">Junten juguetes o tapas y ordénenlos:</p>
+  <div class="stack" style="max-width:600px;margin-top:24px">
+    <div class="card"><div class="badge" style="background:var(--azul)">1</div><div><b>Por color</b></div></div>
+    <div class="card"><div class="badge" style="background:var(--verde)">2</div><div><b>Ahora por tamaño</b></div></div>
+    <div class="card"><div class="badge" style="background:var(--naranja)">3</div><div><b>Ahora por forma</b></div></div>
+  </div>
+  <div class="note" style="max-width:600px"><b>Entrena:</b> flexibilidad, soltar la regla anterior.</div>
+  <img class="oki" src="../../assets/img/oki/oki-ejercitando.svg" style="width:300px;right:30px;bottom:120px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>5/6</span></div>
+</section>
+
+<section id="p4-6" class="p dark">
+  <div class="kicker">El secreto</div>
+  <h2>Sube la dificultad <span class="hl">poco a poco</span>, como en el gimnasio.</h2>
+  <p class="lead">Si lo logra fácil, agrega un paso. Si se frustra, baja uno. Y celebra el intento.</p>
+  <p class="lead">¿Quieres verlo en una clase de verdad? La primera es <b class="hl">gratis</b>.</p>
+  <div class="row"><i>›</i>WhatsApp 301 491 6120</div>
+  <img class="oki" src="../../assets/img/oki/oki-celebrando.svg" style="width:360px;right:30px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>6/6</span></div>
+</section>
+
+<!-- ============ POST 5: Adulto Vital ============ -->
+<section id="p5-1" class="p light">
+  <div class="kicker">Para hijos de papás mayores</div>
+  <h1>¿Tu papá repite la <span class="hl">misma pregunta</span>?</h1>
+  <p class="lead" style="max-width:560px">No significa lo que crees. Y hay cosas que sí están en tus manos.</p>
+  <img class="oki" src="../../assets/img/oki/oki-empatia.svg" style="width:480px;right:20px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span class="swipe">Desliza →</span></div>
+</section>
+
+<section id="p5-2" class="p dark">
+  <div class="kicker">Reserva cognitiva</div>
+  <h2>El cerebro tiene un <span class="hl">colchón</span>.</h2>
+  <p class="lead">Dos personas con el mismo desgaste en el cerebro pueden vivirlo muy distinto. La diferencia está en cuánto “colchón” construyó cada una con actividad, movimiento y estimulación.</p>
+  <div class="dcard" style="margin-top:34px"><b>La buena noticia</b><span>Ese colchón se puede seguir construyendo, incluso después de los 70.</span></div>
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>2/5</span></div>
+</section>
+
+<section id="p5-3" class="p light">
+  <div class="kicker">Lo que sí está en tus manos</div>
+  <h2>3 ideas para esta semana</h2>
+  <div class="stack" style="max-width:640px">
+    <div class="card"><div class="badge" style="background:var(--azul)">1</div><div><b>Caminar y pensar</b><span>Una caminata corta con una pregunta que tenga que pensar mientras camina.</span></div></div>
+    <div class="card"><div class="badge" style="background:var(--verde)">2</div><div><b>Conversar de verdad</b><span>No solo acompañar viendo televisión: preguntar, recordar, contar.</span></div></div>
+    <div class="card"><div class="badge" style="background:var(--naranja)">3</div><div><b>Usar otro idioma</b><span>Si ya habla uno, que lo use, no solo que lo entienda.</span></div></div>
+  </div>
+  <img class="oki" src="../../assets/img/oki/oki-senalando.svg" style="width:260px;right:20px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>3/5</span></div>
+</section>
+
+<section id="p5-4" class="p dark">
+  <div class="kicker">Con honestidad</div>
+  <h2>Lo que <span class="hl">no</span> prometemos</h2>
+  <p class="lead">El Programa Adulto Vital no previene ni cura el Alzheimer ni ninguna otra condición.</p>
+  <p class="lead">Lo que busca es <b class="hl">mantener y proteger</b> la función que ya existe, combinando movimiento y reto mental al mismo tiempo.</p>
+  <img class="oki" src="../../assets/img/oki/oki-leyendo.svg" style="width:320px;right:40px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>4/5</span></div>
+</section>
+
+<section id="p5-5" class="p light">
+  <div class="kicker">Programa Adulto Vital · 65+</div>
+  <h2>Movimiento y reto mental, al mismo tiempo</h2>
+  <div class="stack" style="max-width:640px">
+    <div class="card"><div class="badge" style="background:var(--azul)">1×</div><div><b>Una sesión por semana</b><span>60 minutos</span></div></div>
+    <div class="card"><div class="badge" style="background:var(--verde)">3</div><div><b>Actividades por sesión</b><span>Ejemplo: caminar sobre una línea resolviendo una serie numérica</span></div></div>
+  </div>
+  <p class="lead">Cuéntanos de tu papá o tu mamá y te orientamos sin compromiso:</p>
+  <div class="row" style="color:var(--azulOscuro)"><i>›</i>WhatsApp 301 491 6120</div>
+  <img class="oki" src="../../assets/img/oki/oki-celebrando.svg" style="width:300px;right:30px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>5/5</span></div>
+</section>
+
+<!-- ============ POST 6: Inglés adultos ============ -->
+<section id="p6-1" class="p dark">
+  <div class="kicker">Para adultos de 18 a 50</div>
+  <h1>¿Años “estudiando” inglés y <span class="hl">no lo hablas</span>?</h1>
+  <p class="lead" style="max-width:560px">No es falta de talento. Es que te midieron con lo que no era.</p>
+  <img class="oki" src="../../assets/img/oki/oki-pensando.svg" style="width:500px;right:10px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span class="swipe">Desliza →</span></div>
+</section>
+
+<section id="p6-2" class="p light">
+  <div class="kicker">Otra forma de medir</div>
+  <h2>Aquí no te medimos con exámenes de gramática.</h2>
+  <div class="big" style="margin-top:40px;font-size:130px">Minutos</div>
+  <p class="lead" style="font-size:46px;font-weight:600;color:var(--azul)">hablando inglés <b class="hl">sin parar</b>. Esa es la meta, y cada nivel la sube.</p>
+  <img class="oki" src="../../assets/img/oki/oki-senalando.svg" style="width:300px;right:30px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>2/5</span></div>
+</section>
+
+<section id="p6-3" class="p dark">
+  <div class="kicker">5 niveles</div>
+  <h2>Tu progreso, en minutos</h2>
+  <div class="stack">
+    <div class="dcard" style="display:flex;justify-content:space-between;align-items:center"><b>Rookie</b><span style="font-size:40px;font-weight:700">0 → 4 min</span></div>
+    <div class="dcard" style="display:flex;justify-content:space-between;align-items:center"><b>Rookie+</b><span style="font-size:40px;font-weight:700">4 → 8 min</span></div>
+    <div class="dcard" style="display:flex;justify-content:space-between;align-items:center"><b>Gladiator</b><span style="font-size:40px;font-weight:700">8 → 12 min</span></div>
+    <div class="dcard" style="display:flex;justify-content:space-between;align-items:center"><b>Gladiator+</b><span style="font-size:40px;font-weight:700">12 → 16 min</span></div>
+    <div class="dcard" style="display:flex;justify-content:space-between;align-items:center"><b>Avenger</b><span style="font-size:40px;font-weight:700">16 → 20 min</span></div>
+  </div>
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>3/5</span></div>
+</section>
+
+<section id="p6-4" class="p light">
+  <div class="kicker">Inglés que entrena tu cerebro</div>
+  <h2>El inglés es el vehículo. <span class="hl">Tu cerebro, el músculo.</span></h2>
+  <p class="lead">Mientras hablas, entrenas memoria de trabajo, atención y flexibilidad. Y siempre empezamos con el cuerpo, no con la hoja.</p>
+  <div class="stack" style="max-width:600px">
+    <div class="card"><div class="badge" style="background:var(--azul)">5</div><div><b>Grupos de 5</b><span>o clase privada 1:1</span></div></div>
+    <div class="card"><div class="badge" style="background:var(--verde)">20</div><div><b>Sesiones por nivel</b></div></div>
+  </div>
+  <img class="oki" src="../../assets/img/oki/oki-ejercitando.svg" style="width:300px;right:30px;bottom:120px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>4/5</span></div>
+</section>
+
+<section id="p6-5" class="p dark">
+  <div class="kicker">Fase Experta · 18 a 50 años</div>
+  <h2>¿Cuántos minutos hablarías <span class="hl">hoy</span>?</h2>
+  <p class="lead">Escríbenos, te contamos cómo funciona y en qué nivel empezarías.</p>
+  <div class="row"><i>›</i>WhatsApp 301 491 6120</div>
+  <div class="row"><i>›</i>Rionegro, Antioquia</div>
+  <img class="oki" src="../../assets/img/oki/oki-celebrando.svg" style="width:400px;right:30px;bottom:110px">
+  <div class="foot"><span>@gimnasiodelcerebro.co</span><span>5/5</span></div>
+</section>
+</body></html>
