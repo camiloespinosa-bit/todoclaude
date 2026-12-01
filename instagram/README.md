@@ -17,8 +17,6 @@ Nombre (es lo que Instagram indexa en búsquedas):
 Gimnasio del Cerebro | Rionegro
 ```
 
-> Pendiente: renombrar el destacado "¿Qué es CCA?" a "¿Qué hacemos?" si todavía tiene ese nombre.
-
 ## 3. Bio (máx. 150 caracteres)
 
 ```
@@ -36,7 +34,7 @@ Gimnasio del Cerebro | Rionegro
 
 | Archivo | Nombre del destacado | Oki | Qué va adentro |
 |---|---|---|---|
-| `hl-cca.png` | ¿Qué es CCA? | Saludo | Qué hacemos, en 3 a 5 historias |
+| `hl-cca.png` | ¿Qué hacemos? | Saludo | Qué hacemos, en 3 a 5 historias |
 | `hl-familias.png` | Familias | Empatía | Fases por edad, preguntas frecuentes de padres |
 | `hl-retos.png` | Retos | Ejercitando | Ejemplos cortos de retos cognitivos |
 | `hl-ciencia.png` | Ciencia | Leyendo | Evidencia detrás del método, enlaces al blog |
@@ -62,7 +60,7 @@ El contenido sale de la web (fases, método y estudios citados); no hay testimon
 
 | Historia | Destacado | Al subirla, agregar |
 |---|---|---|
-| `1-cca.png` | ¿Qué es CCA? | Nada |
+| `1-cca.png` | ¿Qué hacemos? | Nada |
 | `2-familias.png` | Familias | Sticker de enlace a `gimnasiodelcerebro.co/fases.html` |
 | `3-retos.png` | Retos | Sticker de pregunta o encuesta ("¿Lo lograste?") |
 | `4-ciencia.png` | Ciencia | Sticker de enlace al blog |
