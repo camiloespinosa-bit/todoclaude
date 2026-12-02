@@ -3,7 +3,7 @@
 Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proyecto, para que un chat nuevo no empiece de cero. Es público (está en el sitio web): no pongas aquí claves, tokens ni datos personales.
 
 ## 1. Visión
-- Hoy: videojuegos 3D de inglés para una clase privada de dos niños (Jero y Luciana, nivel A1+ → A2), un bloque del curso por juego, más un laboratorio en vivo para estudiantes adultas (Paula y dos Luisas).
+- Hoy: videojuegos 3D de inglés para una clase privada de dos niños (Jero y Luciana, nivel A1+ → A2), un bloque del curso por juego, más un laboratorio en vivo para estudiantes adultas (Paula, Luisa y Luisa Fernanda).
 - Mañana: ofrecerlo a colegios, de primero a once, y a otras materias (biología, matemáticas, química). El profesor dicta su clase normal y el juego sirve de apoyo en casa; el panel le da un reporte automático.
 - Principios de aprendizaje con buena evidencia que queremos usar (verificar las fuentes antes de citarlas en una propuesta):
   - Repetición espaciada (práctica distribuida). Fuente: Cepeda y colegas, 2006, *Psychological Bulletin*.
@@ -47,7 +47,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 
 ## 4. Laboratorio de adultos (English Lab)
 - `juegos/lab.html` (clase en vivo 1 a 1) y `juegos/progreso.html` (progreso de cada estudiante, solo lectura). Contenido en `juegos/lab-data.js`; base de datos con `clases-ingles/laboratorio-adultos/lab.sql`.
-- Paula (B1 → B2) y Luisa (A1 → A2), 12 unidades cada una, y una segunda Luisa (código LR, Rookie, A1+ → A2, 7 unidades hasta el presente perfecto), 11 juegos de clase, progreso New / Practicing / Mastered. Detalle en `clases-ingles/laboratorio-adultos/README.md`.
+- Paula (B1 → B2) y Luisa (A1 → A2), 12 unidades cada una, y Luisa Fernanda (código LR, Rookie, A1+ → A2, 7 unidades hasta el presente perfecto), 11 juegos de clase, progreso New / Practicing / Mastered. Detalle en `clases-ingles/laboratorio-adultos/README.md`.
 - Se construyó en otro chat: antes de cambiarlo, leer ese README y el código.
 - `juegos/what-if.html` (The What-If Room) también es de otro chat.
 

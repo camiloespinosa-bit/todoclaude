@@ -697,7 +697,7 @@
     },
 
     LR: {
-      name: "Luisa", level: "A2", sub: "Rookie · A1+ → A2 · virtual 1 to 1 · 60 min",
+      name: "Luisa Fernanda", level: "A2", sub: "Rookie · A1+ → A2 · virtual 1 to 1 · 60 min",
       units: [
         { n: "People I know", s: ["a1.be", "a1.ps3", "a1.poss", "es.age", "es.subj"], g: "Baseline: she already presented a partner in class. Count first what she does well." },
         { n: "Routines", s: ["a1.ps", "a1.freq", "a1.ps3"] },

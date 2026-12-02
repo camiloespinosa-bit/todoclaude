@@ -4,7 +4,7 @@ Página: `juegos/lab.html` → gimnasiodelcerebro.co/juegos/lab.html
 
 App de clase en vivo. El profe juzga y marca; la página registra cada acierto por estructura (structureId) para que la estudiante vea su progreso clase tras clase. Sin grabación ni reconocimiento de voz.
 
-- Estudiantes: Paula (PA, B1 → B2, 3 clases/semana) y Luisa (LU, A1 → A2, 1 y luego 2 clases/semana), cada una con 12 unidades; y otra Luisa (LR, programa Rookie, A1+ → A2, virtual 1 a 1, 60 min), con 7 unidades: personas, rutinas, gustos y preguntas, pasado, presente perfecto de experiencias (Have you ever...?) y su contraste con el pasado. En el selector aparecen como "Luisa A1" (LU) y "Luisa A2" (LR).
+- Estudiantes: Paula (PA, B1 → B2, 3 clases/semana) y Luisa (LU, A1 → A2, 1 y luego 2 clases/semana), cada una con 12 unidades; y Luisa Fernanda (LR, programa Rookie, A1+ → A2, virtual 1 a 1, 60 min), con 7 unidades: personas, rutinas, gustos y preguntas, pasado, presente perfecto de experiencias (Have you ever...?) y su contraste con el pasado. En el selector aparecen como "Luisa" (LU) y "Luisa Fernanda" (LR).
 - 11 juegos en la pestaña Games (marca en naranja los que se usaron la clase anterior):
   - Hablar: Spin & Speak (ruleta), Jeopardy (4 tableros para Paula, 2 para Luisa), Hidden Mission (role-play con giro y objetivos secretos), Story Chain (historia por turnos, la palabra sorteada manda), Mystery Box, Structure Bingo.
   - Mixto: Escape Room (4 candados, 4 dígitos, 12 minutos).
