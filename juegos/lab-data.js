@@ -19,6 +19,11 @@
     "a1.was": ["Was / were", "A1"],
     "a1.past": ["Past simple (worked, went)", "A2"],
     "a1.going": ["Going to (plans)", "A2"],
+    "a1.freq": ["Adverbs of frequency (always, usually, never)", "A1"],
+    "a2.didq": ["Past questions and negatives (Did you...? I didn't...)", "A2"],
+    "a2.ppexp": ["Present perfect: experiences (Have you ever...? I've never...)", "A2"],
+    "a2.part": ["Past participles (been, eaten, seen, tried)", "A2"],
+    "a2.ppvs": ["Have you ever...? then When did you...? (present perfect vs past)", "A2"],
     "b1.base": ["Present simple vs continuous", "A2"],
     "b1.state": ["State verbs (I know, not I'm knowing)", "B1"],
     "b1.past": ["Past simple for stories", "A2"],
@@ -53,7 +58,8 @@
     "es.dep": ["Spanish trap: depends on (not of)", "trap"],
     "es.actually": ["Spanish trap: actually vs currently", "trap"],
     "es.makedo": ["Spanish trap: make vs do", "trap"],
-    "es.false": ["Spanish trap: false friends (assist, realize...)", "trap"]
+    "es.false": ["Spanish trap: false friends (assist, realize...)", "trap"],
+    "es.pptime": ["Spanish trap: no present perfect with yesterday / last year / in 2020", "trap"]
   };
 
   // ---------------------------------------------------------------- students, plans and content
@@ -687,6 +693,222 @@
             ["Fix it: \"I want a egg.\"", "I want an egg.", "a1.art"],
             ["Look at me and guess: what is the chef doing?", "The chef is ...-ing.", "a1.pc"],
             ["What did you eat yesterday?", "I ate / I had...", "a1.past"]] }
+      ]
+    },
+
+    LR: {
+      name: "Luisa Fernanda", level: "A2", sub: "Rookie · A1+ → A2 · virtual 1 to 1 · 60 min",
+      units: [
+        { n: "People I know", s: ["a1.be", "a1.ps3", "a1.poss", "es.age", "es.subj"], g: "Baseline: she already presented a partner in class. Count first what she does well." },
+        { n: "Routines", s: ["a1.ps", "a1.freq", "a1.ps3"] },
+        { n: "Likes and questions", s: ["a1.like", "a1.psq", "a1.qw"] },
+        { n: "Yesterday", s: ["a1.past", "a2.didq"] },
+        { n: "Have you ever...?", s: ["a2.ppexp", "a2.part"], g: "New: experiences. Model 3 of yours first. Only ever / never and been, eaten, seen, tried." },
+        { n: "Ever? When?", s: ["a2.ppvs", "es.pptime"], g: "Experience = present perfect. Details with a finished time = past simple." },
+        { n: "My story in English", s: ["a1.ps", "a1.past", "a2.ppexp", "a2.ppvs", "es.agree"], g: "Boss round: 2 minutes about her life, with experiences." }
+      ],
+      run: [
+        ["0-5", "Welcome + the map", "In Spanish: today we start your English map. We count first what you already do well (past, questions). Open the unit 'Have you ever...?'."],
+        ["5-15", "Spin & Speak (warm-up: Yesterday)", "Turn on 'all units so far'. Past simple and did-questions: the base for today."],
+        ["15-25", "Discover the present perfect", "Tell her 3 experiences of yours, one is false (I've been to..., I've never eaten...). She guesses. Then the participles: been, eaten, seen, tried, met, flown."],
+        ["25-40", "Jeopardy · 'Have you ever...?' board", "She picks. Every answer: Yes, I have / No, I haven't + one more sentence. Leave the 'Ever? When?' column for next class if time is short."],
+        ["40-50", "Rapid Transform", "Participles and 'ever / never' against the clock. Streaks count."],
+        ["50-57", "Error Court", "Wins first. Then 2 or 3 sentences from the Notebook."],
+        ["57-60", "Progress link", "Progress tab > Create link > send it on WhatsApp. She reviews her phrases at home."]
+      ],
+      topics: ["Places you have been to", "Food you have tried", "Your family", "Your last weekend", "Movies and music", "Your bucket list"],
+      spin: [
+        { u: 0, k: "Partner", p: "Present a person you know: name, age, job, where he or she lives.", t: [["a1.ps3", "She lives / He works"], ["a1.poss", "his / her"], ["es.age", "He's ... years old"]] },
+        { u: 0, k: "Family", p: "Tell me about one person in your family.", t: [["a1.ps3", "She likes / He has"], ["a1.be", "She is ..."], ["es.subj", "Every sentence has a subject"]] },
+        { u: 1, k: "My week", p: "Your normal week: what do you always, usually and never do?", t: [["a1.freq", "always / usually / never"], ["a1.ps", "I + verb"], ["a1.freq", "Adverb before the verb (I usually work)"]] },
+        { u: 1, k: "Her week", p: "The routine of a friend or someone in your family.", t: [["a1.ps3", "She wakes up / He goes"], ["a1.freq", "She never ... / He often ..."]] },
+        { u: 2, k: "Food", p: "Food you love, like and don't like. Why?", t: [["a1.like", "I love / I like / I don't like"], ["a1.like", "... because ..."]] },
+        { u: 2, k: "Ask me", p: "Ask me 4 questions about my likes and my week.", t: [["a1.psq", "Do you like ...?"], ["a1.qw", "Where / What do you ...?"], ["a1.psq", "What about you?"]] },
+        { u: 3, k: "Yesterday", p: "Yesterday: tell me 4 things you did.", t: [["a1.past", "Irregular verbs (went, ate, had)"], ["a1.past", "Regular -ed (worked, cooked)"], ["a2.didq", "I didn't ..."]] },
+        { u: 3, k: "Weekend", p: "Your last weekend. I ask follow-up questions.", t: [["a1.past", "I went / I visited"], ["a2.didq", "Yes, I did / No, I didn't"], ["a1.past", "It was ..."]] },
+        { u: 3, k: "Interview", p: "Ask me 4 questions about my last weekend.", t: [["a2.didq", "Did you ...?"], ["a2.didq", "Where / What did you ...?"], ["a2.didq", "No 'Did you went'"]] },
+        { u: 4, k: "Ever?", p: "Ask me 3 'Have you ever...?' questions. Then I ask you 3.", t: [["a2.ppexp", "Have you ever ...?"], ["a2.ppexp", "Yes, I have / No, I haven't"], ["a2.part", "Correct participle"]] },
+        { u: 4, k: "Never", p: "3 things you have never done (and want to do).", t: [["a2.ppexp", "I've never ..."], ["a2.part", "been / eaten / tried ..."]] },
+        { u: 4, k: "Places", p: "Places you have been to: cities, countries, beaches.", t: [["a2.ppexp", "I've been to ..."], ["a2.part", "been (not went)"]] },
+        { u: 4, k: "Strange food", p: "Strange food: what have you tried? What have you never eaten?", t: [["a2.ppexp", "I've tried / I've never eaten ..."], ["a2.part", "eaten / tried / drunk"]] },
+        { u: 4, k: "Me too", p: "I say an experience. You answer: Me too! / Really? I haven't.", t: [["a2.ppexp", "I have too / I haven't"], ["a2.ppexp", "Asks back: Have you ever ...?"]] },
+        { u: 5, k: "When?", p: "One experience and then the details: when, where, who with.", t: [["a2.ppexp", "I've ... (the experience)"], ["a2.ppvs", "It was in 2019 / I went last year"], ["es.pptime", "No present perfect with a finished time"]] },
+        { u: 5, k: "Best trip", p: "The best trip you have ever taken.", t: [["a2.ppexp", "the best ... I've ever ..."], ["a2.ppvs", "We went / we stayed (details in past)"], ["a1.past", "3 past verbs"]] },
+        { u: 5, k: "Interview", p: "Interview me: Have you ever...? + When did you...? + Did you like it?", t: [["a2.ppexp", "Have you ever ...?"], ["a2.ppvs", "When did you ...?"], ["a2.didq", "Did you like it?"]] },
+        { u: 5, k: "Famous", p: "Have you ever met a famous person? Invent it if not!", t: [["a2.ppexp", "I've met / I've never met"], ["a2.ppvs", "I met him in ... (past)"], ["a1.past", "He was ..."]] },
+        { u: 6, k: "My life", p: "2 minutes: my life in English (now, last year, experiences).", t: [["a1.ps", "Every day I ..."], ["a1.past", "Last year I ..."], ["a2.ppexp", "I've never ... / I've been to ..."], ["a2.ppvs", "I went there in ..."]] },
+        { u: 6, k: "Bucket list", p: "Your bucket list: 3 things you have never done and want to do.", t: [["a2.ppexp", "I've never ..."], ["a2.ppexp", "Asks me: Have you ever ...?"]] }
+      ],
+      jeo: [{ n: "Me and my week", u: 0,
+        cats: ["People", "My routine", "Food", "Yesterday", "Questions"],
+        tiles: [
+          [
+            { p: "Present your best friend: name and age.", t: [["a1.poss", "Her name is ..."], ["es.age", "She's ... years old"]] },
+            { p: "What does your mom (or dad) do?", t: [["a1.ps3", "She works / He works ..."]] },
+            { p: "A person you love, in 3 sentences.", t: [["a1.ps3", "She likes / He has"], ["es.subj", "Every sentence has a subject"]] },
+            { p: "A famous person: who is it and what does he or she do?", t: [["a1.ps3", "He sings / She plays"], ["a1.be", "He is from ..."]] },
+            { p: "Present me to another person for 1 minute.", t: [["a1.ps3", "He lives / He likes"], ["a1.poss", "his ..."], ["es.subj", "Every sentence has a subject"]] }
+          ],
+          [
+            { p: "What time do you usually wake up?", t: [["a1.freq", "I usually + verb"], ["a1.ps", "at + time"]] },
+            { p: "Something you always do on Sundays.", t: [["a1.freq", "I always ..."]] },
+            { p: "Something you never do.", t: [["a1.freq", "I never ..."]] },
+            { p: "Your normal week vs. this week.", t: [["a1.freq", "I usually ..."], ["a1.past", "but this week I ..."]] },
+            { p: "Your routine in 1 minute with 4 adverbs.", t: [["a1.freq", "4 different adverbs"], ["a1.freq", "Adverb before the verb"], ["a1.ps", "then / after that"]] }
+          ],
+          [
+            { p: "Your favorite food.", t: [["a1.like", "My favorite food is ..."]] },
+            { p: "Food you don't like.", t: [["a1.like", "I don't like ..."]] },
+            { p: "Coffee or tea? Why?", t: [["a1.like", "I prefer ... because ..."]] },
+            { p: "What did you eat yesterday?", t: [["a1.past", "I ate / I had ..."], ["a1.past", "It was ..."]] },
+            { p: "Your best meal ever, in 1 minute.", t: [["a1.past", "went, ate, drank"], ["a1.like", "It was delicious / I loved it"]] }
+          ],
+          [
+            { p: "Where were you yesterday at 8 p.m.?", t: [["a1.past", "I was at ..."]] },
+            { p: "3 things you did yesterday.", t: [["a1.past", "Irregular verbs"]] },
+            { p: "Something you didn't do last week.", t: [["a2.didq", "I didn't ..."]] },
+            { p: "Your last weekend in 4 sentences.", t: [["a1.past", "I went / I visited"], ["a1.past", "First, then, finally"]] },
+            { p: "A funny day from last month.", t: [["a1.past", "5+ past verbs"], ["es.subj", "Every sentence has a subject"]] }
+          ],
+          [
+            { p: "Ask me: Do you like ...?", t: [["a1.psq", "Do you like ...?"]] },
+            { p: "Ask me where I live and where I work.", t: [["a1.qw", "Where do you ...?"]] },
+            { p: "Ask me 2 questions about yesterday.", t: [["a2.didq", "What did you ...? / Did you ...?"]] },
+            { p: "Ask me 3 questions and answer back: What about you?", t: [["a1.psq", "Do you ...?"], ["a1.qw", "Wh- + do + you"]] },
+            { p: "Interview me for 1 minute: present and past.", t: [["a1.qw", "Where do you ...?"], ["a2.didq", "Did you ...?"], ["a2.didq", "No 'Did you went'"]] }
+          ]
+        ] },
+        { n: "Have you ever...?", u: 4,
+        cats: ["Places", "Food", "People", "Firsts and nevers", "Ever? When?"],
+        tiles: [
+          [
+            { p: "Have you ever been to Bogotá?", t: [["a2.ppexp", "Yes, I have / No, I haven't"]] },
+            { p: "A city you have never been to (and want to visit).", t: [["a2.ppexp", "I've never been to ..."], ["a2.part", "been"]] },
+            { p: "Have you ever been to the beach? Which one?", t: [["a2.ppexp", "I've been to ..."], ["a2.part", "been (not went)"]] },
+            { p: "3 places you have been to in Colombia.", t: [["a2.ppexp", "I've been to ..."], ["a2.part", "been (not went)"]] },
+            { p: "Ask me 3 'Have you ever been to...?' questions.", t: [["a2.ppexp", "Have you ever been to ...?"], ["a2.part", "been"]] }
+          ],
+          [
+            { p: "Have you ever eaten sushi?", t: [["a2.ppexp", "Yes, I have / No, I haven't"]] },
+            { p: "A food you have never tried.", t: [["a2.ppexp", "I've never tried ..."]] },
+            { p: "The strangest food you have ever eaten.", t: [["a2.ppexp", "the strangest ... I've ever eaten"], ["a2.part", "eaten"]] },
+            { p: "Have you ever cooked for 10 people?", t: [["a2.ppexp", "I've cooked / I've never cooked"], ["a2.part", "cooked"]] },
+            { p: "Ask me 3 food questions with 'Have you ever...?'", t: [["a2.ppexp", "Have you ever ...?"], ["a2.part", "eaten / tried / drunk"]] }
+          ],
+          [
+            { p: "Have you ever met a famous person?", t: [["a2.ppexp", "Yes, I have / No, I haven't"]] },
+            { p: "Have you ever had a pet?", t: [["a2.ppexp", "I've had / I've never had"], ["a2.part", "had"]] },
+            { p: "Something your mom has never done.", t: [["a2.ppexp", "She has never ..."]] },
+            { p: "Something your best friend has done and you haven't.", t: [["a2.ppexp", "She has ..., but I haven't"]] },
+            { p: "Find 2 things that we have both done.", t: [["a2.ppexp", "Have you ever ...?"], ["a2.ppexp", "We have both ..."]] }
+          ],
+          [
+            { p: "Have you ever flown in a plane?", t: [["a2.part", "flown"], ["a2.ppexp", "Yes, I have / No, I haven't"]] },
+            { p: "Something you have never done in English class.", t: [["a2.ppexp", "I've never ..."]] },
+            { p: "Have you ever lost your phone?", t: [["a2.part", "lost"], ["a2.ppexp", "I've lost / I've never lost"]] },
+            { p: "3 things you have never done and want to do.", t: [["a2.ppexp", "I've never ..."], ["a2.part", "Correct participles"]] },
+            { p: "Your bucket list in 1 minute.", t: [["a2.ppexp", "I've never ..."], ["a2.ppexp", "I want to ... because I've never ..."], ["es.subj", "Every sentence has a subject"]] }
+          ],
+          [
+            { p: "Have you ever been to Medellín? When did you go?", t: [["a2.ppexp", "Yes, I have"], ["a2.ppvs", "I went there last ..."]] },
+            { p: "Fix it: \"I have been to Cali last year.\"", t: [["es.pptime", "I went to Cali last year."]] },
+            { p: "One experience + when it was.", t: [["a2.ppexp", "I've ..."], ["a2.ppvs", "It was in ..."]] },
+            { p: "Have you ever met someone special on a trip? When and where?", t: [["a2.ppexp", "I've met ..."], ["a2.ppvs", "I met him / her in ..."]] },
+            { p: "The best trip you have ever taken, with details.", t: [["a2.ppexp", "the best trip I've ever taken"], ["a2.ppvs", "We went / we stayed"], ["a1.past", "3 past verbs"]] }
+          ]
+        ] }],
+      bugs: [
+        ["She live in Rionegro.", "She lives in Rionegro.", "a1.ps3", "He / she: verb + s."],
+        ["I have 30 years.", "I'm 30 years old.", "es.age", "Age uses 'be': I'm 30."],
+        ["Is very cold today.", "It is very cold today.", "es.subj", "English always has a subject."],
+        ["I work usually at home.", "I usually work at home.", "a1.freq", "The adverb goes before the verb."],
+        ["She never is late.", "She is never late.", "a1.freq", "With 'be', the adverb goes after it."],
+        ["I like very much coffee.", "I really like coffee.", "a1.like", "'Very much' goes at the end, or use 'really'."],
+        ["Where you live?", "Where do you live?", "a1.qw", "Questions need do / does."],
+        ["I eated rice yesterday.", "I ate rice yesterday.", "a1.past", "Eat is irregular: ate."],
+        ["Did you went to the party?", "Did you go to the party?", "a2.didq", "After did, the verb goes back to normal."],
+        ["I didn't ate breakfast.", "I didn't eat breakfast.", "a2.didq", "After didn't, the base verb."],
+        ["Have you ever went to Cartagena?", "Have you ever been to Cartagena?", "a2.part", "Present perfect uses the participle: been."],
+        ["I have eat sushi.", "I have eaten sushi.", "a2.part", "eat, ate, eaten."],
+        ["I never have been to Europe.", "I have never been to Europe.", "a2.ppexp", "have + never + participle."],
+        ["She have never flown.", "She has never flown.", "a2.ppexp", "He / she: has."],
+        ["Yes, I have been.", "Yes, I have.", "a2.ppexp", "Short answer: Yes, I have / No, I haven't."],
+        ["I have been to Cali last year.", "I went to Cali last year.", "es.pptime", "Finished time (last year) = past simple."],
+        ["I have met him in 2020.", "I met him in 2020.", "es.pptime", "A date = past simple."],
+        ["I am agree.", "I agree.", "es.agree", "Agree is a verb: no 'am'."]
+      ],
+      box: [
+        { p: "Your routine for 60 seconds with 4 different adverbs.", sec: 60, t: [["a1.freq", "4 adverbs"], ["a1.ps", "I + verb"]] },
+        { p: "Your last weekend. Forbidden word: \"and\".", sec: 60, t: [["a1.past", "Past verbs"], ["a2.didq", "One negative: I didn't ..."]] },
+        { p: "Food for 45 seconds: 3 likes, 1 dislike and 1 food you have never tried.", sec: 45, t: [["a1.like", "I like / I don't like"], ["a2.ppexp", "I've never tried ..."]] },
+        { p: "Ask me 5 questions in 60 seconds: present, past and 'Have you ever'.", sec: 60, t: [["a1.psq", "Do you ...?"], ["a2.didq", "Did you ...?"], ["a2.ppexp", "Have you ever ...?"]] },
+        { p: "Your bucket list for 60 seconds.", sec: 60, t: [["a2.ppexp", "I've never ..."], ["a2.part", "Correct participles"]] },
+        { p: "Present your best friend: 5 sentences with he or she.", sec: 60, t: [["a1.ps3", "She lives / He works"], ["a2.ppexp", "She has been to ..."]] },
+        { p: "One experience in 3 steps: Have you ever...? Yes, I have. When? Where?", sec: 60, t: [["a2.ppexp", "Have you ever ...? / Yes, I have"], ["a2.ppvs", "When? = past simple"]] },
+        { p: "Places you have been to, for 45 seconds. Forbidden word: \"went\".", sec: 45, t: [["a2.part", "been"], ["a2.ppexp", "I've been to ..."]] }
+      ],
+      rapid: [
+        [0, "I live in Rionegro.", "→ she", "She lives in Rionegro.", "a1.ps3"],
+        [0, "I have two brothers.", "→ he", "He has two brothers.", "a1.ps3"],
+        [0, "My name is Luisa.", "→ she (her...)", "Her name is Luisa.", "a1.poss"],
+        [1, "I work on Saturdays.", "→ add 'usually'", "I usually work on Saturdays.", "a1.freq"],
+        [1, "She is late.", "→ add 'never'", "She is never late.", "a1.freq"],
+        [1, "I go to the gym.", "→ she", "She goes to the gym.", "a1.ps3"],
+        [2, "You like salsa.", "→ question", "Do you like salsa?", "a1.psq"],
+        [2, "You live in Medellín.", "→ question with where", "Where do you live?", "a1.qw"],
+        [3, "I watch a movie.", "→ yesterday", "I watched a movie yesterday.", "a1.past"],
+        [3, "I go to the beach.", "→ last year", "I went to the beach last year.", "a1.past"],
+        [3, "You went to the party.", "→ question", "Did you go to the party?", "a2.didq"],
+        [3, "I ate breakfast.", "→ negative", "I didn't eat breakfast.", "a2.didq"],
+        [4, "see", "→ participle", "seen", "a2.part"],
+        [4, "eat", "→ participle", "eaten", "a2.part"],
+        [4, "go (to a place, experience)", "→ participle", "been", "a2.part"],
+        [4, "fly", "→ participle", "flown", "a2.part"],
+        [4, "I visit Cartagena.", "→ experience", "I have visited Cartagena.", "a2.ppexp"],
+        [4, "You try sushi.", "→ question with ever", "Have you ever tried sushi?", "a2.ppexp"],
+        [4, "I fly in a plane.", "→ with never", "I have never flown in a plane.", "a2.ppexp"],
+        [4, "She meets a famous person.", "→ experience", "She has met a famous person.", "a2.ppexp"],
+        [4, "Have you ever been to Bogotá?", "→ short answer: yes", "Yes, I have.", "a2.ppexp"],
+        [5, "I've been to Cali.", "→ add 'last year'", "I went to Cali last year.", "a2.ppvs"],
+        [5, "Have you ever eaten ajiaco?", "→ follow-up: when?", "When did you eat it?", "a2.ppvs"],
+        [5, "I saw that movie.", "→ experience, no time", "I have seen that movie.", "a2.ppvs"],
+        [5, "I have met him in 2020.", "→ fix it", "I met him in 2020.", "es.pptime"]
+      ],
+      duel: [
+        [0, "Ella vive en Rionegro.", "She lives in Rionegro.", "a1.ps3", "He / she: verb + s."],
+        [0, "Tengo 35 años.", "I'm 35 (years old).", "es.age", "Age uses 'be'."],
+        [1, "Normalmente trabajo en casa.", "I usually work at home.", "a1.freq", "The adverb goes before the verb."],
+        [1, "Ella nunca llega tarde.", "She is never late.", "a1.freq", "With 'be', the adverb goes after it."],
+        [2, "¿Dónde vives?", "Where do you live?", "a1.qw", "Questions need do."],
+        [2, "Me gusta mucho el café.", "I really like coffee.", "a1.like", "really + like, or 'very much' at the end."],
+        [3, "¿Fuiste a la fiesta?", "Did you go to the party?", "a2.didq", "did + base verb."],
+        [3, "No desayuné.", "I didn't have breakfast.", "a2.didq", "didn't + base verb."],
+        [4, "¿Alguna vez has estado en Cartagena?", "Have you ever been to Cartagena?", "a2.ppexp", "alguna vez = ever; estar en = been to."],
+        [4, "Nunca he comido sushi.", "I have never eaten sushi.", "a2.ppexp", "have + never + participle."],
+        [4, "Ella nunca ha montado en avión.", "She has never been on a plane.", "a2.ppexp", "He / she: has."],
+        [4, "—¿Has estado en Bogotá? —Sí. / —No.", "Yes, I have. / No, I haven't.", "a2.ppexp", "Short answers with have."],
+        [5, "Fui a Cali el año pasado.", "I went to Cali last year.", "es.pptime", "Finished time = past simple."],
+        [5, "¿Has visto Encanto? ¿Cuándo la viste?", "Have you seen Encanto? When did you see it?", "a2.ppvs", "Experience: present perfect. Details: past simple."]
+      ],
+      mission: [
+        { u: 2, n: "At the café", you: "You order lunch in a café in Miami.", me: "I'm the waiter. I ask many questions.", twist: "The kitchen has no chicken today!", t: [["a1.like", "I like / I don't like"], ["a1.psq", "Do you have ...?"], ["es.subj", "Every sentence has a subject"]] },
+        { u: 3, n: "The police", you: "A police officer asks where you were last night. You are innocent!", me: "I'm the officer. I check every detail.", twist: "Your friend said something different!", t: [["a1.past", "I was / I went / I ate"], ["a2.didq", "No, I didn't ..."], ["a1.past", "Times: at 8, then ..."]] },
+        { u: 4, n: "Travel agency", you: "You want a surprise trip. The agent asks about your travel experience.", me: "I'm the travel agent. I need to know where you have been.", twist: "I only sell trips to places you have NEVER been!", t: [["a2.ppexp", "I've been to / I've never been to"], ["a2.part", "been"], ["a2.ppexp", "Have you ever ...? (asks me)"]] },
+        { u: 5, n: "Job interview", you: "A job interview for a hotel in Cartagena.", me: "I'm the manager. I ask about your experience.", twist: "I ask: When exactly? Give dates!", t: [["a2.ppexp", "I have worked / I have helped ..."], ["a2.ppvs", "In 2022 I worked ... (past + time)"], ["es.pptime", "No present perfect with a date"]] }
+      ],
+      chain: { seeds: ["Luisa wakes up late on Saturday.", "My neighbor has a very strange dog.", "Today is the first day of my vacation.", "There is a new restaurant in Rionegro.", "My friend found a mysterious map."],
+        conn: [[0, "she", "a1.ps3"], [1, "usually", "a1.freq"], [1, "never", "a1.freq"], [2, "likes", "a1.like"], [2, "do you", "a1.psq"], [3, "yesterday", "a1.past"], [3, "then", "a1.past"], [3, "didn't", "a2.didq"], [4, "has never", "a2.ppexp"], [4, "have you ever", "a2.ppexp"], [4, "been", "a2.part"], [5, "last year", "a2.ppvs"], [5, "when did", "a2.ppvs"]] },
+      rooms: [
+        { u: 3, n: "The Lost Phone", intro: "Your phone is in a locked box. 4 locks, 4 numbers. Every lock opens with English.", code: "3725",
+          locks: [["Fix it: \"She go to work by bus.\"", "She goes to work by bus.", "a1.ps3"],
+            ["Add the adverb: \"I am tired on Mondays.\" (always)", "I am always tired on Mondays.", "a1.freq"],
+            ["Ask me 2 questions about yesterday.", "What did you...? Did you...?", "a2.didq"],
+            ["3 things you did last weekend.", "I went / I ate / I visited...", "a1.past"]] },
+        { u: 4, n: "The Travel Suitcase", intro: "A suitcase with a 4-digit lock. Inside: plane tickets for you! Open it with your experiences.", code: "9140",
+          locks: [["Say 2 places you have been to.", "I've been to ... and ...", "a2.ppexp"],
+            ["Participles: eat, see, go (experience), fly.", "eaten, seen, been, flown", "a2.part"],
+            ["Ask me 2 'Have you ever...?' questions.", "Have you ever ...?", "a2.ppexp"],
+            ["Something you have never done and want to do.", "I've never ...", "a2.ppexp"]] }
       ]
     }
   };
