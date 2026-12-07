@@ -42,6 +42,10 @@ p{margin:6px 0 10px}
 @keyframes flota{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 @keyframes crece{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes gira{to{transform:rotate(360deg)}}
+@keyframes aparece{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.55)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes baja{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes abre{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 
 /* ---------- acceso ---------- */
 #acceso{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:radial-gradient(circle at 20% 30%,var(--azul-vivo) 0%,var(--azul) 45%,var(--azul-noche) 100%);color:#fff;position:relative;overflow:hidden}
@@ -192,6 +196,17 @@ textarea:focus{border-color:var(--azul-vivo);background:#fff;outline:none}
 .comparacion p{margin:0 0 10px}
 .comparacion .res{font-weight:700}
 h3.sub{margin:22px 0 8px;color:var(--azul)}
+.rep-lista{display:grid;gap:12px;margin:10px 0 4px}
+.rep-it{background:var(--fondo);border-radius:14px;padding:12px 14px}
+.rep-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rep-top .veces{font-weight:800;color:var(--naranja-profundo);white-space:nowrap}
+.rep-ej{font-size:14.5px;margin-top:8px}
+.rep-ej .dijo{color:var(--rojo)}.rep-ej .mejor{color:var(--verde-profundo);font-weight:700}
+.bien-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}
+.bien-it{background:var(--tint-verde);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.bien-it b{color:var(--verde-profundo)}
+.bien-it q{font-style:italic}
+.bien-it .f{font-size:12.5px;color:var(--suave)}
 .areas-oral{display:grid;gap:8px;margin:8px 0}
 .ao{display:grid;grid-template-columns:190px 1fr 92px;gap:10px;align-items:center;font-size:14.5px}
 .ao .p{font-weight:700;text-align:right;color:var(--azul)}
@@ -219,6 +234,19 @@ details.an-video[open]{padding-bottom:12px}
 .rev .q{font-weight:600}
 .rev .g{color:var(--rojo);font-size:14.5px}
 .rev .c{color:var(--verde-profundo);font-size:14.5px;font-weight:600}
+.fb-box{margin-top:14px;background:#fff;border:2px solid var(--borde);border-radius:18px;padding:18px 20px}
+.fb-box h4{margin:0 0 8px;color:var(--azul);font-size:17px}
+.fb-box .fb-res{font-size:15.5px;margin:0 0 6px}
+.fb-box ul.fb-ok{margin:4px 0 0;padding-left:20px}
+.fb-tabla{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+.fb-tabla th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);padding:6px 8px;border-bottom:2px solid var(--borde)}
+.fb-tabla td{padding:9px 8px;border-bottom:1px solid var(--borde);vertical-align:top}
+.fb-tabla td.dijo{color:var(--rojo);text-decoration:line-through;text-decoration-thickness:1px}
+.fb-tabla td.mejor{color:var(--verde-profundo);font-weight:700}
+.fb-tabla td.porque{color:var(--suave)}
+@media (max-width:600px){.fb-tabla thead{display:none}.fb-tabla tr{display:block;border-bottom:1px solid var(--borde);padding:8px 0}.fb-tabla td{display:block;border:0;padding:2px 0}.fb-tabla td.dijo::before{content:"Escribiste:";color:var(--suave);text-decoration:none;display:inline-block;padding-right:6px}.fb-tabla td.mejor::before{content:"Mejor así: ";color:var(--suave);font-weight:400}}
+.fb-espera{display:flex;align-items:center;gap:12px;color:var(--suave);font-size:15px}
+.fb-espera .spin{width:22px;height:22px;margin:0;border-width:3px}
 .escrito{white-space:pre-wrap;font-size:16px;background:var(--fondo);border-radius:16px;padding:16px 18px}
 .chart{display:grid;gap:8px;margin:6px 0 18px}
 .cbar{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;font-size:13.5px}
@@ -329,6 +357,21 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
   details.parte-story:not([open]) .dentro{display:block}
   .fill{animation:none}
 }
+/* movimiento: entra al aparecer en pantalla (solo si el navegador no pide reducir movimiento) */
+.anim .momento,.anim .rep-it,.anim .bien-it{opacity:0}
+.anim .momento.vis{animation:aparece .55s cubic-bezier(.23,1,.32,1) both}
+.anim .momento.vis .num{animation:pop .5s cubic-bezier(.34,1.56,.64,1) .1s both}
+.anim .rep-it.vis,.anim .bien-it.vis{animation:aparece .5s cubic-bezier(.23,1,.32,1) both}
+.anim .chart:not(.vis) .fill,.anim .rep-it:not(.vis) .fill{animation-play-state:paused}
+.anim .linea::before{transform-origin:top;transform:scaleY(0)}
+.anim .linea.vis::before{animation:baja 1.6s cubic-bezier(.23,1,.32,1) both}
+.reproductor .marco{animation:abre .35s cubic-bezier(.23,1,.32,1) both}
+.btn-video{transition:transform .18s ease,background .18s ease}
+.btn-video:hover{transform:translateY(-2px)}
+.btn-video:active{transform:translateY(1px) scale(.98)}
+.oki-vid{float:right;width:104px;margin:-62px 0 6px 12px;animation:flota 5s ease-in-out infinite}
+@media(max-width:560px){.oki-vid{width:74px;margin-top:-56px}}
+@media print{.anim .momento,.anim .rep-it,.anim .bien-it{opacity:1!important;animation:none!important}.anim .linea::before{transform:none!important;animation:none!important}.oki-vid{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -499,7 +542,7 @@ $('startBtn').addEventListener('click', () => { if (!tStart) tStart = Date.now()
 
 // ---------- partes (intro) ----------
 $('partes').innerHTML = SECS.map((sx, si) => { const n = ITEMS.filter((it) => it.s === si).length; return '<div class="parte"><b>' + (si + 1) + '</b><span><strong>' + esc(sx[0]) + '</strong> · ' + n + (n === 1 ? ' question. ' : ' questions. ') + esc(sx[1]) + '</span></div>'; }).join('') +
-  '<div class="parte"><b>' + (SECS.length + 1) + '</b><span><strong>Write</strong> · a short text about your year in English (about 6 minutes). Camilo will read it.</span></div>';
+  '<div class="parte"><b>' + (SECS.length + 1) + '</b><span><strong>Write</strong> · a short text about your year in English (about 6 minutes). You will get corrections in your report.</span></div>';
 
 // ---------- preguntas ----------
 const AUDIO_HTML = '<div class="audio"><audio controls preload="metadata" src="audio/laura.mp3"></audio><p>🎧 Laura\'s story · 1 minute</p></div>';
@@ -668,15 +711,15 @@ const NOMBRE_AREA = { PS: 'Pasado', CO: 'Comparativos', FA: 'Futuro, consejos y 
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 function oral(R) {
   const vids = (R.videos || []).filter((v) => v.an);
-  const por = {}; const sp = []; let pal = 0, hes = 0, rep = 0; const tics = {};
+  const por = {}, okEj = {}; const sp = []; let pal = 0, hes = 0, rep = 0; const tics = {};
   vids.forEach((v) => {
-    v.an.ok.forEach(([k]) => { por[k] = por[k] || { ok: 0, err: 0, ej: [] }; por[k].ok++; });
+    v.an.ok.forEach(([k, q]) => { por[k] = por[k] || { ok: 0, err: 0, ej: [] }; por[k].ok++; okEj[k] = { q, d: v.d }; });
     v.an.err.forEach(([k, d, m]) => { por[k] = por[k] || { ok: 0, err: 0, ej: [] }; por[k].err++; por[k].ej.push({ d: v.d, dijo: d, mejor: m }); });
     v.an.sp.forEach(([d, m, t]) => sp.push({ d: v.d, dijo: d, mejor: m, t }));
     pal += v.words || 0; hes += v.an.hes; rep += v.an.rep;
     Object.entries(v.an.tics || {}).forEach(([k, n]) => { tics[k] = (tics[k] || 0) + n; });
   });
-  return { vids, por, sp, pal, hes, rep, tics };
+  return { vids, por, okEj, sp, pal, hes, rep, tics };
 }
 function comparar(gc, c, O) {
   const out = [];
@@ -717,6 +760,39 @@ function analisisVideo(v) {
     an.err.length ? el('div', {}, el('div', { class: 'etq naranja', text: 'Para pulir' }), el('ul', { class: 'an-err' }, an.err.map(([k, d, m]) => el('li', {}, el('b', { text: AR[k] + ': ' }), '"' + d + '" → ', el('span', { class: 'mejor', text: '"' + m + '"' }))))) : null,
     an.sp.length ? el('div', {}, el('div', { class: 'etq azul', text: 'Spanglish' }), el('ul', { class: 'an-err' }, an.sp.map(([d, m, t]) => el('li', {}, '"' + d + '" → ', el('span', { class: 'mejor', text: '"' + m + '"' }), t === 'es' ? ' (palabra en español)' : ' (traducción literal)')))) : null,
     el('p', { class: 'suave', style: 'font-size:13.5px;margin:8px 0 0', text: 'Muletillas registradas: ' + mul + (Object.keys(an.tics || {}).length ? ' (' + Object.entries(an.tics).map(([k, n]) => k + ' ×' + n).join(', ') + (an.hes ? ', um/uh ×' + an.hes : '') + ')' : (an.hes ? ' (um/uh)' : '')) + ' · palabras repetidas seguidas: ' + an.rep + '.' }));
+}
+
+// ----- correccion del escrito (IA) -----
+function pintarFb(box, fb, est) {
+  box.textContent = '';
+  if (fb && typeof fb === 'object') {
+    const errs = Array.isArray(fb.errores) ? fb.errores.filter((e) => e && e.escribiste) : [];
+    const oks = Array.isArray(fb.fortalezas) ? fb.fortalezas.filter(Boolean) : [];
+    box.append(el('h4', { text: '✍️ Corrección de tu escrito' }));
+    if (fb.resumen) box.append(el('p', { class: 'fb-res', text: String(fb.resumen) }));
+    if (oks.length) box.append(el('div', { class: 'etq verde', text: 'Lo que hiciste bien' }), el('ul', { class: 'fb-ok' }, oks.map((t) => el('li', { text: String(t) }))));
+    if (errs.length) box.append(el('div', { class: 'etq naranja', text: errs.length === 1 ? '1 cosa para corregir' : errs.length + ' cosas para corregir' }),
+      el('table', { class: 'fb-tabla' }, el('thead', {}, el('tr', {}, el('th', { text: 'Escribiste' }), el('th', { text: 'Mejor así' }), el('th', { text: 'Por qué' }))),
+        el('tbody', {}, errs.map((e) => el('tr', {}, el('td', { class: 'dijo', text: String(e.escribiste) }), el('td', { class: 'mejor', text: String(e.mejor || '') }), el('td', { class: 'porque', text: String(e.porque || '') }))))));
+    else box.append(el('div', { class: 'etq verde', text: 'No encontramos errores' }));
+    if (fb.version_mejorada) box.append(el('details', { class: 'parte-story', style: 'margin-top:14px' }, el('summary', {}, 'Tu texto, en una versión mejorada'),
+      el('div', { class: 'dentro' }, el('div', { class: 'escrito', text: String(fb.version_mejorada) }))));
+    box.append(el('p', { class: 'suave', style: 'font-size:12.5px;margin:12px 0 0', text: 'Corrección automática hecha con inteligencia artificial siguiendo los criterios del curso. Puede equivocarse: si algo no te cuadra, pregúntale a Camilo.' }));
+    return;
+  }
+  if (est === 'pendiente') { box.append(el('div', { class: 'fb-espera' }, el('div', { class: 'spin' }), el('span', { text: 'Estamos revisando tu escrito. La corrección aparece aquí en unos segundos…' }))); return; }
+  box.append(el('p', { class: 'suave', style: 'margin:0', text: 'La corrección de tu escrito todavía no está lista. Camilo la revisa y la verás aquí cuando vuelvas a entrar con tu código.' }));
+}
+async function esperarFb(box) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120000) {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    if (!document.body.contains(box)) return;
+    let r = null; try { r = await rpc('n2_result', { p_code: code }); } catch (e) { continue; }
+    if (!r || !r.ok) continue;
+    if (r.fb_estado !== 'pendiente') { pintarFb(box, r.fb, r.fb_estado); return; }
+  }
+  pintarFb(box, null, 'fallo');
 }
 
 function pintar(r) {
@@ -772,9 +848,15 @@ function pintar(r) {
     el('summary', {}, el('span', { class: 'n', text: String(c.mal.length) }), 'Preguntas para repasar'),
     el('div', { class: 'dentro' }, c.mal.map((m) => el('div', { class: 'rev' }, el('div', { class: 'parte-rev', text: m.n + ' · ' + m.parte + ' · ' + m.cat }), el('div', { class: 'q', text: m.q }),
       el('div', { class: 'g', text: 'Tu respuesta: ' + m.dio }), el('div', { class: 'c', text: 'Correcta: ' + m.bien }), m.x ? el('div', { class: 'x', text: m.x }) : null)))));
-  if (a.writing) sExamen.append(el('h3', { style: 'margin:22px 0 8px;color:var(--azul)', text: 'Tu escrito: My year in English' }),
-    el('div', { class: 'escrito', text: a.writing }),
-    el('p', { class: 'suave', style: 'font-size:13.5px', text: a.wc + ' palabras. El escrito no se califica automáticamente: es tu evidencia de cierre, en tus propias palabras.' }));
+  if (a.writing) {
+    const fbBox = el('div', { class: 'fb-box', id: 'fbBox' });
+    sExamen.append(el('h3', { style: 'margin:22px 0 8px;color:var(--azul)', text: 'Tu escrito: My year in English' }),
+      el('div', { class: 'escrito', text: a.writing }),
+      el('p', { class: 'suave', style: 'font-size:13.5px', text: a.wc + ' palabras. El escrito no suma a tu nota del examen: es tu evidencia de cierre, en tus propias palabras.' }),
+      fbBox);
+    pintarFb(fbBox, r.fb, r.fb_estado);
+    if (r.fb_estado === 'pendiente') esperarFb(fbBox);
+  }
   cuerpo.append(sExamen);
 
   if (r.note) cuerpo.append(el('section', { class: 'card nota-camilo' }, el('div', {}, h2('💬', 'Nota de Camilo'), el('p', { text: r.note }), el('div', { class: 'firma', text: 'Camilo · Gimnasio del Cerebro' })),
@@ -800,9 +882,10 @@ function pintar(r) {
   // ----- 2. videos -----
   const maxW = Math.max(...conConteo.map((v) => v.words), 1);
   const sVid = el('section', { class: 'card sec', id: 's-videos' }, h2('🎬', 'Tu recorrido en video'),
+    el('img', { class: 'oki-vid', src: '../assets/img/oki/oki-senalando.svg', alt: '' }),
     el('p', { class: 'lead', text: 'Cuántas palabras dijiste en cada tarea oral del nivel. Las tareas cambiaban de sesión a sesión, así que mira la tendencia más que cada barra.' }),
     el('div', { class: 'chart' }, vids.map((v) => v.words != null
-      ? el('div', { class: 'cbar' }, el('span', { class: 'd', text: fecha(v.d) }), el('div', { class: 'track' }, el('div', { class: 'fill', style: 'width:' + Math.max(3, pct(v.words, maxW)) + '%' })), el('span', { class: 'n', text: v.words + (v.minimo ? '+' : '') }))
+      ? el('div', { class: 'cbar' }, el('span', { class: 'd', text: fecha(v.d) }), el('div', { class: 'track' }, el('div', { class: 'fill', style: 'width:' + Math.max(3, pct(v.words, maxW)) + '%;animation-delay:' + (vids.indexOf(v) * 90) + 'ms' })), el('span', { class: 'n', text: v.words + (v.minimo ? '+' : '') }))
       : el('div', { class: 'cbar na' }, el('span', { class: 'd', text: fecha(v.d) }), el('div', { class: 'track' }), el('span', { class: 'n', text: /parte 2/.test(v.task) ? 'parte 2' : 'sin conteo' })))),
     el('div', { class: 'linea' }, vids.map((v) => {
       const rep = el('div', { class: 'reproductor no-print' });
@@ -826,8 +909,9 @@ function pintar(r) {
 
 
   // ----- ingles hablado -----
-  const aKeys = Object.keys(R.areas || {}).filter((k) => O.por[k]).sort((x, y) => (O.por[y].err - O.por[x].err) || (O.por[y].ok - O.por[x].ok));
-  const maxA = Math.max(1, ...aKeys.map((k) => O.por[k].ok + O.por[k].err));
+  const errKeys = Object.keys(R.areas || {}).filter((k) => O.por[k] && O.por[k].err).sort((x, y) => O.por[y].err - O.por[x].err);
+  const okKeys = Object.keys(R.areas || {}).filter((k) => O.okEj[k]).sort((x, y) => O.por[y].ok - O.por[x].ok);
+  const maxE = Math.max(1, ...errKeys.map((k) => O.por[k].err));
   const ticsTxt = Object.entries(O.tics).sort((x, y) => y[1] - x[1]).map(([k, n]) => '"' + k + '" ' + plural(n, 'vez', 'veces'));
   const totMul = O.hes + Object.values(O.tics).reduce((x, y) => x + y, 0);
   const mulTexto = totMul === 0
@@ -836,14 +920,15 @@ function pintar(r) {
   const maxM = Math.max(1, ...O.vids.map((v) => (v.an.hes + Object.values(v.an.tics || {}).reduce((x, y) => x + y, 0)) / Math.max(1, v.words || 1) * 100));
   cuerpo.append(el('section', { class: 'card sec', id: 's-oral' }, h2('🗣️', 'Tu inglés hablado: gramática, muletillas y spanglish'),
     el('p', { class: 'lead', text: 'Revisamos la transcripción de cada video que grabaste en el nivel. Aquí está el resumen; el detalle de cada video está en "Tu recorrido en video", con el botón "Análisis de este video".' }),
-    el('h3', { class: 'sub', text: 'Gramática al hablar' }),
-    el('div', { class: 'leyenda' }, el('span', {}, el('i', { style: 'background:var(--verde)' }), 'Bien usado'), el('span', {}, el('i', { style: 'background:var(--naranja)' }), 'Para pulir')),
-    aKeys.length ? el('div', { class: 'areas-oral' }, aKeys.map((k) => { const p = O.por[k]; return el('div', { class: 'ao' }, el('span', { class: 'l', text: R.areas[k] }),
-      el('div', { class: 'track2' }, el('div', { class: 'okb', style: 'width:' + pct(p.ok, maxA) + '%' }), el('div', { class: 'errb', style: 'width:' + pct(p.err, maxA) + '%' })),
-      el('span', { class: 'p', text: p.ok + ' ✓ · ' + p.err + ' ✗' })); })) : null,
-    aKeys.length ? el('p', { class: 'suave', style: 'font-size:13.5px', text: '✓ cuenta los usos bien hechos que destacamos (no cada acierto); ✗ cuenta los errores que encontramos. Sirve para ver qué tema se repite más al hablar.' }) : null,
-    (() => { const k = aKeys.find((x) => O.por[x].err > 0); if (!k) return null; const p = O.por[k];
-      return el('div', { class: 'lectura', text: 'Lo que más se repite al hablar: ' + R.areas[k].toLowerCase() + '. Ejemplos: ' + p.ej.slice(-3).map((e) => '"' + e.dijo + '" → "' + e.mejor + '"').join('; ') + '.' }); })(),
+    el('h3', { class: 'sub', text: 'Lo que más se repite al hablar' }),
+    el('p', { class: 'suave', style: 'font-size:14.5px', text: 'Los errores que encontramos en tus videos, agrupados por tema. El número dice cuántas veces apareció; el ejemplo es una frase tuya y cómo decirla mejor.' }),
+    errKeys.length ? el('div', { class: 'rep-lista' }, errKeys.map((k) => { const p = O.por[k], e = p.ej[p.ej.length - 1];
+      return el('div', { class: 'rep-it' }, el('div', { class: 'rep-top' }, el('b', { text: R.areas[k] }), el('span', { class: 'veces', text: plural(p.err, 'vez', 'veces') })),
+        el('div', { class: 'track' }, el('div', { class: 'fill bajo', style: 'width:' + Math.max(6, pct(p.err, maxE)) + '%' })),
+        e ? el('div', { class: 'rep-ej' }, el('span', { class: 'dijo', text: '"' + e.dijo + '"' }), ' → ', el('span', { class: 'mejor', text: '"' + e.mejor + '"' })) : null); }))
+      : el('p', { text: 'No encontramos errores repetidos en tus videos.' }),
+    okKeys.length ? el('div', {}, el('h3', { class: 'sub', text: 'Lo que ya usas bien al hablar' }),
+      el('div', { class: 'bien-lista' }, okKeys.map((k) => { const q = O.okEj[k]; return el('div', { class: 'bien-it' }, el('b', { text: '✓ ' + R.areas[k] }), el('q', { text: q.q }), el('span', { class: 'f', text: fecha(q.d) })); }))) : null,
     el('h3', { class: 'sub', text: 'Muletillas' }),
     el('p', { text: mulTexto }),
     el('div', { class: 'chart' }, O.vids.map((v) => { const m = v.an.hes + Object.values(v.an.tics || {}).reduce((x, y) => x + y, 0), r100 = m / Math.max(1, v.words || 1) * 100;
@@ -892,12 +977,19 @@ function pintar(r) {
       el('li', { text: 'Un error en la transcripción no siempre es un error tuyo. Los puntos marcados como pronunciación deben confirmarse escuchando el video.' }),
       el('li', { text: 'Las tareas no tenían una duración fija, por eso se mide cuánto y qué tan variado hablas, no palabras por minuto.' }),
       el('li', { text: 'El examen final tiene 50 preguntas nuevas en 8 formatos (selección, listas, escucha, arrastrar, unir, correcto/incorrecto, encontrar el error y armar oraciones). Lo califica el servidor con la clave oficial. La comparación con los grammar checks de las sesiones 1 y 10 se hace por tema: pasado, comparativos y futuro/consejos.' }),
+      el('li', { text: 'La corrección del escrito final la hace un modelo de inteligencia artificial (Claude, vía OpenRouter) con instrucciones del curso: copia cada fragmento tal como lo escribiste y propone la corrección. Es una ayuda, no una nota: puede equivocarse, y Camilo la puede revisar.' }),
       el('li', { text: 'El análisis de gramática, muletillas y spanglish de cada video es una revisión manual de la transcripción automática: se marcan los usos y errores más claros, no cada palabra. La transcripción no registra todas las muletillas y puede deformar palabras en español, así que esas cifras son un mínimo.' }),
       (R.notas || []).map((t) => el('li', { text: t }))))));
 
   raiz.append(cuerpo, el('footer', { text: 'Gimnasio del Cerebro · Programa Adultos · Rookie+ Nivel 2 · Informe de cierre, diciembre de 2026' }));
   $('acceso').hidden = true; $('examen').hidden = true; raiz.hidden = false; window.scrollTo(0, 0);
   document.title = 'Informe · ' + (R.titulo || R.name) + ' · Rookie+';
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    raiz.classList.add('anim');
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    raiz.querySelectorAll('.momento, .chart, .linea, .rep-it, .bien-it').forEach((n) => io.observe(n));
+    window.addEventListener('beforeprint', () => raiz.querySelectorAll('.momento, .chart, .linea, .rep-it, .bien-it').forEach((n) => n.classList.add('vis')));
+  }
   $('imprimir').addEventListener('click', () => { document.querySelectorAll('details.parte-story').forEach((d) => { d.open = true; }); window.print(); });
   $('salir').addEventListener('click', () => { try { sessionStorage.removeItem('n2code'); } catch (e) {} location.reload(); });
 }
