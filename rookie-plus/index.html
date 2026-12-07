@@ -370,12 +370,12 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
   <div class="topbar"><div class="in"><span class="marca">Gimnasio <span>del Cerebro</span></span><span class="quien" id="quien"></span></div></div>
   <div class="ex">
     <div class="card" id="vIntro">
-      <h2><span class="ico" aria-hidden="true">🏁</span><span id="hola">Hola</span></h2>
-      <p class="lead">Este es el examen final de Rookie+: <b>50 preguntas</b> en 8 partes cortas y un escrito final. Toma unos 40 minutos. Respóndelo sola, sin traductor y sin ayuda: así tu informe te sirve de verdad.</p>
+      <h2><span class="ico" aria-hidden="true">🏁</span><span id="hola">Hello</span></h2>
+      <p class="lead">This is the Rookie+ final exam: <b>50 questions</b> in 8 short parts, plus a short text at the end. It takes about 40 minutes. Please answer on your own, with no translator and no help: that way your report will really help you.</p>
       <div class="partes" id="partes"></div>
-      <p class="aviso-audio">🎧 La parte 3 tiene un audio. Usa audífonos o sube el volumen.</p>
-      <p class="lead" style="font-size:14px">Puedes volver a preguntas anteriores. Si se cierra la página, tu avance queda guardado en este dispositivo. Solo se puede enviar una vez.</p>
-      <button class="btn btn-pri" id="startBtn" style="width:100%">Empezar</button>
+      <p class="aviso-audio">🎧 Part 3 has an audio. Use headphones or turn up the volume.</p>
+      <p class="lead" style="font-size:14px">You can go back to earlier questions. If the page closes, your progress stays saved on this device. You can send the exam only once.</p>
+      <button class="btn btn-pri" id="startBtn" style="width:100%">Start</button>
     </div>
 
     <div id="vQuiz" hidden>
@@ -387,8 +387,8 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
         <div class="qtext" id="qText"></div>
         <div id="qBody"></div>
         <div class="nav">
-          <button class="btn btn-sec" id="backBtn" type="button">← Atrás</button>
-          <button class="btn btn-pri" id="nextBtn" type="button" disabled>Siguiente →</button>
+          <button class="btn btn-sec" id="backBtn" type="button">← Back</button>
+          <button class="btn btn-pri" id="nextBtn" type="button" disabled>Next →</button>
         </div>
       </div>
     </div>
@@ -399,33 +399,33 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
         <span class="timer" id="timer">6:00</span>
       </div>
       <h2>My year in English</h2>
-      <p class="lead">Escribe en inglés. Responde las tres preguntas en un solo texto:</p>
+      <p class="lead">Write in English. Answer the three questions in one text:</p>
       <ul style="margin:8px 0 12px 20px">
         <li>What was the most useful thing you learned this year?</li>
         <li>What was the most difficult part for you? Why?</li>
         <li>What are you going to do next year to keep improving?</li>
       </ul>
-      <textarea id="wText" placeholder="This year I learned..." aria-label="Tu texto en inglés"></textarea>
+      <textarea id="wText" placeholder="This year I learned..." aria-label="Your text in English"></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap">
-        <span class="wc" id="wCount">0 palabras · meta: 80 o más</span>
-        <button class="btn btn-sec" id="wBack" type="button" style="padding:8px 14px;font-size:14px">← Preguntas</button>
+        <span class="wc" id="wCount">0 words · goal: 80 or more</span>
+        <button class="btn btn-sec" id="wBack" type="button" style="padding:8px 14px;font-size:14px">← Questions</button>
       </div>
-      <button class="btn btn-pri" id="finishBtn" type="button" style="width:100%;margin-top:16px">Terminar y ver mi informe</button>
+      <button class="btn btn-pri" id="finishBtn" type="button" style="width:100%;margin-top:16px">Finish and see my report</button>
     </div>
 
     <div class="card cargando" id="vCarga" hidden>
       <div class="spin" aria-hidden="true"></div>
-      <h2 style="justify-content:center" id="cargaTit">Calificando tu examen…</h2>
-      <p class="lead" id="cargaMsg">Un momento: estamos armando tu informe.</p>
+      <h2 style="justify-content:center" id="cargaTit">Checking your exam…</h2>
+      <p class="lead" id="cargaMsg">One moment: we are preparing your report.</p>
     </div>
 
     <div class="card" id="vFallo" hidden>
-      <h2><span class="ico" aria-hidden="true">⚠️</span>No se pudo enviar todavía</h2>
-      <p class="lead">Tus respuestas siguen guardadas en este dispositivo. Revisa tu internet y toca "Reintentar".</p>
-      <button class="btn btn-pri" id="retryBtn" type="button" style="width:100%">Reintentar</button>
-      <p class="lead" style="font-size:14px;margin-top:16px">Si sigue fallando, copia este código y envíaselo a Camilo por WhatsApp. Así no se pierde nada.</p>
+      <h2><span class="ico" aria-hidden="true">⚠️</span>Your exam was not sent yet</h2>
+      <p class="lead">Your answers are still saved on this device. Check your internet and tap "Try again".</p>
+      <button class="btn btn-pri" id="retryBtn" type="button" style="width:100%">Try again</button>
+      <p class="lead" style="font-size:14px;margin-top:16px">If it still fails, copy this code and send it to Camilo on WhatsApp. That way nothing is lost.</p>
       <div class="codebox" id="backupCode"></div>
-      <button class="btn btn-sec" id="copyBtn" type="button">Copiar código</button>
+      <button class="btn btn-sec" id="copyBtn" type="button">Copy code</button>
       <p class="wc" id="copyMsg"></p>
     </div>
   </div>
@@ -455,7 +455,7 @@ async function rpc(fn, args) {
 
 // ---------- preguntas (las respuestas correctas viven solo en el servidor) ----------
 const CATS={"PS":"Past Simple","CO":"Comparatives","FA":"Future, advice & rules","PP":"Present Perfect","C2":"If I were you…","PL":"Places & prepositions","LI":"Listening"};
-const SECS=[["Choose it","Elige la respuesta correcta."],["Complete it","Abre cada lista y elige la palabra que completa la oración."],["Listen","Escucha la historia de Laura. Puedes escucharla las veces que quieras."],["Drag it","Arrastra cada palabra a su espacio (o tócala y luego toca el espacio)."],["Match it","Une cada comienzo con su final."],["Right or wrong?","Decide si cada oración está bien escrita."],["Spot the mistake","Toca la palabra que está mal."],["Build it","Toca las fichas en orden para armar la oración."]];
+const SECS=[["Choose it","Choose the correct answer."],["Complete it","Open each list and choose the word that completes the sentence."],["Listen","Listen to Laura's story. You can listen as many times as you want."],["Drag it","Drag each word to its space (or tap the word, then tap the space)."],["Match it","Match each beginning with its ending."],["Right or wrong?","Is each sentence correct or incorrect?"],["Spot the mistake","Tap the word that is wrong."],["Build it","Tap the tiles in order to build the sentence."]];
 const SCREENS=[{"s":0,"k":"mc","items":[{"c":"PS","q":"When I was a child, my family ___ in a small town.","o":["lives","lived","living","has live"]}]},{"s":0,"k":"mc","items":[{"c":"PS","q":"Last year my school ___ a new science lab.","o":["open","opens","opening","opened"]}]},{"s":0,"k":"mc","items":[{"c":"CO","q":"My new classroom is ___ than my old one. It has 45 desks.","o":["bigger","big","more big","biggest"]}]},{"s":0,"k":"mc","items":[{"c":"CO","q":"For me, speaking is ___ part of English.","o":["more difficult","the most difficult","the difficultest","most difficult than"]}]},{"s":0,"k":"mc","items":[{"c":"FA","q":"The students ___ use their phones during the exam. It's a rule.","o":["don't have to","would","mustn't","are going"]}]},{"s":0,"k":"mc","items":[{"c":"FA","q":"It's very sunny today. You ___ wear a hat.","o":["should","mustn't","would","did"]}]},{"s":0,"k":"mc","items":[{"c":"PP","q":"I ___ at this school since 2019.","o":["work","worked","am work","have worked"]}]},{"s":0,"k":"mc","items":[{"c":"C2","q":"If I ___ you, I would talk to the coordinator.","o":["am","were","be","are"]}]},{"s":1,"k":"dd","title":"My first job","items":[{"c":"PS","pre":"In 2005 I","o":["get","getting","got"],"post":"my first job as a teacher."},{"c":"PS","pre":"At first I","o":["didn't have","don't had","didn't had"],"post":"much experience."},{"c":"PS","pre":"Back then, every day I","o":["takes","took","taked"],"post":"two buses to get to school."},{"c":"CO","pre":"That school was","o":["more far","farthest","farther"],"post":"than my school today."}]},{"s":1,"k":"dd","title":"Next year","items":[{"c":"FA","pre":"Next year I","o":["going to","am going to","am go to"],"post":"study more English."},{"c":"FA","pre":"Teachers","o":["have to","has to","having to"],"post":"write reports every term."},{"c":"PP","pre":"We","o":["know","has known","have known"],"post":"each other for ten years."},{"c":"CO","pre":"For me, online classes are","o":["fewer","less","least"],"post":"interesting than face-to-face classes."}]},{"s":2,"k":"bank","audio":true,"layout":"rows","title":"Laura's story · Part A","bank":["told","wants","walked","inspired","quieter","worked","said","wanted","noisier","lived"],"items":[{"c":"LI","q":"When I was a child, I ___ to be a doctor."},{"c":"LI","q":"My grandmother was a teacher and she ___ me."},{"c":"LI","q":"The students ___ for an hour to get there."},{"c":"LI","q":"I ___ there for five years."},{"c":"LI","q":"My new school is bigger and ___ than the rural school."},{"c":"LI","q":"Last year, my coordinator ___ me something important."}]},{"s":2,"k":"mcset","audio":true,"title":"Laura's story · Part B","items":[{"c":"LI","q":"Where was Laura's first job?","o":["In a rural school","In a hospital","In a school in London","At a university"]},{"c":"LI","q":"How long did she work there?","o":["Two years","Five years","Ten years","Since 2018"]},{"c":"LI","q":"What advice did her coordinator give her?","o":["To change schools","To travel more","To learn English","To be a doctor"]},{"c":"LI","q":"What is Laura going to do next year?","o":["Study medicine","Move to a rural school","Stop teaching","Travel to London with her daughter"]}]},{"s":3,"k":"bank","layout":"para","title":"Welcome to my school","bank":["on","most","is","between","more","to","in","bigger","are","of","biggest"],"items":[{"c":"PL","q":"There ___ three buildings in my school."},{"c":"PL","q":"The library is ___ the cafeteria and the gym."},{"c":"PL","q":"The science lab is ___ the second floor."},{"c":"PL","q":"The principal's office is next ___ the stairs."},{"c":"CO","q":"Our playground is ___ than the one in my old school."},{"c":"CO","q":"Our teachers are the ___ friendly people I know."}]},{"s":4,"k":"match","title":"Start + end","bank":["taller than me.","since 2010.","I would talk to her.","are going to travel to the coast.","visited my grandmother."],"items":[{"c":"C2","q":"If I were you,"},{"c":"PS","q":"Last weekend I"},{"c":"PP","q":"I have lived in Medellín"},{"c":"FA","q":"Next summer we"},{"c":"CO","q":"My sister is"}]},{"s":5,"k":"tf","title":"Correct or incorrect?","items":[{"c":"PS","q":"She didn't went to school yesterday."},{"c":"CO","q":"My brother is more tall than me."},{"c":"FA","q":"You don't have to wear a uniform on Fridays."},{"c":"PL","q":"There is many students in my class."}]},{"s":6,"k":"err","title":"Tap the wrong word","items":[{"c":"PS","q":"Yesterday I teach three classes in the morning."},{"c":"CO","q":"Ana is the more responsible student in the group."},{"c":"FA","q":"You should to ask the coordinator for help."},{"c":"PP","q":"I have been a teacher since ten years."},{"c":"C2","q":"If I were you, I will study every day."}]},{"s":7,"k":"build","items":[{"c":"PS","w":["work","you","last","Where","year?","did"]}]},{"s":7,"k":"build","items":[{"c":"CO","w":["teacher","the","She","school.","best","in","is","the"]}]},{"s":7,"k":"build","items":[{"c":"FA","w":["use","mustn't","in","You","phone","class.","your"]}]},{"s":7,"k":"build","items":[{"c":"PP","w":["lived","How","here?","you","long","have"]}]}];
 const ITEMS = []; SCREENS.forEach((sc, si) => sc.items.forEach((it) => ITEMS.push(Object.assign({ sc: si, k: sc.k, s: sc.s }, it))));
 const N = ITEMS.length, NS = SCREENS.length;
@@ -491,18 +491,18 @@ $('f-acceso').addEventListener('submit', async (e) => {
   if (r.status === 'done') { abrirInforme(); return; }
   const seguia = loadDraft();
   $('quien').textContent = 'Profe ' + me;
-  $('hola').textContent = 'Hola, profe ' + me + (seguia ? '. Seguimos donde ibas.' : '');
-  $('startBtn').textContent = seguia ? 'Continuar' : 'Empezar';
+  $('hola').textContent = 'Hello, teacher ' + me + (seguia ? '! Let\'s continue where you stopped.' : '!');
+  $('startBtn').textContent = seguia ? 'Continue' : 'Start';
   verExamen('vIntro');
 });
 $('startBtn').addEventListener('click', () => { if (!tStart) tStart = Date.now(); if (idx >= NS) abrirEscrito(); else { verExamen('vQuiz'); renderQ(); } });
 
 // ---------- partes (intro) ----------
-$('partes').innerHTML = SECS.map((sx, si) => { const n = ITEMS.filter((it) => it.s === si).length; return '<div class="parte"><b>' + (si + 1) + '</b><span><strong>' + esc(sx[0]) + '</strong> · ' + n + (n === 1 ? ' pregunta. ' : ' preguntas. ') + esc(sx[1]) + '</span></div>'; }).join('') +
-  '<div class="parte"><b>' + (SECS.length + 1) + '</b><span><strong>Write</strong> · un texto corto sobre tu año en inglés (6 minutos sugeridos). No se califica automático: lo lee Camilo.</span></div>';
+$('partes').innerHTML = SECS.map((sx, si) => { const n = ITEMS.filter((it) => it.s === si).length; return '<div class="parte"><b>' + (si + 1) + '</b><span><strong>' + esc(sx[0]) + '</strong> · ' + n + (n === 1 ? ' question. ' : ' questions. ') + esc(sx[1]) + '</span></div>'; }).join('') +
+  '<div class="parte"><b>' + (SECS.length + 1) + '</b><span><strong>Write</strong> · a short text about your year in English (about 6 minutes). Camilo will read it.</span></div>';
 
 // ---------- preguntas ----------
-const AUDIO_HTML = '<div class="audio"><audio controls preload="metadata" src="audio/laura.mp3"></audio><p>🎧 Laura\'s story · 1 minuto</p></div>';
+const AUDIO_HTML = '<div class="audio"><audio controls preload="metadata" src="audio/laura.mp3"></audio><p>🎧 Laura\'s story · 1 minute</p></div>';
 let selW = null, pantallaPintada = -1;
 const tokens = (q) => q.split(' ');
 function renderQ() {
@@ -518,14 +518,14 @@ function renderQ() {
   const opts = (i, o) => o.map((t, j) => '<button type="button" class="opt' + (ans[i] === j ? ' sel' : '') + '" data-i="' + i + '" data-o="' + j + '">' + esc(t) + '</button>').join('');
   if (sc.k === 'mc') B.innerHTML = opts(f, sc.items[0].o);
   else if (sc.k === 'mcset') B.innerHTML = sc.items.map((it, k) => '<div class="qset"><p class="qq">' + (I(k) + 1) + '. ' + esc(it.q) + '</p>' + opts(I(k), it.o) + '</div>').join('');
-  else if (sc.k === 'dd') B.innerHTML = sc.items.map((it, k) => '<p class="dd">' + esc(it.pre) + ' <select data-i="' + I(k) + '" aria-label="Pregunta ' + (I(k) + 1) + '"' + (ans[I(k)] !== undefined ? ' class="ok"' : '') + '><option value="">elige…</option>' + it.o.map((t, j) => '<option value="' + j + '"' + (ans[I(k)] === j ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select> ' + esc(it.post) + '</p>').join('');
+  else if (sc.k === 'dd') B.innerHTML = sc.items.map((it, k) => '<p class="dd">' + esc(it.pre) + ' <select data-i="' + I(k) + '" aria-label="Question ' + (I(k) + 1) + '"' + (ans[I(k)] !== undefined ? ' class="ok"' : '') + '><option value="">choose</option>' + it.o.map((t, j) => '<option value="' + j + '"' + (ans[I(k)] === j ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select> ' + esc(it.post) + '</p>').join('');
   else if (sc.k === 'tf') B.innerHTML = sc.items.map((it, k) => '<div class="tf"><p>' + (I(k) + 1) + '. ' + esc(it.q) + '</p><div class="tfb">' + ['✓ Correct', '✗ Incorrect'].map((t, j) => '<button type="button" class="' + (ans[I(k)] === j ? 'sel' : '') + '" data-i="' + I(k) + '" data-o="' + j + '">' + t + '</button>').join('') + '</div></div>').join('');
   else if (sc.k === 'err') B.innerHTML = sc.items.map((it, k) => '<div class="errq"><span class="qq" style="width:100%;margin:0 0 4px">' + (I(k) + 1) + '.</span>' + tokens(it.q).map((t, j) => '<button type="button" class="tok' + (ans[I(k)] === j ? ' sel' : '') + '" data-i="' + I(k) + '" data-o="' + j + '">' + esc(t) + '</button>').join('') + '</div>').join('');
   else if (sc.k === 'bank' || sc.k === 'match') {
     const usadas = sc.items.map((_, k) => ans[I(k)]).filter(Boolean);
     const libres = sc.bank.filter((w) => !usadas.includes(w));
-    const slot = (i) => '<button type="button" class="slot' + (ans[i] ? ' lleno' : '') + '" data-slot="' + i + '" aria-label="Espacio ' + (i + 1) + '">' + (ans[i] ? esc(ans[i]) : '&nbsp;') + '</button>';
-    const banco = '<div class="pool banco">' + (libres.length ? libres.map((w) => '<button type="button" class="chipb' + (selW === w ? ' on' : '') + '" data-w="' + esc(w) + '">' + esc(w) + '</button>').join('') : '<span class="vacio">Usaste todas las palabras. Toca un espacio para devolver la palabra.</span>') + '</div>';
+    const slot = (i) => '<button type="button" class="slot' + (ans[i] ? ' lleno' : '') + '" data-slot="' + i + '" aria-label="Space ' + (i + 1) + '">' + (ans[i] ? esc(ans[i]) : '&nbsp;') + '</button>';
+    const banco = '<div class="pool banco">' + (libres.length ? libres.map((w) => '<button type="button" class="chipb' + (selW === w ? ' on' : '') + '" data-w="' + esc(w) + '">' + esc(w) + '</button>').join('') : '<span class="vacio">You used all the words. Tap a space to take a word back.</span>') + '</div>';
     let cuerpo;
     if (sc.k === 'match') cuerpo = sc.items.map((it, k) => '<div class="mrow"><span>' + esc(it.q) + '</span>' + slot(I(k)) + '</div>').join('');
     else cuerpo = '<div class="' + (sc.layout === 'para' ? 'para' : 'rows') + '">' + sc.items.map((it, k) => '<p class="gap">' + (sc.layout === 'para' ? '' : (I(k) + 1) + '. ') + esc(it.q).replace('___', slot(I(k))) + '</p>').join(sc.layout === 'para' ? ' ' : '') + '</div>';
@@ -533,11 +533,11 @@ function renderQ() {
   } else if (sc.k === 'build') {
     const it = sc.items[0], used = ans[f] || [];
     const pool = it.w.map((w, i) => ({ w, i })).filter((x) => !used.includes(x.i));
-    B.innerHTML = '<div class="line">' + (used.length ? used.map((i) => '<button type="button" class="chipb" data-u="' + i + '">' + esc(it.w[i]) + '</button>').join('') : '<span class="wc" style="align-self:center">Toca las fichas en orden…</span>') + '</div><div class="pool">' + pool.map((x) => '<button type="button" class="chipb" data-p="' + x.i + '">' + esc(x.w) + '</button>').join('') + '</div>';
+    B.innerHTML = '<div class="line">' + (used.length ? used.map((i) => '<button type="button" class="chipb" data-u="' + i + '">' + esc(it.w[i]) + '</button>').join('') : '<span class="wc" style="align-self:center">Tap the tiles in order…</span>') + '</div><div class="pool">' + pool.map((x) => '<button type="button" class="chipb" data-p="' + x.i + '">' + esc(x.w) + '</button>').join('') + '</div>';
   }
   const listo = sc.items.every((_, k) => done(I(k)));
   $('nextBtn').disabled = !listo;
-  $('nextBtn').textContent = idx === NS - 1 ? 'Ir al escrito →' : 'Siguiente →';
+  $('nextBtn').textContent = idx === NS - 1 ? 'Go to writing →' : 'Next →';
 }
 function poner(i, w) { const sc = SCREENS[idx]; sc.items.forEach((_, k) => { if (ans[first[idx] + k] === w) delete ans[first[idx] + k]; }); ans[i] = w; selW = null; saveDraft(); renderQ(); }
 $('qBody').addEventListener('click', (e) => {
@@ -584,7 +584,7 @@ $('backBtn').addEventListener('click', () => { if (idx > 0) { idx--; renderQ(); 
 // ---------- escrito ----------
 function abrirEscrito() { verExamen('vWrite'); updWC(); if (!timerId) timerId = setInterval(tick, 1000); tick(); }
 function tick() { if (left > 0) left--; const m = Math.floor(left / 60), s = left % 60; $('timer').textContent = m + ':' + String(s).padStart(2, '0'); }
-function updWC() { $('wCount').textContent = words($('wText').value) + ' palabras · meta: 80 o más'; }
+function updWC() { $('wCount').textContent = words($('wText').value) + ' words · goal: 80 or more'; }
 let wTO = null;
 $('wText').addEventListener('input', () => { updWC(); clearTimeout(wTO); wTO = setTimeout(saveDraft, 600); });
 $('wBack').addEventListener('click', () => { idx = NS - 1; verExamen('vQuiz'); renderQ(); });
@@ -597,13 +597,13 @@ $('finishBtn').addEventListener('click', async () => {
   const w = $('wText').value.trim();
   const falta = ITEMS.findIndex((_, i) => !done(i));
   if (falta > -1) { idx = ITEMS[falta].sc; verExamen('vQuiz'); renderQ(); return; }
-  if (words(w) < 20 && !$('finishBtn').dataset.avisado) { $('finishBtn').dataset.avisado = '1'; $('wCount').textContent = 'Tu texto tiene menos de 20 palabras. Si de verdad quieres terminar, toca otra vez.'; return; }
+  if (words(w) < 20 && !$('finishBtn').dataset.avisado) { $('finishBtn').dataset.avisado = '1'; $('wCount').textContent = 'Your text has fewer than 20 words. If you really want to finish, tap again.'; return; }
   clearInterval(timerId);
   pending = { p_code: code, p_answers: comoLista(), p_writing: w, p_minutes: Math.max(1, Math.round((Date.now() - tStart) / 60000)) };
   enviar();
 });
 async function enviar() {
-  verExamen('vCarga'); $('cargaTit').textContent = 'Calificando tu examen…';
+  verExamen('vCarga'); $('cargaTit').textContent = 'Checking your exam…';
   let r = null;
   try { r = await rpc('n2_submit', pending); } catch (e) { r = null; }
   if (r && (r.ok || r.error === 'already')) { try { localStorage.removeItem(dKey()); } catch (e) {} abrirInforme(); return; }
@@ -611,16 +611,16 @@ async function enviar() {
   verExamen('vFallo');
 }
 $('retryBtn').addEventListener('click', enviar);
-$('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('backupCode').textContent); $('copyMsg').textContent = 'Copiado. Pégalo en WhatsApp para Camilo.'; } catch (e) { $('copyMsg').textContent = 'No se pudo copiar solo: selecciona el código y cópialo a mano, o toma una captura.'; } });
+$('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('backupCode').textContent); $('copyMsg').textContent = 'Copied. Paste it in WhatsApp for Camilo.'; } catch (e) { $('copyMsg').textContent = 'Copy did not work: select the code and copy it by hand, or take a screenshot.'; } });
 
 // =====================================================================
 //                              INFORME
 // =====================================================================
 async function abrirInforme() {
-  verExamen('vCarga'); $('cargaTit').textContent = 'Abriendo tu informe…';
+  verExamen('vCarga'); $('cargaTit').textContent = 'Opening your report…';
   let r = null;
   for (let i = 0; i < 2 && !r; i++) { try { r = await rpc('n2_result', { p_code: code }); } catch (e) { await new Promise((ok) => setTimeout(ok, 800)); } }
-  if (!r || !r.ok || !r.report) { $('cargaTit').textContent = 'No se pudo abrir tu informe'; $('cargaMsg').textContent = 'Tu examen sí quedó guardado. Recarga la página y entra otra vez con tu código.'; document.querySelector('#vCarga .spin').hidden = true; return; }
+  if (!r || !r.ok || !r.report) { $('cargaTit').textContent = 'Your report could not open'; $('cargaMsg').textContent = 'Your exam was saved. Reload the page and enter your code again.'; document.querySelector('#vCarga .spin').hidden = true; return; }
   pintar(r);
 }
 
@@ -812,7 +812,7 @@ function pintar(r) {
           rep.textContent = '';
           rep.append(el('div', { class: 'marco' }, el('iframe', { src: 'https://drive.google.com/file/d/' + v.id + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video del ' + fecha(v.d), loading: 'lazy' })));
         });
-        rep.append(b, el('a', { class: 'enlace', href: 'https://drive.google.com/file/d/' + v.id + '/view', target: '_blank', rel: 'noopener noreferrer', text: 'Abrir en Drive' }));
+        rep.append(b);
       }
       const [dd, mm] = fecha(v.d).split(' ');
       return el('div', { class: 'momento' }, el('span', { class: 'num', html: null }, dd, el('br'), mm),
