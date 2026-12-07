@@ -766,7 +766,7 @@ function analisisVideo(v) {
 function pintarFb(box, fb, est) {
   box.textContent = '';
   if (fb && typeof fb === 'object') {
-    const errs = Array.isArray(fb.errores) ? fb.errores.filter((e) => e && e.escribiste) : [];
+    const norm = (t) => String(t || '').trim().toLowerCase(); const errs = Array.isArray(fb.errores) ? fb.errores.filter((e) => e && e.escribiste && e.mejor && norm(e.escribiste) !== norm(e.mejor)) : [];
     const oks = Array.isArray(fb.fortalezas) ? fb.fortalezas.filter(Boolean) : [];
     box.append(el('h4', { text: '✍️ Corrección de tu escrito' }));
     if (fb.resumen) box.append(el('p', { class: 'fb-res', text: String(fb.resumen) }));
