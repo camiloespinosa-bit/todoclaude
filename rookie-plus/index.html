@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Check · Rookie+ · Gimnasio del Cerebro</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y claro, como los grammar checks anteriores del Gimnasio del Cerebro
+   IDEA: la "credencial de grado": el examen es la puerta de salida del nivel Rookie+
+   PICTURE: tarjeta blanca por pregunta sobre el azul profundo de la marca; plano de casa en SVG
+   COLOUR and TYPE: azul profundo, turquesa, naranja de acción; Poppins como en todos los materiales
+   LAYOUT: una columna de 680px, una pregunta por pantalla, barra de progreso arriba */
+:root{--tq:#57A6B5;--az:#2C5F7C;--deep:#1D3F54;--vd:#7CB342;--na:#F57C00;--am:#FDD835;--cl:#F0F4F8;--tqL:#EAF4F6;--vdL:#F1F8E9;--naL:#FFF3E0;--rojo:#C2410C;--txt:#1F2D38;--mut:#5A6B78}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'Poppins',system-ui,sans-serif;background:linear-gradient(160deg,var(--deep),var(--az) 65%);background-attachment:fixed;color:#fff;min-height:100vh;padding:24px 16px 48px;font-size:16px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto}
+.mast{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.mast .tag{font-size:13px;font-weight:700;color:var(--tq)}
+.mast h1{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.05;margin:4px 0}
+.mast h1 em{font-style:normal;color:var(--am)}
+.mast p{font-size:14px;color:#CADCE6}
+.card{background:#fff;color:var(--txt);border-radius:18px;padding:22px 20px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.hidden{display:none!important}
+h2{font-size:20px;font-weight:800;color:var(--az);line-height:1.2;margin-bottom:8px}
+.lead{color:var(--mut);font-size:15px}
+input[type=text],textarea{font-family:inherit;font-size:17px;width:100%;padding:14px;border:2px solid var(--cl);border-radius:12px;background:#fff;color:var(--txt)}
+input[type=text]{text-transform:uppercase;letter-spacing:.06em;font-weight:700;text-align:center}
+textarea{min-height:230px;resize:vertical;line-height:1.55}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.btn{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:14px 22px;min-height:52px;cursor:pointer;background:var(--na);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.full{width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--az);border:2px solid var(--cl)}
+.btn.small{font-size:14px;min-height:44px;padding:10px 16px}
+.btn.az{background:var(--az)}
+.err{color:var(--rojo);font-weight:600;font-size:14px;margin-top:8px;min-height:1.4em}
+.steps{display:grid;gap:10px;margin:16px 0}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--cl);border-radius:12px;padding:12px 14px}
+.step b{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--az);color:#fff;font-size:14px}
+.step span{font-size:14px;color:var(--txt)}
+.prog{height:8px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--am);transition:width .3s}
+.plab{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#CADCE6;margin:6px 0 14px}
+.qcat{font-size:13px;font-weight:800;color:var(--na);margin-bottom:6px}
+.qtext{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:18px}
+.qtext u{text-decoration:none;border-bottom:3px solid var(--tq);padding:0 14px}
+.opt{display:block;width:100%;text-align:left;font-family:inherit;font-size:16px;font-weight:600;padding:14px 16px;min-height:52px;border-radius:12px;border:2px solid var(--cl);background:var(--cl);color:var(--txt);cursor:pointer;margin-bottom:10px}
+.opt.sel{border-color:var(--az);background:var(--tqL)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.plan{width:100%;height:auto;margin:-4px 0 16px;display:block}
+.pool,.line{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:12px}
+.line{border:2px dashed var(--tq);background:var(--tqL);margin-bottom:12px}
+.pool{background:var(--cl)}
+.chip{font-family:inherit;font-size:16px;font-weight:700;padding:10px 14px;min-height:44px;border-radius:10px;border:0;background:#fff;color:var(--az);box-shadow:0 2px 0 rgba(0,0,0,.08);cursor:pointer}
+.line .chip{background:var(--az);color:#fff}
+.timer{font-size:28px;font-weight:900;color:var(--az);font-variant-numeric:tabular-nums}
+.wc{font-weight:700;color:var(--mut);font-size:14px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:var(--cl);border-radius:10px;padding:12px;max-height:140px;overflow:auto;color:var(--txt)}
+.seal{font-size:54px;font-weight:900;color:var(--az);text-align:center;line-height:1}
+.big{font-size:clamp(44px,12vw,72px);font-weight:900;color:var(--az);line-height:1;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin-top:4px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.row .l{font-weight:700;color:var(--az)}
+.track{height:14px;background:var(--cl);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--tq)}
+.track i.s1{background:#B0C4CF}.track i.s10{background:var(--tq)}.track i.fin{background:var(--vd)}
+.row .p{text-align:right;font-weight:800;color:var(--az);font-variant-numeric:tabular-nums}
+.rev{border-top:1px solid var(--cl);padding:12px 0;font-size:14px}
+.rev .q{font-weight:700;margin-bottom:4px}
+.rev .g{color:var(--rojo)}.rev .c{color:#3D6B1F}
+.pan h3{font-size:18px;font-weight:800;color:var(--az)}
+.meta{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:3px 10px;background:var(--naL);color:var(--na);margin:4px 6px 0 0}
+.pill.ok{background:var(--vdL);color:#3D6B1F}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini label{font-size:12px;font-weight:700;color:var(--mut)}
+.mini input{text-transform:none;letter-spacing:0;font-size:16px;padding:10px;text-align:left}
+details summary{cursor:pointer;font-weight:700;color:var(--az);margin-top:10px}
+.foot{font-size:12px;color:#9FB6C3;text-align:center;margin-top:18px}
+@media(max-width:520px){.row{grid-template-columns:96px minmax(0,1fr) 46px}.qtext{font-size:18px}.mini{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:700;color:rgba(255,255,255,.85);font-size:14px}
+.rbar .btn{color:#fff;border-color:rgba(255,255,255,.45)}
+#repFrame{width:100%;height:80vh;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 14px rgba(29,63,84,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">
+    <div>
+      <div class="tag">Gimnasio del Cerebro · Rookie+ · Cierre de nivel</div>
+      <h1>Final <em>Check</em></h1>
+      <p>40 preguntas + 1 escrito corto · unos 25 minutos</p>
+    </div>
+  </div>
+
+  <!-- GATE -->
+  <div class="card" id="vGate">
+    <h2>Escribe tu código</h2>
+    <p class="lead">Camilo te envió un código personal. Con él entras al examen y, el día del informe, ves tus resultados.</p>
+    <input type="text" id="codeIn" placeholder="XXXX-XXXX" autocomplete="off" maxlength="12" style="margin-top:14px">
+    <div class="err" id="gateErr"></div>
+    <button class="btn full" id="gateBtn">Entrar</button>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card hidden" id="vIntro">
+    <h2 id="hello">Hola</h2>
+    <p class="lead">Este es el cierre de Rookie+. Mide lo que construiste desde la sesión 1. Respóndelo sola, sin traductor y sin ayuda: así el resultado te sirve de verdad.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><span><strong>Core 15:</strong> las mismas 15 preguntas de la sesión 1 y la sesión 10. Así vemos tu avance exacto.</span></div>
+      <div class="step"><b>2</b><span><strong>Rules, places &amp; my school:</strong> must, have to, there are, preposiciones y direcciones.</span></div>
+      <div class="step"><b>3</b><span><strong>My story:</strong> pasado, presente perfecto y "If I were you".</span></div>
+      <div class="step"><b>4</b><span><strong>Fix it y Build it:</strong> elige la oración correcta y arma oraciones con fichas.</span></div>
+      <div class="step"><b>5</b><span><strong>Write:</strong> un texto corto sobre tu año en inglés (6 minutos sugeridos).</span></div>
+    </div>
+    <p class="lead" style="font-size:14px">Puedes volver a preguntas anteriores. Tu avance se guarda en este dispositivo si se cierra la página. No verás la nota al final: se abre el día del informe.</p>
+    <button class="btn full" id="startBtn">Empezar</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="vQuiz" class="hidden">
+    <div class="prog"><i id="progI" style="width:0%"></i></div>
+    <div class="plab"><span id="pSec">Core 15</span><span id="pNum">1 / 40</span></div>
+    <div class="card">
+      <div class="qcat" id="qCat"></div>
+      <div id="qPic"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="qBody"></div>
+      <div class="nav">
+        <button class="btn ghost" id="backBtn">← Atrás</button>
+        <button class="btn" id="nextBtn" disabled>Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITE -->
+  <div class="card hidden" id="vWrite">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+      <div class="qcat" style="margin:0">Part 5 · Write</div>
+      <div class="timer" id="timer">6:00</div>
+    </div>
+    <h2>My year in English</h2>
+    <p class="lead">Escribe en inglés. Responde las tres preguntas en un solo texto:</p>
+    <ul style="margin:8px 0 12px 20px;font-size:15px;color:var(--txt)">
+      <li>What was the most useful thing you learned this year?</li>
+      <li>What was the most difficult part for you? Why?</li>
+      <li>What are you going to do next year to keep improving?</li>
+    </ul>
+    <textarea id="wText" placeholder="This year I learned..."></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span class="wc" id="wCount">0 palabras · meta: 80 o más</span>
+      <button class="btn ghost small" id="wBack">← Preguntas</button>
+    </div>
+    <button class="btn full" id="finishBtn">Terminar y enviar</button>
+  </div>
+
+  <!-- DONE (sealed) -->
+  <div class="card hidden" id="vDone">
+    <div class="seal">✓</div>
+    <h2 style="text-align:center;margin-top:10px" id="doneTitle">¡Terminaste, gracias!</h2>
+    <p class="lead" style="text-align:center" id="doneMsg">Tu resultado quedó guardado y se abre el día del informe con este mismo código.</p>
+    <div id="backupBox" class="hidden" style="margin-top:16px">
+      <p style="font-size:14px;font-weight:700;color:var(--az);margin-bottom:6px">Código de respaldo</p>
+      <p style="font-size:13px;color:var(--mut);margin-bottom:8px">No se pudo guardar en este momento. Toca "Reintentar"; si sigue fallando, copia este código y envíaselo a Camilo por WhatsApp: así no se pierde nada.</p>
+      <div class="code" id="backupCode"></div>
+      <button class="btn full" id="retryBtn">Reintentar</button>
+      <button class="btn az full" id="copyBtn">Copiar código</button>
+      <div class="err" id="copyMsg" style="color:#3D6B1F"></div>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="vReport" class="hidden"><div class="rbar"><button class="btn ghost small" id="repBack">← Mi resultado</button><span>Informe Rookie+ · Nivel 2</span></div><iframe id="repFrame" title="Informe Rookie+"></iframe></div>
+
+  <!-- RESULT (released) -->
+  <div id="vResult" class="hidden"></div>
+
+  
+  <div class="foot">El Gimnasio del Cerebro · Programa Adultos · Rookie+ 2026</div>
+</div>
+
+<script src="/reservas/config.js"></script>
+<script>
+{
+// ===== Conexion con Lovable Cloud (Supabase) =====
+// Usa la misma conexion publica de /reservas/config.js (llave publishable, nunca la secreta).
+const CFG=window.CONFIG_RESERVAS||{};
+const SB_URL=CFG.supabaseUrl||"";
+const SB_KEY=CFG.supabaseAnonKey||"";
+async function rpc(fn,args){
+ const h={"Content-Type":"application/json","apikey":SB_KEY};
+ if(SB_KEY.startsWith("eyJ"))h.Authorization="Bearer "+SB_KEY;
+ const r=await fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args)});
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ return r.json();
+}
+
+const CATS={PS:"Past Simple",CO:"Comparatives",FA:"Future & Advice",RU:"Rules (must / have to)",PL:"Places & directions",DS:"My school",PC:"Perfect & If I were you",SP:"Story past",FX:"Fix it",BD:"Build it"};
+const SECS=["Core 15","Rules, places & my school","My story","Fix it","Build it"];
+const PLAN='<svg class="plan" viewBox="0 0 400 268" role="img" aria-label="Plano de una casa"><g font-family="Poppins,sans-serif" font-size="13" font-weight="700" fill="#2C5F7C" text-anchor="middle"><rect x="10" y="10" width="380" height="240" rx="6" fill="#F0F4F8" stroke="#2C5F7C" stroke-width="4"/><g stroke="#2C5F7C" stroke-width="3"><line x1="10" y1="125" x2="390" y2="125"/><line x1="100" y1="10" x2="100" y2="125"/><line x1="190" y1="10" x2="190" y2="250"/><line x1="290" y1="10" x2="290" y2="250"/></g><text x="55" y="72">Bedroom</text><text x="145" y="72">Bathroom</text><text x="240" y="72">Kitchen</text><text x="340" y="65">Laundry</text><text x="340" y="82">room</text><text x="100" y="192">Living room</text><text x="240" y="170">Hall</text><text x="340" y="185">Dining</text><text x="340" y="202">room</text><rect x="215" y="243" width="50" height="14" rx="3" fill="#F57C00"/><path d="M240 232 v-38 m-9 12 l9 -12 l9 12" fill="none" stroke="#F57C00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="240" y="266" font-size="11" fill="#F57C00">Front door</text></g></svg>';
+
+// s: seccion. t: mc | fix | build. Las respuestas correctas NO estan aqui: viven en el servidor.
+const ITEMS=[
+ {s:0,c:"PS",t:"mc",q:"Last Friday, my students ___ a really difficult test.",o:["have","had","has","having"]},
+ {s:0,c:"PS",t:"mc",q:"Yesterday I ___ to school by bus because my car broke down.",o:["go","goed","went","gone"]},
+ {s:0,c:"PS",t:"mc",q:"She ___ her lesson plan the night before class.",o:["prepare","prepares","preparing","prepared"]},
+ {s:0,c:"PS",t:"mc",q:"They ___ very tired after the long meeting last week.",o:["was","were","are","be"]},
+ {s:0,c:"PS",t:"mc",q:"I ___ a mistake on the test, but I didn't notice until later.",o:["make","maked","made","making"]},
+ {s:0,c:"CO",t:"mc",q:"My afternoon group is ___ than my morning group. They talk all the time.",o:["noisy","noisier","more noisy","noisiest"]},
+ {s:0,c:"CO",t:"mc",q:"This is ___ class I've taught all year: everything went perfectly.",o:["the best","the goodest","better","best"]},
+ {s:0,c:"CO",t:"mc",q:"Writing is ___ for my students than speaking.",o:["difficult","more difficult","difficulter","most difficult"]},
+ {s:0,c:"CO",t:"mc",q:"Ana is ___ student in the whole group; she never misses homework.",o:["more responsible","the most responsible","responsibler","responsible"]},
+ {s:0,c:"CO",t:"mc",q:"Online classes are usually ___ in-person classes, in my experience.",o:["easier than","more easy than","easiest than","as easy"]},
+ {s:0,c:"FA",t:"mc",q:"Look at those black clouds! It ___ rain any minute.",o:["is going to","would","should","rains"]},
+ {s:0,c:"FA",t:"mc",q:"A new teacher asks for advice. You say: \"You ___ always arrive early on your first day.\"",o:["should","would","will","are going to"]},
+ {s:0,c:"FA",t:"mc",q:"Teachers ___ share a student's grades with the whole class. It's a rule.",o:["should","don't have to","mustn't","could"]},
+ {s:0,c:"FA",t:"mc",q:"I've decided: next semester I ___ use more games in class.",o:["will","am going to","would","must"]},
+ {s:0,c:"FA",t:"mc",q:"You look very tired. You ___ go to bed early tonight.",o:["should","mustn't","don't have to","are going"]},
+
+ {s:1,c:"RU",t:"mc",q:"All students ___ wear a uniform. It's the school rule.",o:["must","mustn't","don't have to","could"]},
+ {s:1,c:"RU",t:"mc",q:"Nobody ___ smoke inside the school. It's forbidden.",o:["has to","must","mustn't","doesn't have to"]},
+ {s:1,c:"RU",t:"mc",q:"Tomorrow is a holiday, so teachers ___ go to school.",o:["mustn't","must","don't have to","has to"]},
+ {s:1,c:"PL",t:"mc",pic:1,q:"Look at the plan. The laundry room is ___ the kitchen.",o:["next to","under","inside","far from"]},
+ {s:1,c:"PL",t:"mc",pic:1,q:"Look at the plan. The bathroom is ___ the bedroom and the kitchen.",o:["between","next","in front","on"]},
+ {s:1,c:"PL",t:"mc",pic:1,q:"You come in through the front door and walk straight. The dining room is on your ___.",o:["left","right","back","top"]},
+ {s:1,c:"DS",t:"mc",q:"My classroom is very crowded. ___ 45 students in it.",o:["There are","There is","It has","They are"]},
+ {s:1,c:"DS",t:"mc",q:"My school is ___ for its science fair. Everybody in the neighborhood goes.",o:["known","knew","knowing","know"]},
+
+ {s:2,c:"PC",t:"mc",q:"I ___ at this school since 2019, and I still work here.",o:["am working","have been working","was working","work"]},
+ {s:2,c:"PC",t:"mc",q:"I have worked in public schools ___ 34 years.",o:["since","during","for","from"]},
+ {s:2,c:"PC",t:"mc",q:"If I were you, I ___ talk to the coordinator.",o:["will","am","did","would"]},
+ {s:2,c:"PC",t:"mc",q:"If I ___ more time, I would study English every day.",o:["had","have","will have","having"]},
+ {s:2,c:"SP",t:"mc",q:"At the theater, I ___ down the stairs, but I was OK.",o:["felt","fell","falled","fall"]},
+ {s:2,c:"SP",t:"mc",q:"Luckily, my shoes didn't ___.",o:["broke","broken","break","breaking"]},
+ {s:2,c:"SP",t:"mc",q:"Last week, my coordinator ___ me something important.",o:["said","say","tell","told"]},
+ {s:2,c:"SP",t:"mc",q:"When I was a young girl, I dreamed ___ a doctor.",o:["to be","of being","be","being of"]},
+
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["You should to ask another teacher.","You should ask another teacher.","You should asking another teacher."]},
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I have five siblings: one sister and four brothers.","I have five sibling: one sister and four brothers.","I have five siblinges: one sister and four brothers."]},
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I work like a math teacher.","I work how a math teacher.","I work as a math teacher."]},
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["She said me, \"Welcome!\"","She told me, \"Welcome!\"","She say me, \"Welcome!\""]},
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I take care my mother.","I take care to my mother.","I take care of my mother."]},
+ {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["We are thinking of traveling to Europe next year.","We are thinking to travel to Europe next year.","We are thinking travel to Europe next year."]},
+
+ {s:4,c:"BD",t:"build",q:"Build the advice.",w:["If","I","were","you,","I","would","talk","to","the","parents."]},
+ {s:4,c:"BD",t:"build",q:"Build the sentence about your job.",w:["I","have","been","working","at","this","school","for","14","years."]},
+ {s:4,c:"BD",t:"build",q:"Build the sentence about the house.",w:["The","kitchen","is","next","to","the","laundry","room."]}
+];
+const N=ITEMS.length;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const views=["vGate","vIntro","vQuiz","vWrite","vDone","vResult","vReport"];
+const show=v=>{views.forEach(x=>$(x).classList.toggle("hidden",x!==v));window.scrollTo(0,0);};
+const words=t=>(t.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length;
+const qHTML=q=>esc(q).replace("___","<u>&nbsp;</u>");
+
+let code="",me=null,ans={},idx=0,tStart=0,timerId=null,left=360,pending=null,reportHTML="";
+
+// ---------- local draft ----------
+const dKey=()=>"n2final:"+me;
+const saveDraft=()=>{try{localStorage.setItem(dKey(),JSON.stringify({ans,idx,w:$("wText").value,tStart,left}));}catch(e){}};
+const loadDraft=()=>{try{const d=JSON.parse(localStorage.getItem(dKey())||"null");if(d){ans=d.ans||{};idx=Math.min(d.idx||0,N);$("wText").value=d.w||"";tStart=d.tStart||Date.now();left=typeof d.left==="number"?d.left:360;return true;}}catch(e){}return false;};
+
+// ---------- gate ----------
+async function enter(){
+ const c=$("codeIn").value.trim().toUpperCase();
+ if(!c){$("gateErr").textContent="Escribe tu código.";return;}
+ $("gateErr").textContent="";
+ $("gateBtn").disabled=true;$("gateBtn").textContent="Abriendo…";
+ let r=null;
+ try{r=await rpc("n2_check",{p_code:c});}
+ catch(e){$("gateErr").textContent="No hay conexión con el servidor. Revisa tu internet e intenta otra vez.";}
+ $("gateBtn").disabled=false;$("gateBtn").textContent="Entrar";
+ if(!r)return;
+ if(!r.ok){$("gateErr").textContent="Ese código no coincide. Revísalo con Camilo.";return;}
+ code=c;me=r.name;
+ if(r.status==="released"){await openResult();return;}
+ if(r.status==="submitted"){showDone(null);return;}
+ const resumed=loadDraft();
+ $("hello").textContent="Hola, "+me+(resumed?". Seguimos donde ibas.":"");
+ $("startBtn").textContent=resumed?"Continuar":"Empezar";
+ show("vIntro");
+}
+$("gateBtn").addEventListener("click",enter);
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter")enter();});
+$("startBtn").addEventListener("click",()=>{if(!tStart)tStart=Date.now();if(idx>=N){openWrite();}else{show("vQuiz");renderQ();}});
+
+// ---------- quiz ----------
+function renderQ(){
+ const it=ITEMS[idx];
+ $("progI").style.width=Math.round(idx/N*100)+"%";
+ $("pSec").textContent="Part "+(it.s+1)+" · "+SECS[it.s];
+ $("pNum").textContent=(idx+1)+" / "+N;
+ $("qCat").textContent=CATS[it.c];
+ $("qPic").innerHTML=it.pic?PLAN:"";
+ $("qText").innerHTML=qHTML(it.q);
+ $("backBtn").disabled=idx===0;
+ const body=$("qBody");
+ if(it.t==="build"){
+  const used=ans[idx]||[];
+  const pool=it.w.map((w,i)=>({w,i})).filter(x=>!used.includes(x.i));
+  const order=seededShuffle(pool,idx);
+  body.innerHTML='<div class="line" id="bLine">'+(used.length?used.map(i=>'<button class="chip" data-u="'+i+'">'+esc(it.w[i])+'</button>').join(""):'<span style="color:var(--mut);font-size:14px;align-self:center">Toca las fichas en orden…</span>')+'</div><div class="pool">'+order.map(x=>'<button class="chip" data-p="'+x.i+'">'+esc(x.w)+'</button>').join("")+'</div>';
+  body.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ans[idx]=[...(ans[idx]||[]),+b.dataset.p];saveDraft();renderQ();}));
+  body.querySelectorAll("[data-u]").forEach(b=>b.addEventListener("click",()=>{ans[idx]=(ans[idx]||[]).filter(i=>i!==+b.dataset.u);saveDraft();renderQ();}));
+  $("nextBtn").disabled=(ans[idx]||[]).length!==it.w.length;
+ }else{
+  body.innerHTML=it.o.map((o,i)=>'<button class="opt'+(ans[idx]===i?" sel":"")+'" data-i="'+i+'">'+esc(o)+'</button>').join("");
+  body.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ans[idx]=+b.dataset.i;saveDraft();renderQ();}));
+  $("nextBtn").disabled=ans[idx]===undefined;
+ }
+ $("nextBtn").textContent=idx===N-1?"Ir al escrito →":"Siguiente →";
+}
+function seededShuffle(arr,seed){const a=arr.slice();let s=seed*9301+49297;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+$("nextBtn").addEventListener("click",()=>{if(idx<N-1){idx++;saveDraft();renderQ();}else{idx=N;saveDraft();openWrite();}});
+$("backBtn").addEventListener("click",()=>{if(idx>0){idx--;renderQ();}});
+
+// ---------- write ----------
+function openWrite(){show("vWrite");updWC();if(!timerId)timerId=setInterval(tick,1000);tick();}
+function tick(){if(left>0)left--;const m=Math.floor(left/60),s=left%60;$("timer").textContent=m+":"+String(s).padStart(2,"0");$("timer").style.color=left===0?"var(--na)":"var(--az)";}
+function updWC(){const n=words($("wText").value);$("wCount").textContent=n+" palabras · meta: 80 o más";}
+let wTO=null;
+$("wText").addEventListener("input",()=>{updWC();clearTimeout(wTO);wTO=setTimeout(saveDraft,600);});
+$("wBack").addEventListener("click",()=>{idx=N-1;show("vQuiz");renderQ();});
+
+// ---------- finish ----------
+const enc=o=>"N2F-"+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const asArray=()=>ITEMS.map((it,i)=>it.t==="build"?(ans[i]||[]).map(k=>it.w[k]).join(" "):ans[i]);
+async function send(){
+ $("retryBtn").disabled=true;$("retryBtn").textContent="Enviando…";
+ let r=null;
+ try{r=await rpc("n2_submit",pending);}catch(e){r=null;}
+ $("retryBtn").disabled=false;$("retryBtn").textContent="Reintentar";
+ if(r&&(r.ok||r.error==="already")){try{localStorage.removeItem(dKey());}catch(e){}showDone(null);return true;}
+ showDone(pending);return false;
+}
+$("finishBtn").addEventListener("click",async()=>{
+ const w=$("wText").value.trim();
+ const missing=ITEMS.findIndex((it,i)=>ans[i]===undefined||(it.t==="build"&&ans[i].length!==it.w.length));
+ if(missing>-1){idx=missing;show("vQuiz");renderQ();return;}
+ if(words(w)<20&&!$("finishBtn").dataset.warned){$("finishBtn").dataset.warned="1";$("wCount").textContent="Tu texto tiene menos de 20 palabras. Si de verdad quieres terminar, toca otra vez.";return;}
+ clearInterval(timerId);
+ pending={p_code:code,p_answers:asArray(),p_writing:w,p_minutes:Math.max(1,Math.round((Date.now()-tStart)/60000))};
+ $("finishBtn").disabled=true;$("finishBtn").textContent="Guardando…";
+ await send();
+ $("finishBtn").disabled=false;$("finishBtn").textContent="Terminar y enviar";
+});
+$("retryBtn").addEventListener("click",send);
+function showDone(failed){
+ $("doneTitle").textContent=failed?"Falta guardar tu examen":"¡Listo, "+me+"!";
+ $("doneMsg").textContent=failed?"Tus respuestas siguen en este dispositivo.":"Tu examen quedó guardado. El día del informe entras aquí con tu mismo código y verás tu resultado y el informe completo.";
+ $("backupBox").classList.toggle("hidden",!failed);
+ if(failed)$("backupCode").textContent=enc(Object.assign({t:me},failed));
+ show("vDone");
+}
+$("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("backupCode").textContent);$("copyMsg").textContent="Copiado. Pégalo en WhatsApp para Camilo.";}catch(e){$("copyMsg").textContent="No se pudo copiar solo: mantén presionado el código, cópialo a mano o toma una captura.";}});
+
+// ---------- result (report day) ----------
+async function openResult(){
+ let r=null;
+ try{r=await rpc("n2_result",{p_code:code});}catch(e){}
+ if(!r||!r.ok){$("gateErr").textContent="No se pudo abrir tu resultado. Intenta de nuevo en un momento.";show("vGate");return;}
+ reportHTML=r.report||"";
+ $("vResult").innerHTML=resultHTML(r);
+ const rb=$("openRep");if(rb)rb.addEventListener("click",()=>{$("repFrame").srcdoc=reportHTML;show("vReport");});
+ show("vResult");
+}
+$("repBack").addEventListener("click",()=>show("vResult"));
+function resultHTML(r){
+ const a=r.attempt;
+ const bar=(lab,v,cls)=>v==null||v===""?"":'<div class="row"><div class="l">'+esc(lab)+'</div><div class="track"><i class="'+cls+'" style="width:'+Math.round(+v/15*100)+'%"></i></div><div class="p">'+esc(v)+'/15</div></div>';
+ const repCard=r.report?'<div class="card"><h2 style="font-size:17px">Informe completo del nivel</h2><p class="lead" style="margin-bottom:10px">Tus videos, tus grammar checks y lo que viene para el próximo nivel.</p><button class="btn az" id="openRep">Abrir el informe</button></div>':"";
+ if(!a)return '<div class="card"><div class="qcat">'+esc(r.name)+' · Final Check Rookie+</div><h2>No encontramos tu examen final</h2><p class="lead">Habla con Camilo.</p></div>'+repCard;
+ const cats={},wrong=[];
+ ITEMS.forEach((it,i)=>{
+  const ok=!!(a.items&&a.items[i]);cats[it.c]=cats[it.c]||{c:0,t:0};cats[it.c].t++;if(ok){cats[it.c].c++;return;}
+  const g=a.answers[i],k=r.key[i];
+  const given=it.t==="build"?(g||"(sin respuesta)"):(g==null?"(sin respuesta)":it.o[g]);
+  const right=it.t==="build"?k[0]:it.o[k];
+  wrong.push({q:it.q,g:given,r:right});
+ });
+ const pct=Math.round(a.total/N*100);
+ let h='<div class="card"><div class="qcat">'+esc(r.name)+' · Final Check Rookie+</div><div class="big">'+pct+'%</div><div class="sub">'+a.total+' de '+N+' correctas · '+esc(a.wc)+' palabras en el escrito</div>';
+ h+='<h2 style="margin-top:20px;font-size:17px">Core 15: tu avance en el nivel</h2>'+bar("Sesión 1",r.s1,"s1")+bar("Sesión 10",r.s10,"s10")+bar("Final",a.core,"fin");
+ h+='<h2 style="margin-top:20px;font-size:17px">Por tema</h2>'+Object.keys(CATS).filter(k=>cats[k]).map(k=>{const c=cats[k],v=Math.round(c.c/c.t*100);return '<div class="row"><div class="l">'+esc(CATS[k])+'</div><div class="track"><i style="width:'+v+'%"></i></div><div class="p">'+c.c+'/'+c.t+'</div></div>';}).join("");
+ if(r.note)h+='<h2 style="margin-top:20px;font-size:17px">Nota de Camilo</h2><p style="white-space:pre-wrap">'+esc(r.note)+'</p>';
+ h+='</div>'+repCard;
+ if(wrong.length)h+='<div class="card"><h2 style="font-size:17px">Para repasar</h2>'+wrong.map(w=>'<div class="rev"><div class="q">'+esc(w.q)+'</div><div class="g">Tu respuesta: '+esc(w.g)+'</div><div class="c">Correcta: '+esc(w.r)+'</div></div>').join("")+'</div>';
+ if(a.writing)h+='<div class="card"><h2 style="font-size:17px">Tu escrito: My year in English</h2><p style="white-space:pre-wrap;font-size:15px">'+esc(a.writing)+'</p></div>';
+ return h;
+}
+}
+</script>
+</body>
+</html>
