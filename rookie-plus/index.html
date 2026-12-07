@@ -99,6 +99,39 @@ p{margin:6px 0 10px}
 .chipb{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:9px 14px;background:var(--tint-amarillo);color:var(--azul-noche);box-shadow:0 3px 0 #E9C620;cursor:pointer}
 .line .chipb{background:var(--tint-azul);box-shadow:0 3px 0 #bcd3e6}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.instr{display:block;font-size:16px;font-weight:600;color:var(--suave,#5b6b7b)}
+.aviso-audio{background:var(--tint-amarillo);border-radius:12px;padding:10px 14px;font-size:15px}
+.audio{background:var(--tint-azul);border-radius:16px;padding:14px;margin:0 0 16px}
+.audio audio{width:100%}
+.audio p{margin:8px 0 0;font-size:14px;color:var(--azul)}
+.qset{margin:0 0 18px}
+.qq{font-weight:700;font-size:17.5px;margin:0 0 10px;line-height:1.4}
+.dd{font-size:18px;line-height:2.1;margin:0 0 12px;background:var(--fondo);border-radius:14px;padding:10px 14px}
+.dd select{font:inherit;font-weight:700;color:var(--azul);background:#fff;border:2.5px solid #c9d8e6;border-radius:10px;padding:4px 8px;max-width:100%}
+.dd select.ok{border-color:var(--azul);background:var(--tint-azul)}
+.tf{background:var(--fondo);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.tf p{margin:0 0 10px;font-size:17.5px;font-weight:700}
+.tfb{display:flex;gap:8px}
+.tfb button{flex:1;font:inherit;font-weight:700;font-size:15.5px;border:2.5px solid #c9d8e6;background:#fff;border-radius:12px;padding:9px;cursor:pointer;color:var(--texto)}
+.tfb button.sel{border-color:var(--azul);background:var(--tint-azul);color:var(--azul)}
+.errq{background:var(--fondo);border-radius:14px;padding:12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+.tok{font:inherit;font-size:17px;font-weight:600;border:2px solid transparent;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--texto)}
+.tok.sel{border-color:var(--naranja);background:var(--tint-naranja);color:var(--naranja-profundo,#c25e00);text-decoration:line-through}
+.banco{position:sticky;top:8px;z-index:3;background:#fff;border:2px solid var(--borde,#e3ebf3);border-radius:16px;padding:10px;margin:0 0 14px;box-shadow:0 6px 18px rgba(14,61,102,.08)}
+.banco .vacio{font-size:14px;color:var(--suave,#5b6b7b);align-self:center}
+.chipb.on{outline:3px solid var(--naranja);outline-offset:2px}
+.chipb{touch-action:none;user-select:none;-webkit-user-select:none}
+.gap{font-size:18px;line-height:2.2;margin:0 0 6px}
+.para .gap{display:inline;margin:0}
+.para{background:var(--fondo);border-radius:14px;padding:12px 14px;line-height:2.3}
+.rows .gap{background:var(--fondo);border-radius:14px;padding:8px 12px;margin:0 0 10px}
+.slot{font:inherit;font-weight:700;font-size:16px;min-width:96px;min-height:38px;vertical-align:middle;border:2.5px dashed #9fb7cc;background:#fff;border-radius:10px;padding:4px 10px;cursor:pointer;color:var(--azul)}
+.slot.lleno{border-style:solid;border-color:var(--azul);background:var(--tint-azul)}
+.slot.meta{border-color:var(--naranja);background:var(--tint-naranja)}
+.mrow{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center;background:var(--fondo);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:17px;font-weight:700}
+.mrow .slot{width:100%;text-align:left}
+.fantasma{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);opacity:.92}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}.qq,.tf p{font-size:16.5px}.dd{font-size:16.5px}}
 .timer{font-weight:800;font-size:20px;color:var(--azul);background:var(--tint-azul);border-radius:999px;padding:4px 14px}
 textarea{width:100%;font:inherit;font-size:16px;min-height:220px;border:2.5px solid var(--borde);border-radius:16px;padding:14px;resize:vertical;background:var(--fondo)}
 textarea:focus{border-color:var(--azul-vivo);background:#fff;outline:none}
@@ -154,6 +187,27 @@ textarea:focus{border-color:var(--azul-vivo);background:#fff;outline:none}
 .leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .grupo-gc{background:var(--fondo);border-radius:16px;padding:14px 16px;margin:10px 0}
 .grupo-gc h4{font-size:16px;color:var(--azul);margin-bottom:4px}
+.comparacion{background:var(--tint-azul);border-radius:16px;padding:16px 18px;margin-top:16px}
+.comparacion h3{margin:0 0 8px;color:var(--azul);font-size:17px}
+.comparacion p{margin:0 0 10px}
+.comparacion .res{font-weight:700}
+h3.sub{margin:22px 0 8px;color:var(--azul)}
+.areas-oral{display:grid;gap:8px;margin:8px 0}
+.ao{display:grid;grid-template-columns:190px 1fr 92px;gap:10px;align-items:center;font-size:14.5px}
+.ao .p{font-weight:700;text-align:right;color:var(--azul)}
+.track2{display:flex;height:14px;border-radius:999px;background:var(--fondo);overflow:hidden}
+.okb{background:var(--verde)}.errb{background:var(--naranja)}
+.fill.mul{background:var(--turquesa)}
+details.an-video{margin:8px 0;border:2px solid var(--borde);border-radius:14px;padding:0 14px;background:#fff}
+details.an-video summary{cursor:pointer;font-weight:700;color:var(--azul);padding:10px 0}
+details.an-video[open]{padding-bottom:12px}
+.an-ok,.an-err{margin:4px 0 8px 18px;padding:0;font-size:14.5px}
+.an-ok li,.an-err li{margin:3px 0}
+.an-err .mejor{color:var(--verde-profundo);font-weight:700}
+.rev .parte-rev{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+.rev .x{font-size:14px;color:var(--azul);margin-top:2px}
+@media(max-width:560px){.ao{grid-template-columns:1fr 70px}.ao .track2{grid-column:1/-1;grid-row:2}}
+@media print{details.an-video{break-inside:avoid}}
 .lectura{background:var(--tint-amarillo);border-left:5px solid var(--amarillo);border-radius:0 14px 14px 0;padding:12px 16px;margin-top:14px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .mini h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);margin:4px 0 10px}
@@ -317,14 +371,9 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
   <div class="ex">
     <div class="card" id="vIntro">
       <h2><span class="ico" aria-hidden="true">🏁</span><span id="hola">Hola</span></h2>
-      <p class="lead">Este es el examen final de Rookie+. Mide lo que construiste desde la sesión 1. Respóndelo sola, sin traductor y sin ayuda: así tu informe te sirve de verdad.</p>
-      <div class="partes">
-        <div class="parte"><b>1</b><span><strong>Core 15:</strong> las mismas 15 preguntas de los grammar checks de las sesiones 1 y 10. Así vemos tu avance exacto.</span></div>
-        <div class="parte"><b>2</b><span><strong>Rules, places &amp; my school:</strong> must, have to, there are, preposiciones y direcciones.</span></div>
-        <div class="parte"><b>3</b><span><strong>My story:</strong> pasado, presente perfecto y "If I were you".</span></div>
-        <div class="parte"><b>4</b><span><strong>Fix it y Build it:</strong> elige la oración correcta y arma oraciones con fichas.</span></div>
-        <div class="parte"><b>5</b><span><strong>Write:</strong> un texto corto sobre tu año en inglés (6 minutos sugeridos).</span></div>
-      </div>
+      <p class="lead">Este es el examen final de Rookie+: <b>50 preguntas</b> en 8 partes cortas y un escrito final. Toma unos 40 minutos. Respóndelo sola, sin traductor y sin ayuda: así tu informe te sirve de verdad.</p>
+      <div class="partes" id="partes"></div>
+      <p class="aviso-audio">🎧 La parte 3 tiene un audio. Usa audífonos o sube el volumen.</p>
       <p class="lead" style="font-size:14px">Puedes volver a preguntas anteriores. Si se cierra la página, tu avance queda guardado en este dispositivo. Solo se puede enviar una vez.</p>
       <button class="btn btn-pri" id="startBtn" style="width:100%">Empezar</button>
     </div>
@@ -346,7 +395,7 @@ footer{text-align:center;font-size:13px;color:var(--suave);padding:0 16px 40px}
 
     <div class="card" id="vWrite" hidden>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
-        <span class="qcat" style="margin:0">Part 5 · Write</span>
+        <span class="qcat" style="margin:0">Part 9 · Write</span>
         <span class="timer" id="timer">6:00</span>
       </div>
       <h2>My year in English</h2>
@@ -405,58 +454,12 @@ async function rpc(fn, args) {
 }
 
 // ---------- preguntas (las respuestas correctas viven solo en el servidor) ----------
-const CATS={PS:"Past Simple",CO:"Comparatives",FA:"Future & Advice",RU:"Rules (must / have to)",PL:"Places & directions",DS:"My school",PC:"Perfect & If I were you",SP:"Story past",FX:"Fix it",BD:"Build it"};
-const SECS=["Core 15","Rules, places & my school","My story","Fix it","Build it"];
-const PLAN='<svg class="plan" viewBox="0 0 400 268" role="img" aria-label="Plano de una casa"><g font-family="Poppins,sans-serif" font-size="13" font-weight="700" fill="#2C5F7C" text-anchor="middle"><rect x="10" y="10" width="380" height="240" rx="6" fill="#F0F4F8" stroke="#2C5F7C" stroke-width="4"/><g stroke="#2C5F7C" stroke-width="3"><line x1="10" y1="125" x2="390" y2="125"/><line x1="100" y1="10" x2="100" y2="125"/><line x1="190" y1="10" x2="190" y2="250"/><line x1="290" y1="10" x2="290" y2="250"/></g><text x="55" y="72">Bedroom</text><text x="145" y="72">Bathroom</text><text x="240" y="72">Kitchen</text><text x="340" y="65">Laundry</text><text x="340" y="82">room</text><text x="100" y="192">Living room</text><text x="240" y="170">Hall</text><text x="340" y="185">Dining</text><text x="340" y="202">room</text><rect x="215" y="243" width="50" height="14" rx="3" fill="#F57C00"/><path d="M240 232 v-38 m-9 12 l9 -12 l9 12" fill="none" stroke="#F57C00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="240" y="266" font-size="11" fill="#F57C00">Front door</text></g></svg>';
-
-// s: seccion. t: mc | fix | build. Las respuestas correctas NO estan aqui: viven en el servidor.
-const ITEMS=[
- {s:0,c:"PS",t:"mc",q:"Last Friday, my students ___ a really difficult test.",o:["have","had","has","having"]},
- {s:0,c:"PS",t:"mc",q:"Yesterday I ___ to school by bus because my car broke down.",o:["go","goed","went","gone"]},
- {s:0,c:"PS",t:"mc",q:"She ___ her lesson plan the night before class.",o:["prepare","prepares","preparing","prepared"]},
- {s:0,c:"PS",t:"mc",q:"They ___ very tired after the long meeting last week.",o:["was","were","are","be"]},
- {s:0,c:"PS",t:"mc",q:"I ___ a mistake on the test, but I didn't notice until later.",o:["make","maked","made","making"]},
- {s:0,c:"CO",t:"mc",q:"My afternoon group is ___ than my morning group. They talk all the time.",o:["noisy","noisier","more noisy","noisiest"]},
- {s:0,c:"CO",t:"mc",q:"This is ___ class I've taught all year: everything went perfectly.",o:["the best","the goodest","better","best"]},
- {s:0,c:"CO",t:"mc",q:"Writing is ___ for my students than speaking.",o:["difficult","more difficult","difficulter","most difficult"]},
- {s:0,c:"CO",t:"mc",q:"Ana is ___ student in the whole group; she never misses homework.",o:["more responsible","the most responsible","responsibler","responsible"]},
- {s:0,c:"CO",t:"mc",q:"Online classes are usually ___ in-person classes, in my experience.",o:["easier than","more easy than","easiest than","as easy"]},
- {s:0,c:"FA",t:"mc",q:"Look at those black clouds! It ___ rain any minute.",o:["is going to","would","should","rains"]},
- {s:0,c:"FA",t:"mc",q:"A new teacher asks for advice. You say: \"You ___ always arrive early on your first day.\"",o:["should","would","will","are going to"]},
- {s:0,c:"FA",t:"mc",q:"Teachers ___ share a student's grades with the whole class. It's a rule.",o:["should","don't have to","mustn't","could"]},
- {s:0,c:"FA",t:"mc",q:"I've decided: next semester I ___ use more games in class.",o:["will","am going to","would","must"]},
- {s:0,c:"FA",t:"mc",q:"You look very tired. You ___ go to bed early tonight.",o:["should","mustn't","don't have to","are going"]},
-
- {s:1,c:"RU",t:"mc",q:"All students ___ wear a uniform. It's the school rule.",o:["must","mustn't","don't have to","could"]},
- {s:1,c:"RU",t:"mc",q:"Nobody ___ smoke inside the school. It's forbidden.",o:["has to","must","mustn't","doesn't have to"]},
- {s:1,c:"RU",t:"mc",q:"Tomorrow is a holiday, so teachers ___ go to school.",o:["mustn't","must","don't have to","has to"]},
- {s:1,c:"PL",t:"mc",pic:1,q:"Look at the plan. The laundry room is ___ the kitchen.",o:["next to","under","inside","far from"]},
- {s:1,c:"PL",t:"mc",pic:1,q:"Look at the plan. The bathroom is ___ the bedroom and the kitchen.",o:["between","next","in front","on"]},
- {s:1,c:"PL",t:"mc",pic:1,q:"You come in through the front door and walk straight. The dining room is on your ___.",o:["left","right","back","top"]},
- {s:1,c:"DS",t:"mc",q:"My classroom is very crowded. ___ 45 students in it.",o:["There are","There is","It has","They are"]},
- {s:1,c:"DS",t:"mc",q:"My school is ___ for its science fair. Everybody in the neighborhood goes.",o:["known","knew","knowing","know"]},
-
- {s:2,c:"PC",t:"mc",q:"I ___ at this school since 2019, and I still work here.",o:["am working","have been working","was working","work"]},
- {s:2,c:"PC",t:"mc",q:"I have worked in public schools ___ 34 years.",o:["since","during","for","from"]},
- {s:2,c:"PC",t:"mc",q:"If I were you, I ___ talk to the coordinator.",o:["will","am","did","would"]},
- {s:2,c:"PC",t:"mc",q:"If I ___ more time, I would study English every day.",o:["had","have","will have","having"]},
- {s:2,c:"SP",t:"mc",q:"At the theater, I ___ down the stairs, but I was OK.",o:["felt","fell","falled","fall"]},
- {s:2,c:"SP",t:"mc",q:"Luckily, my shoes didn't ___.",o:["broke","broken","break","breaking"]},
- {s:2,c:"SP",t:"mc",q:"Last week, my coordinator ___ me something important.",o:["said","say","tell","told"]},
- {s:2,c:"SP",t:"mc",q:"When I was a young girl, I dreamed ___ a doctor.",o:["to be","of being","be","being of"]},
-
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["You should to ask another teacher.","You should ask another teacher.","You should asking another teacher."]},
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I have five siblings: one sister and four brothers.","I have five sibling: one sister and four brothers.","I have five siblinges: one sister and four brothers."]},
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I work like a math teacher.","I work how a math teacher.","I work as a math teacher."]},
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["She said me, \"Welcome!\"","She told me, \"Welcome!\"","She say me, \"Welcome!\""]},
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["I take care my mother.","I take care to my mother.","I take care of my mother."]},
- {s:3,c:"FX",t:"fix",q:"Choose the correct sentence.",o:["We are thinking of traveling to Europe next year.","We are thinking to travel to Europe next year.","We are thinking travel to Europe next year."]},
-
- {s:4,c:"BD",t:"build",q:"Build the advice.",w:["If","I","were","you,","I","would","talk","to","the","parents."]},
- {s:4,c:"BD",t:"build",q:"Build the sentence about your job.",w:["I","have","been","working","at","this","school","for","14","years."]},
- {s:4,c:"BD",t:"build",q:"Build the sentence about the house.",w:["The","kitchen","is","next","to","the","laundry","room."]}
-];
-const N = ITEMS.length;
+const CATS={"PS":"Past Simple","CO":"Comparatives","FA":"Future, advice & rules","PP":"Present Perfect","C2":"If I were you…","PL":"Places & prepositions","LI":"Listening"};
+const SECS=[["Choose it","Elige la respuesta correcta."],["Complete it","Abre cada lista y elige la palabra que completa la oración."],["Listen","Escucha la historia de Laura. Puedes escucharla las veces que quieras."],["Drag it","Arrastra cada palabra a su espacio (o tócala y luego toca el espacio)."],["Match it","Une cada comienzo con su final."],["Right or wrong?","Decide si cada oración está bien escrita."],["Spot the mistake","Toca la palabra que está mal."],["Build it","Toca las fichas en orden para armar la oración."]];
+const SCREENS=[{"s":0,"k":"mc","items":[{"c":"PS","q":"When I was a child, my family ___ in a small town.","o":["lives","lived","living","has live"]}]},{"s":0,"k":"mc","items":[{"c":"PS","q":"Last year my school ___ a new science lab.","o":["open","opens","opening","opened"]}]},{"s":0,"k":"mc","items":[{"c":"CO","q":"My new classroom is ___ than my old one. It has 45 desks.","o":["bigger","big","more big","biggest"]}]},{"s":0,"k":"mc","items":[{"c":"CO","q":"For me, speaking is ___ part of English.","o":["more difficult","the most difficult","the difficultest","most difficult than"]}]},{"s":0,"k":"mc","items":[{"c":"FA","q":"The students ___ use their phones during the exam. It's a rule.","o":["don't have to","would","mustn't","are going"]}]},{"s":0,"k":"mc","items":[{"c":"FA","q":"It's very sunny today. You ___ wear a hat.","o":["should","mustn't","would","did"]}]},{"s":0,"k":"mc","items":[{"c":"PP","q":"I ___ at this school since 2019.","o":["work","worked","am work","have worked"]}]},{"s":0,"k":"mc","items":[{"c":"C2","q":"If I ___ you, I would talk to the coordinator.","o":["am","were","be","are"]}]},{"s":1,"k":"dd","title":"My first job","items":[{"c":"PS","pre":"In 2005 I","o":["get","getting","got"],"post":"my first job as a teacher."},{"c":"PS","pre":"At first I","o":["didn't have","don't had","didn't had"],"post":"much experience."},{"c":"PS","pre":"Back then, every day I","o":["takes","took","taked"],"post":"two buses to get to school."},{"c":"CO","pre":"That school was","o":["more far","farthest","farther"],"post":"than my school today."}]},{"s":1,"k":"dd","title":"Next year","items":[{"c":"FA","pre":"Next year I","o":["going to","am going to","am go to"],"post":"study more English."},{"c":"FA","pre":"Teachers","o":["have to","has to","having to"],"post":"write reports every term."},{"c":"PP","pre":"We","o":["know","has known","have known"],"post":"each other for ten years."},{"c":"CO","pre":"For me, online classes are","o":["fewer","less","least"],"post":"interesting than face-to-face classes."}]},{"s":2,"k":"bank","audio":true,"layout":"rows","title":"Laura's story · Part A","bank":["told","wants","walked","inspired","quieter","worked","said","wanted","noisier","lived"],"items":[{"c":"LI","q":"When I was a child, I ___ to be a doctor."},{"c":"LI","q":"My grandmother was a teacher and she ___ me."},{"c":"LI","q":"The students ___ for an hour to get there."},{"c":"LI","q":"I ___ there for five years."},{"c":"LI","q":"My new school is bigger and ___ than the rural school."},{"c":"LI","q":"Last year, my coordinator ___ me something important."}]},{"s":2,"k":"mcset","audio":true,"title":"Laura's story · Part B","items":[{"c":"LI","q":"Where was Laura's first job?","o":["In a rural school","In a hospital","In a school in London","At a university"]},{"c":"LI","q":"How long did she work there?","o":["Two years","Five years","Ten years","Since 2018"]},{"c":"LI","q":"What advice did her coordinator give her?","o":["To change schools","To travel more","To learn English","To be a doctor"]},{"c":"LI","q":"What is Laura going to do next year?","o":["Study medicine","Move to a rural school","Stop teaching","Travel to London with her daughter"]}]},{"s":3,"k":"bank","layout":"para","title":"Welcome to my school","bank":["on","most","is","between","more","to","in","bigger","are","of","biggest"],"items":[{"c":"PL","q":"There ___ three buildings in my school."},{"c":"PL","q":"The library is ___ the cafeteria and the gym."},{"c":"PL","q":"The science lab is ___ the second floor."},{"c":"PL","q":"The principal's office is next ___ the stairs."},{"c":"CO","q":"Our playground is ___ than the one in my old school."},{"c":"CO","q":"Our teachers are the ___ friendly people I know."}]},{"s":4,"k":"match","title":"Start + end","bank":["taller than me.","since 2010.","I would talk to her.","are going to travel to the coast.","visited my grandmother."],"items":[{"c":"C2","q":"If I were you,"},{"c":"PS","q":"Last weekend I"},{"c":"PP","q":"I have lived in Medellín"},{"c":"FA","q":"Next summer we"},{"c":"CO","q":"My sister is"}]},{"s":5,"k":"tf","title":"Correct or incorrect?","items":[{"c":"PS","q":"She didn't went to school yesterday."},{"c":"CO","q":"My brother is more tall than me."},{"c":"FA","q":"You don't have to wear a uniform on Fridays."},{"c":"PL","q":"There is many students in my class."}]},{"s":6,"k":"err","title":"Tap the wrong word","items":[{"c":"PS","q":"Yesterday I teach three classes in the morning."},{"c":"CO","q":"Ana is the more responsible student in the group."},{"c":"FA","q":"You should to ask the coordinator for help."},{"c":"PP","q":"I have been a teacher since ten years."},{"c":"C2","q":"If I were you, I will study every day."}]},{"s":7,"k":"build","items":[{"c":"PS","w":["work","you","last","Where","year?","did"]}]},{"s":7,"k":"build","items":[{"c":"CO","w":["teacher","the","She","school.","best","in","is","the"]}]},{"s":7,"k":"build","items":[{"c":"FA","w":["use","mustn't","in","You","phone","class.","your"]}]},{"s":7,"k":"build","items":[{"c":"PP","w":["lived","How","here?","you","long","have"]}]}];
+const ITEMS = []; SCREENS.forEach((sc, si) => sc.items.forEach((it) => ITEMS.push(Object.assign({ sc: si, k: sc.k, s: sc.s }, it))));
+const N = ITEMS.length, NS = SCREENS.length;
+const first = SCREENS.map((_, si) => ITEMS.findIndex((x) => x.sc === si));
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -468,9 +471,9 @@ function verExamen(v) { $('acceso').hidden = true; $('informe').hidden = true; $
 let code = '', me = '', ans = {}, idx = 0, tStart = 0, timerId = null, left = 360, pending = null;
 
 // ---------- borrador local ----------
-const dKey = () => 'n2final:' + me;
+const dKey = () => 'n2final2:' + me;
 const saveDraft = () => { try { localStorage.setItem(dKey(), JSON.stringify({ ans, idx, w: $('wText').value, tStart, left })); } catch (e) {} };
-const loadDraft = () => { try { const d = JSON.parse(localStorage.getItem(dKey()) || 'null'); if (d) { ans = d.ans || {}; idx = Math.min(d.idx || 0, N); $('wText').value = d.w || ''; tStart = d.tStart || Date.now(); left = typeof d.left === 'number' ? d.left : 360; return true; } } catch (e) {} return false; };
+const loadDraft = () => { try { const d = JSON.parse(localStorage.getItem(dKey()) || 'null'); if (d) { ans = d.ans || {}; idx = Math.min(d.idx || 0, NS); $('wText').value = d.w || ''; tStart = d.tStart || Date.now(); left = typeof d.left === 'number' ? d.left : 360; return true; } } catch (e) {} return false; };
 
 // ---------- acceso ----------
 $('f-acceso').addEventListener('submit', async (e) => {
@@ -492,36 +495,91 @@ $('f-acceso').addEventListener('submit', async (e) => {
   $('startBtn').textContent = seguia ? 'Continuar' : 'Empezar';
   verExamen('vIntro');
 });
-$('startBtn').addEventListener('click', () => { if (!tStart) tStart = Date.now(); if (idx >= N) abrirEscrito(); else { verExamen('vQuiz'); renderQ(); } });
+$('startBtn').addEventListener('click', () => { if (!tStart) tStart = Date.now(); if (idx >= NS) abrirEscrito(); else { verExamen('vQuiz'); renderQ(); } });
+
+// ---------- partes (intro) ----------
+$('partes').innerHTML = SECS.map((sx, si) => { const n = ITEMS.filter((it) => it.s === si).length; return '<div class="parte"><b>' + (si + 1) + '</b><span><strong>' + esc(sx[0]) + '</strong> · ' + n + (n === 1 ? ' pregunta. ' : ' preguntas. ') + esc(sx[1]) + '</span></div>'; }).join('') +
+  '<div class="parte"><b>' + (SECS.length + 1) + '</b><span><strong>Write</strong> · un texto corto sobre tu año en inglés (6 minutos sugeridos). No se califica automático: lo lee Camilo.</span></div>';
 
 // ---------- preguntas ----------
-function seededShuffle(arr, seed) { const a = arr.slice(); let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const AUDIO_HTML = '<div class="audio"><audio controls preload="metadata" src="audio/laura.mp3"></audio><p>🎧 Laura\'s story · 1 minuto</p></div>';
+let selW = null, pantallaPintada = -1;
+const tokens = (q) => q.split(' ');
 function renderQ() {
-  const it = ITEMS[idx];
-  $('progI').style.width = Math.round(idx / N * 100) + '%';
-  $('pSec').textContent = 'Part ' + (it.s + 1) + ' · ' + SECS[it.s];
-  $('pNum').textContent = (idx + 1) + ' / ' + N;
-  $('qCat').textContent = CATS[it.c];
-  $('qPic').innerHTML = it.pic ? PLAN : '';
-  $('qText').innerHTML = qHTML(it.q);
+  const sc = SCREENS[idx], f = first[idx], hasta = f + sc.items.length;
+  $('progI').style.width = Math.round(ITEMS.filter((_, i) => done(i)).length / N * 100) + '%';
+  $('pSec').textContent = 'Part ' + (sc.s + 1) + ' · ' + SECS[sc.s][0];
+  $('pNum').textContent = (sc.items.length > 1 ? (f + 1) + '–' + hasta : String(f + 1)) + ' / ' + N;
+  $('qCat').textContent = sc.title || CATS[sc.items[0].c];
+  if (pantallaPintada !== idx) { $('qPic').innerHTML = sc.audio ? AUDIO_HTML : ''; pantallaPintada = idx; selW = null; }
+  $('qText').innerHTML = sc.k === 'mc' ? qHTML(sc.items[0].q) : '<span class="instr">' + esc(SECS[sc.s][1]) + '</span>';
   $('backBtn').disabled = idx === 0;
-  const body = $('qBody');
-  if (it.t === 'build') {
-    const used = ans[idx] || [];
+  const B = $('qBody'), I = (k) => f + k;
+  const opts = (i, o) => o.map((t, j) => '<button type="button" class="opt' + (ans[i] === j ? ' sel' : '') + '" data-i="' + i + '" data-o="' + j + '">' + esc(t) + '</button>').join('');
+  if (sc.k === 'mc') B.innerHTML = opts(f, sc.items[0].o);
+  else if (sc.k === 'mcset') B.innerHTML = sc.items.map((it, k) => '<div class="qset"><p class="qq">' + (I(k) + 1) + '. ' + esc(it.q) + '</p>' + opts(I(k), it.o) + '</div>').join('');
+  else if (sc.k === 'dd') B.innerHTML = sc.items.map((it, k) => '<p class="dd">' + esc(it.pre) + ' <select data-i="' + I(k) + '" aria-label="Pregunta ' + (I(k) + 1) + '"' + (ans[I(k)] !== undefined ? ' class="ok"' : '') + '><option value="">elige…</option>' + it.o.map((t, j) => '<option value="' + j + '"' + (ans[I(k)] === j ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select> ' + esc(it.post) + '</p>').join('');
+  else if (sc.k === 'tf') B.innerHTML = sc.items.map((it, k) => '<div class="tf"><p>' + (I(k) + 1) + '. ' + esc(it.q) + '</p><div class="tfb">' + ['✓ Correct', '✗ Incorrect'].map((t, j) => '<button type="button" class="' + (ans[I(k)] === j ? 'sel' : '') + '" data-i="' + I(k) + '" data-o="' + j + '">' + t + '</button>').join('') + '</div></div>').join('');
+  else if (sc.k === 'err') B.innerHTML = sc.items.map((it, k) => '<div class="errq"><span class="qq" style="width:100%;margin:0 0 4px">' + (I(k) + 1) + '.</span>' + tokens(it.q).map((t, j) => '<button type="button" class="tok' + (ans[I(k)] === j ? ' sel' : '') + '" data-i="' + I(k) + '" data-o="' + j + '">' + esc(t) + '</button>').join('') + '</div>').join('');
+  else if (sc.k === 'bank' || sc.k === 'match') {
+    const usadas = sc.items.map((_, k) => ans[I(k)]).filter(Boolean);
+    const libres = sc.bank.filter((w) => !usadas.includes(w));
+    const slot = (i) => '<button type="button" class="slot' + (ans[i] ? ' lleno' : '') + '" data-slot="' + i + '" aria-label="Espacio ' + (i + 1) + '">' + (ans[i] ? esc(ans[i]) : '&nbsp;') + '</button>';
+    const banco = '<div class="pool banco">' + (libres.length ? libres.map((w) => '<button type="button" class="chipb' + (selW === w ? ' on' : '') + '" data-w="' + esc(w) + '">' + esc(w) + '</button>').join('') : '<span class="vacio">Usaste todas las palabras. Toca un espacio para devolver la palabra.</span>') + '</div>';
+    let cuerpo;
+    if (sc.k === 'match') cuerpo = sc.items.map((it, k) => '<div class="mrow"><span>' + esc(it.q) + '</span>' + slot(I(k)) + '</div>').join('');
+    else cuerpo = '<div class="' + (sc.layout === 'para' ? 'para' : 'rows') + '">' + sc.items.map((it, k) => '<p class="gap">' + (sc.layout === 'para' ? '' : (I(k) + 1) + '. ') + esc(it.q).replace('___', slot(I(k))) + '</p>').join(sc.layout === 'para' ? ' ' : '') + '</div>';
+    B.innerHTML = banco + cuerpo;
+  } else if (sc.k === 'build') {
+    const it = sc.items[0], used = ans[f] || [];
     const pool = it.w.map((w, i) => ({ w, i })).filter((x) => !used.includes(x.i));
-    body.innerHTML = '<div class="line">' + (used.length ? used.map((i) => '<button type="button" class="chipb" data-u="' + i + '">' + esc(it.w[i]) + '</button>').join('') : '<span class="wc" style="align-self:center">Toca las fichas en orden…</span>') + '</div><div class="pool">' + seededShuffle(pool, idx).map((x) => '<button type="button" class="chipb" data-p="' + x.i + '">' + esc(x.w) + '</button>').join('') + '</div>';
-    body.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { ans[idx] = [...(ans[idx] || []), +b.dataset.p]; saveDraft(); renderQ(); }));
-    body.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => { ans[idx] = (ans[idx] || []).filter((i) => i !== +b.dataset.u); saveDraft(); renderQ(); }));
-    $('nextBtn').disabled = (ans[idx] || []).length !== it.w.length;
-  } else {
-    body.innerHTML = it.o.map((o, i) => '<button type="button" class="opt' + (ans[idx] === i ? ' sel' : '') + '" data-i="' + i + '">' + esc(o) + '</button>').join('');
-    body.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => { ans[idx] = +b.dataset.i; saveDraft(); renderQ(); }));
-    $('nextBtn').disabled = ans[idx] === undefined;
+    B.innerHTML = '<div class="line">' + (used.length ? used.map((i) => '<button type="button" class="chipb" data-u="' + i + '">' + esc(it.w[i]) + '</button>').join('') : '<span class="wc" style="align-self:center">Toca las fichas en orden…</span>') + '</div><div class="pool">' + pool.map((x) => '<button type="button" class="chipb" data-p="' + x.i + '">' + esc(x.w) + '</button>').join('') + '</div>';
   }
-  $('nextBtn').textContent = idx === N - 1 ? 'Ir al escrito →' : 'Siguiente →';
+  const listo = sc.items.every((_, k) => done(I(k)));
+  $('nextBtn').disabled = !listo;
+  $('nextBtn').textContent = idx === NS - 1 ? 'Ir al escrito →' : 'Siguiente →';
 }
-$('nextBtn').addEventListener('click', () => { if (idx < N - 1) { idx++; saveDraft(); renderQ(); window.scrollTo(0, 0); } else { idx = N; saveDraft(); abrirEscrito(); } });
-$('backBtn').addEventListener('click', () => { if (idx > 0) { idx--; renderQ(); } });
+function poner(i, w) { const sc = SCREENS[idx]; sc.items.forEach((_, k) => { if (ans[first[idx] + k] === w) delete ans[first[idx] + k]; }); ans[i] = w; selW = null; saveDraft(); renderQ(); }
+$('qBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || arrastrando) return;
+  const sc = SCREENS[idx];
+  if (b.dataset.o !== undefined && b.dataset.i !== undefined) { ans[+b.dataset.i] = +b.dataset.o; saveDraft(); renderQ(); return; }
+  if (b.dataset.w !== undefined) { selW = selW === b.dataset.w ? null : b.dataset.w; renderQ(); return; }
+  if (b.dataset.slot !== undefined) { const i = +b.dataset.slot; if (selW) poner(i, selW); else if (ans[i]) { delete ans[i]; saveDraft(); renderQ(); } return; }
+  if (b.dataset.p !== undefined) { ans[first[idx]] = [...(ans[first[idx]] || []), +b.dataset.p]; saveDraft(); renderQ(); return; }
+  if (b.dataset.u !== undefined) { ans[first[idx]] = (ans[first[idx]] || []).filter((i) => i !== +b.dataset.u); saveDraft(); renderQ(); }
+});
+$('qBody').addEventListener('change', (e) => { const s = e.target.closest('select[data-i]'); if (!s) return; if (s.value === '') delete ans[+s.dataset.i]; else ans[+s.dataset.i] = +s.value; saveDraft(); renderQ(); });
+
+// arrastrar y soltar (mouse y dedo); si no se mueve, cuenta como toque
+let arrastre = null, arrastrando = false;
+$('qBody').addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('.chipb[data-w]'); if (!c) return;
+  arrastre = { w: c.dataset.w, x: e.clientX, y: e.clientY, g: null, src: c };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!arrastre) return;
+  if (!arrastre.g && Math.hypot(e.clientX - arrastre.x, e.clientY - arrastre.y) < 8) return;
+  e.preventDefault();
+  if (!arrastre.g) { arrastrando = true; arrastre.g = arrastre.src.cloneNode(true); arrastre.g.classList.add('fantasma'); document.body.append(arrastre.g); arrastre.src.style.opacity = '.35'; }
+  arrastre.g.style.left = e.clientX + 'px'; arrastre.g.style.top = e.clientY + 'px';
+  document.querySelectorAll('.slot.meta').forEach((s) => s.classList.remove('meta'));
+  const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest('.slot'); if (s) s.classList.add('meta');
+}, { passive: false });
+const soltar = (e) => {
+  if (!arrastre) return;
+  const a = arrastre; arrastre = null;
+  if (a.g) {
+    a.g.remove(); a.src.style.opacity = '';
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest('.slot');
+    if (s) poner(+s.dataset.slot, a.w); else renderQ();
+    setTimeout(() => { arrastrando = false; }, 0);
+  }
+};
+window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar);
+
+$('nextBtn').addEventListener('click', () => { if (idx < NS - 1) { idx++; saveDraft(); renderQ(); window.scrollTo(0, 0); } else { idx = NS; saveDraft(); abrirEscrito(); } });
+$('backBtn').addEventListener('click', () => { if (idx > 0) { idx--; renderQ(); window.scrollTo(0, 0); } });
 
 // ---------- escrito ----------
 function abrirEscrito() { verExamen('vWrite'); updWC(); if (!timerId) timerId = setInterval(tick, 1000); tick(); }
@@ -529,15 +587,16 @@ function tick() { if (left > 0) left--; const m = Math.floor(left / 60), s = lef
 function updWC() { $('wCount').textContent = words($('wText').value) + ' palabras · meta: 80 o más'; }
 let wTO = null;
 $('wText').addEventListener('input', () => { updWC(); clearTimeout(wTO); wTO = setTimeout(saveDraft, 600); });
-$('wBack').addEventListener('click', () => { idx = N - 1; verExamen('vQuiz'); renderQ(); });
+$('wBack').addEventListener('click', () => { idx = NS - 1; verExamen('vQuiz'); renderQ(); });
 
 // ---------- enviar ----------
 const enc = (o) => 'N2F-' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const comoLista = () => ITEMS.map((it, i) => it.t === 'build' ? (ans[i] || []).map((k) => it.w[k]).join(' ') : ans[i]);
+function done(i) { const it = ITEMS[i], v = ans[i]; if (v === undefined || v === null) return false; return it.k === 'build' ? (Array.isArray(v) && v.length === it.w.length) : true; }
+const comoLista = () => ITEMS.map((it, i) => it.k === 'build' ? (ans[i] || []).map((k) => it.w[k]).join(' ') : (ans[i] === undefined ? null : ans[i]));
 $('finishBtn').addEventListener('click', async () => {
   const w = $('wText').value.trim();
-  const falta = ITEMS.findIndex((it, i) => ans[i] === undefined || (it.t === 'build' && ans[i].length !== it.w.length));
-  if (falta > -1) { idx = falta; verExamen('vQuiz'); renderQ(); return; }
+  const falta = ITEMS.findIndex((_, i) => !done(i));
+  if (falta > -1) { idx = ITEMS[falta].sc; verExamen('vQuiz'); renderQ(); return; }
   if (words(w) < 20 && !$('finishBtn').dataset.avisado) { $('finishBtn').dataset.avisado = '1'; $('wCount').textContent = 'Tu texto tiene menos de 20 palabras. Si de verdad quieres terminar, toca otra vez.'; return; }
   clearInterval(timerId);
   pending = { p_code: code, p_answers: comoLista(), p_writing: w, p_minutes: Math.max(1, Math.round((Date.now() - tStart) / 60000)) };
@@ -583,24 +642,85 @@ const fila = (lab, v, max, cls, txt) => el('div', { class: 'fila' }, el('span', 
   el('div', { class: 'track' }, el('div', { class: 'fill ' + (cls || ''), style: 'width:' + Math.max(2, pct(v, max)) + '%' })), el('span', { class: 'p', text: txt != null ? txt : v + '/' + max }));
 const okDrive = (id) => /^[A-Za-z0-9_-]{20,80}$/.test(String(id || ''));
 
-function calcular(a, key) {
-  const cats = {}, core = { PS: [0, 0], CO: [0, 0], FA: [0, 0] }, mal = [];
+const pregunta = (it) => it.k === 'dd' ? it.pre + ' ___ ' + it.post : it.k === 'build' ? 'Arma la oración: ' + it.w.join(' / ') : it.k === 'match' ? it.q + ' …' : it.q;
+const mostrar = (it, v) => {
+  if (v == null || v === '') return '(sin respuesta)';
+  if (Array.isArray(v)) return String(v[0]);
+  if (typeof v === 'string') return v;
+  if (it.k === 'err') return '"' + (tokens(it.q)[v] || '') + '"';
+  if (it.k === 'tf') return ['Correct', 'Incorrect'][v] || '';
+  return (it.o || [])[v] || '';
+};
+function calcular(a, key, exp) {
+  const cats = {}, area = { PS: [0, 0], CO: [0, 0], FA: [0, 0] }, mal = [];
   ITEMS.forEach((it, i) => {
     const ok = !!(a.items && a.items[i]);
     cats[it.c] = cats[it.c] || [0, 0]; cats[it.c][1]++; if (ok) cats[it.c][0]++;
-    if (it.s === 0 && core[it.c]) { core[it.c][1]++; if (ok) core[it.c][0]++; }
-    if (!ok) {
-      const g = a.answers ? a.answers[i] : null, k = key ? key[i] : null;
-      const dio = it.t === 'build' ? (g || '(sin respuesta)') : (g == null ? '(sin respuesta)' : it.o[g]);
-      const bien = it.t === 'build' ? (Array.isArray(k) ? k[0] : '') : (k == null ? '' : it.o[k]);
-      mal.push({ q: it.q, dio, bien, cat: CATS[it.c] });
-    }
+    if (area[it.c]) { area[it.c][1]++; if (ok) area[it.c][0]++; }
+    if (!ok) mal.push({ n: i + 1, q: pregunta(it), dio: mostrar(it, a.answers ? a.answers[i] : null), bien: mostrar(it, key ? key[i] : null), x: exp ? exp[i] : '', cat: CATS[it.c], parte: SECS[it.s][0] });
   });
-  return { cats, core, mal };
+  const base = ['PS', 'CO', 'FA'].reduce((t, k) => [t[0] + area[k][0], t[1] + area[k][1]], [0, 0]);
+  return { cats, area, base, mal };
+}
+
+// ---------- analisis oral (videos) ----------
+const NOMBRE_AREA = { PS: 'Pasado', CO: 'Comparativos', FA: 'Futuro, consejos y reglas' };
+const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+function oral(R) {
+  const vids = (R.videos || []).filter((v) => v.an);
+  const por = {}; const sp = []; let pal = 0, hes = 0, rep = 0; const tics = {};
+  vids.forEach((v) => {
+    v.an.ok.forEach(([k]) => { por[k] = por[k] || { ok: 0, err: 0, ej: [] }; por[k].ok++; });
+    v.an.err.forEach(([k, d, m]) => { por[k] = por[k] || { ok: 0, err: 0, ej: [] }; por[k].err++; por[k].ej.push({ d: v.d, dijo: d, mejor: m }); });
+    v.an.sp.forEach(([d, m, t]) => sp.push({ d: v.d, dijo: d, mejor: m, t }));
+    pal += v.words || 0; hes += v.an.hes; rep += v.an.rep;
+    Object.entries(v.an.tics || {}).forEach(([k, n]) => { tics[k] = (tics[k] || 0) + n; });
+  });
+  return { vids, por, sp, pal, hes, rep, tics };
+}
+function comparar(gc, c, O) {
+  const out = [];
+  ['PS', 'CO', 'FA'].forEach((k) => {
+    const fin = pct(c.area[k][0], c.area[k][1]);
+    const s1 = gc.s1 ? gc.s1[k] : null, s10 = gc.s10 ? gc.s10[k] : null;
+    let t = NOMBRE_AREA[k] + ': ' + (s1 != null ? s1 + ' % en la sesión 1, ' : '') + (s10 != null ? s10 + ' % en la sesión 10 y ' : '') + fin + ' % en el examen final. ';
+    if (s1 != null) {
+      if (fin >= 80 && s1 >= 80) t += 'Llegaste fuerte en este tema y lo sostuviste hasta el final. ';
+      else if (fin - s1 >= 20) t += 'Subiste ' + (fin - s1) + ' puntos desde el comienzo del nivel. ';
+      else if (fin < s1) t += 'Quedó ' + (s1 - fin) + ' puntos por debajo de la sesión 1' + (s10 != null && s10 > s1 ? ', aunque en la sesión 10 habías llegado a ' + s10 + ' %' : '') + '. Como el examen final usó preguntas y formatos nuevos, vale la pena repasarlo con calma. ';
+      else if (s10 != null && fin < s10 - 15) t += 'Está por encima del comienzo, pero ' + (s10 - fin) + ' puntos por debajo de la sesión 10. Como el examen final usó preguntas y formatos nuevos, conviene repasarlo. ';
+      else t += 'Te mantuviste o mejoraste frente al comienzo del nivel. ';
+    }
+    const p = O.por[k];
+    if (p && (p.ok || p.err)) {
+      t += 'En tus videos destacamos ' + plural(p.ok, 'uso bien hecho', 'usos bien hechos') + (p.err ? ' y encontramos ' + plural(p.err, 'error', 'errores') + ' de este tema' : ' de este tema y no encontramos errores');
+      const ej = p.ej[p.ej.length - 1];
+      t += ej ? ', por ejemplo "' + ej.dijo + '" (mejor: "' + ej.mejor + '"). ' : '. ';
+      if (fin >= 80 && p.err >= 3) t += 'Cuando tienes tiempo para elegir lo haces bien; el reto ahora es usarlo igual de bien al hablar sin preparación.';
+      else if (fin < 60 && p.ok >= 2 && p.err <= 1) t += 'Al hablar lo usas bien; en el examen falló más, quizás por el formato de las preguntas.';
+      else if (fin < 60 && p.err >= 2) t += 'Examen y videos coinciden: este es el tema para reforzar primero.';
+    }
+    out.push({ k, t: t.trim(), fin, s1 });
+  });
+  const orden = out.slice().sort((a, b) => b.fin - a.fin);
+  let resumen = '';
+  if (orden[0].fin !== orden[2].fin) resumen = 'En el examen final tu tema más fuerte fue ' + NOMBRE_AREA[orden[0].k].toLowerCase() + ' (' + orden[0].fin + ' %) y el que más necesita repaso es ' + NOMBRE_AREA[orden[2].k].toLowerCase() + ' (' + orden[2].fin + ' %).';
+  else resumen = 'En el examen final los tres temas quedaron parejos (' + orden[0].fin + ' %).';
+  return { filas: out, resumen };
+}
+
+function analisisVideo(v) {
+  const an = v.an, mul = an.hes + Object.values(an.tics || {}).reduce((x, y) => x + y, 0);
+  const AR = { PS: 'Pasado', CO: 'Comparativos', FA: 'Futuro y consejos', PP: 'Presente perfecto', AR: 'Artículos y plurales', CN: 'Concordancia', PR: 'Preposiciones', ES: 'Estructura' };
+  return el('details', { class: 'an-video' }, el('summary', { text: 'Análisis de este video' }),
+    an.ok.length ? el('div', {}, el('div', { class: 'etq verde', text: 'Bien usado' }), el('ul', { class: 'an-ok' }, an.ok.map(([k, q]) => el('li', {}, el('b', { text: AR[k] + ': ' }), '"' + q + '"')))) : null,
+    an.err.length ? el('div', {}, el('div', { class: 'etq naranja', text: 'Para pulir' }), el('ul', { class: 'an-err' }, an.err.map(([k, d, m]) => el('li', {}, el('b', { text: AR[k] + ': ' }), '"' + d + '" → ', el('span', { class: 'mejor', text: '"' + m + '"' }))))) : null,
+    an.sp.length ? el('div', {}, el('div', { class: 'etq azul', text: 'Spanglish' }), el('ul', { class: 'an-err' }, an.sp.map(([d, m, t]) => el('li', {}, '"' + d + '" → ', el('span', { class: 'mejor', text: '"' + m + '"' }), t === 'es' ? ' (palabra en español)' : ' (traducción literal)')))) : null,
+    el('p', { class: 'suave', style: 'font-size:13.5px;margin:8px 0 0', text: 'Muletillas registradas: ' + mul + (Object.keys(an.tics || {}).length ? ' (' + Object.entries(an.tics).map(([k, n]) => k + ' ×' + n).join(', ') + (an.hes ? ', um/uh ×' + an.hes : '') + ')' : (an.hes ? ' (um/uh)' : '')) + ' · palabras repetidas seguidas: ' + an.rep + '.' }));
 }
 
 function pintar(r) {
-  const R = r.report, a = r.attempt, c = calcular(a, r.key);
+  const R = r.report, a = r.attempt, c = calcular(a, r.key, r.exp), O = oral(R);
   const total = a.total, nota = pct(total, N);
   const vids = R.videos || [];
   const conConteo = vids.filter((v) => v.words != null);
@@ -629,11 +749,11 @@ function pintar(r) {
   cuerpo.append(el('section', { class: 'kpis', 'aria-label': 'Resumen en cifras' },
     v0 && vF ? kpi('Palabras por tarea', v0.words, vF.words + (vF.minimo ? '+' : ''), fecha(v0.d) + ' → ' + fecha(vF.d) + (v0.words ? ' · ×' + String(Math.round(vF.words / v0.words * 10) / 10).replace('.', ',') : '')) : null,
     v0 && vF ? kpi('Vocabulario', v0.unique, vF.unique + (vF.minimo ? '+' : ''), 'palabras distintas en tu primer y tu último video') : null,
-    kpi('Core 15', gc.s1 ? gc.s1.total : null, a.core, 'sesión 1 → examen final' + (gc.s10 ? ' (sesión 10: ' + gc.s10.total + ')' : '')),
+    kpi('Gramática base', gc.s1 ? pct(gc.s1.total, 15) + '%' : null, pct(c.base[0], c.base[1]) + '%', 'pasado, comparativos y futuro · sesión 1 → final' + (gc.s10 ? ' (sesión 10: ' + pct(gc.s10.total, 15) + '%)' : '')),
     kpi('Examen final', null, nota + '%', total + ' de ' + N + ' correctas')));
 
   cuerpo.append(el('nav', { class: 'indice no-print', 'aria-label': 'Secciones del informe' },
-    [['#s-examen', '🏁 Examen final'], ['#s-videos', '🎬 Tus videos'], ['#s-domina', '⭐ Lo que dominas'], ['#s-gc', '📊 Grammar checks'], ['#s-story', '✍️ My Story'], ['#s-plan', '🚀 Tu plan']].map(([h, t]) => el('a', { href: h, text: t }))));
+    [['#s-examen', '🏁 Examen final'], ['#s-gc', '📊 Tu avance'], ['#s-videos', '🎬 Tus videos'], ['#s-oral', '🗣️ Tu inglés hablado'], ['#s-domina', '⭐ Lo que dominas'], ['#s-story', '✍️ My Story'], ['#s-plan', '🚀 Tu plan']].map(([h, t]) => el('a', { href: h, text: t }))));
 
   // ----- 1. examen final -----
   const anillo = el('div', { class: 'anillo', style: 'background:conic-gradient(var(--verde) 0 ' + nota + '%, var(--tint-azul) ' + nota + '% 100%)', role: 'img', 'aria-label': nota + ' por ciento' },
@@ -650,8 +770,8 @@ function pintar(r) {
     Object.keys(CATS).filter((k) => c.cats[k]).map((k) => fila(CATS[k], c.cats[k][0], c.cats[k][1], c.cats[k][0] / c.cats[k][1] < 0.6 ? 'bajo' : 'fin')));
   if (c.mal.length) sExamen.append(el('details', { class: 'parte-story', style: 'margin-top:18px' },
     el('summary', {}, el('span', { class: 'n', text: String(c.mal.length) }), 'Preguntas para repasar'),
-    el('div', { class: 'dentro' }, c.mal.map((m) => el('div', { class: 'rev' }, el('div', { class: 'q', text: m.q }),
-      el('div', { class: 'g', text: 'Tu respuesta: ' + m.dio }), el('div', { class: 'c', text: 'Correcta: ' + m.bien }))))));
+    el('div', { class: 'dentro' }, c.mal.map((m) => el('div', { class: 'rev' }, el('div', { class: 'parte-rev', text: m.n + ' · ' + m.parte + ' · ' + m.cat }), el('div', { class: 'q', text: m.q }),
+      el('div', { class: 'g', text: 'Tu respuesta: ' + m.dio }), el('div', { class: 'c', text: 'Correcta: ' + m.bien }), m.x ? el('div', { class: 'x', text: m.x }) : null)))));
   if (a.writing) sExamen.append(el('h3', { style: 'margin:22px 0 8px;color:var(--azul)', text: 'Tu escrito: My year in English' }),
     el('div', { class: 'escrito', text: a.writing }),
     el('p', { class: 'suave', style: 'font-size:13.5px', text: a.wc + ' palabras. El escrito no se califica automáticamente: es tu evidencia de cierre, en tus propias palabras.' }));
@@ -659,6 +779,23 @@ function pintar(r) {
 
   if (r.note) cuerpo.append(el('section', { class: 'card nota-camilo' }, el('div', {}, h2('💬', 'Nota de Camilo'), el('p', { text: r.note }), el('div', { class: 'firma', text: 'Camilo · Gimnasio del Cerebro' })),
     el('img', { src: '../assets/img/oki/oki-senalando.svg', alt: '' })));
+
+  // ----- avance: grammar checks + final + comparacion escrita -----
+  const AREAS = [['PS', 'Past Simple'], ['CO', 'Comparatives'], ['FA', 'Future & Advice']];
+  const cmp = comparar(gc, c, O);
+  cuerpo.append(el('section', { class: 'card sec', id: 's-gc' }, h2('📊', 'Tu avance: sesión 1, sesión 10 y examen final'),
+    el('p', { class: 'lead', text: 'Los mismos tres temas medidos en tres momentos. Las sesiones 1 y 10 usaron las mismas 15 preguntas; el examen final midió esos temas con preguntas nuevas y formatos distintos, así que la comparación es por tema, no pregunta por pregunta.' }),
+    el('div', { class: 'leyenda' }, el('span', {}, el('i', { style: 'background:var(--antes)' }), 'Sesión 1'), el('span', {}, el('i', { style: 'background:var(--turquesa)' }), 'Sesión 10'), el('span', {}, el('i', { style: 'background:var(--verde)' }), 'Examen final')),
+    el('div', { class: 'grupo-gc' }, el('h4', { text: 'Los tres temas juntos' }),
+      gc.s1 ? fila('Sesión 1', gc.s1.total, 15, 's1', pct(gc.s1.total, 15) + '%') : null, gc.s10 ? fila('Sesión 10', gc.s10.total, 15, 's10', pct(gc.s10.total, 15) + '%') : null,
+      fila('Final', c.base[0], c.base[1], 'fin', pct(c.base[0], c.base[1]) + '%')),
+    AREAS.map(([k, t]) => el('div', { class: 'grupo-gc' }, el('h4', { text: t }),
+      gc.s1 ? fila('Sesión 1', gc.s1[k], 100, 's1', gc.s1[k] + '%') : null,
+      gc.s10 ? fila('Sesión 10', gc.s10[k], 100, 's10', gc.s10[k] + '%') : null,
+      fila('Final', pct(c.area[k][0], c.area[k][1]), 100, 'fin', pct(c.area[k][0], c.area[k][1]) + '%'))),
+    el('div', { class: 'comparacion' }, el('h3', { text: 'Lo que dicen juntos tus grammar checks, tu examen final y tus videos' }),
+      el('p', { class: 'res', text: cmp.resumen }), cmp.filas.map((f) => el('p', { text: f.t }))),
+    R.gc_lectura ? el('div', { class: 'lectura', text: 'Sesión 1 → sesión 10: ' + R.gc_lectura }) : null));
 
   // ----- 2. videos -----
   const maxW = Math.max(...conConteo.map((v) => v.words), 1);
@@ -683,9 +820,41 @@ function pintar(r) {
         el('div', { class: 'datos' }, v.words != null ? el('span', { class: 'pill', text: v.words + (v.minimo ? '+' : '') + ' palabras' }) : el('span', { class: 'pill gris', text: 'sin conteo' }),
           v.unique != null ? el('span', { class: 'pill', text: v.unique + (v.minimo ? '+' : '') + ' distintas' }) : null),
         v.quote ? el('div', { class: 'cita', text: '“' + v.quote + '”' }) : null,
-        v.note ? el('p', { text: v.note }) : null, rep);
+        v.note ? el('p', { text: v.note }) : null, v.an ? analisisVideo(v) : null, rep);
     })));
   cuerpo.append(sVid);
+
+
+  // ----- ingles hablado -----
+  const aKeys = Object.keys(R.areas || {}).filter((k) => O.por[k]).sort((x, y) => (O.por[y].err - O.por[x].err) || (O.por[y].ok - O.por[x].ok));
+  const maxA = Math.max(1, ...aKeys.map((k) => O.por[k].ok + O.por[k].err));
+  const ticsTxt = Object.entries(O.tics).sort((x, y) => y[1] - x[1]).map(([k, n]) => '"' + k + '" ' + plural(n, 'vez', 'veces'));
+  const totMul = O.hes + Object.values(O.tics).reduce((x, y) => x + y, 0);
+  const mulTexto = totMul === 0
+    ? 'La transcripción automática casi no registró muletillas en tus videos. Eso puede significar que hablas con fluidez o que el sistema no las captó: vale la pena escuchar uno de tus videos con esto en mente.'
+    : 'En ' + plural(O.vids.length, 'video', 'videos') + (O.hes === 1 ? ' quedó registrada 1 pausa de duda (um, uh)' : ' quedaron registradas ' + O.hes + ' pausas de duda (um, uh)') + (ticsTxt.length ? ' y estas muletillas: ' + ticsTxt.join(', ') : '') + '. ' + (O.rep ? 'También repetiste palabras seguidas ' + plural(O.rep, 'vez', 'veces') + ' (por ejemplo "the the"), algo normal mientras se busca la siguiente palabra. ' : '') + 'Son unas ' + String(Math.round(totMul / Math.max(1, O.pal) * 1000) / 10).replace('.', ',') + ' muletillas por cada 100 palabras.' + (totMul / Math.max(1, O.pal) < 0.01 ? ' Es una cifra muy baja: puede que hables con mucha fluidez o que la transcripción no las haya captado, así que vale la pena escuchar uno de tus videos con esto en mente.' : '');
+  const maxM = Math.max(1, ...O.vids.map((v) => (v.an.hes + Object.values(v.an.tics || {}).reduce((x, y) => x + y, 0)) / Math.max(1, v.words || 1) * 100));
+  cuerpo.append(el('section', { class: 'card sec', id: 's-oral' }, h2('🗣️', 'Tu inglés hablado: gramática, muletillas y spanglish'),
+    el('p', { class: 'lead', text: 'Revisamos la transcripción de cada video que grabaste en el nivel. Aquí está el resumen; el detalle de cada video está en "Tu recorrido en video", con el botón "Análisis de este video".' }),
+    el('h3', { class: 'sub', text: 'Gramática al hablar' }),
+    el('div', { class: 'leyenda' }, el('span', {}, el('i', { style: 'background:var(--verde)' }), 'Bien usado'), el('span', {}, el('i', { style: 'background:var(--naranja)' }), 'Para pulir')),
+    aKeys.length ? el('div', { class: 'areas-oral' }, aKeys.map((k) => { const p = O.por[k]; return el('div', { class: 'ao' }, el('span', { class: 'l', text: R.areas[k] }),
+      el('div', { class: 'track2' }, el('div', { class: 'okb', style: 'width:' + pct(p.ok, maxA) + '%' }), el('div', { class: 'errb', style: 'width:' + pct(p.err, maxA) + '%' })),
+      el('span', { class: 'p', text: p.ok + ' ✓ · ' + p.err + ' ✗' })); })) : null,
+    aKeys.length ? el('p', { class: 'suave', style: 'font-size:13.5px', text: '✓ cuenta los usos bien hechos que destacamos (no cada acierto); ✗ cuenta los errores que encontramos. Sirve para ver qué tema se repite más al hablar.' }) : null,
+    (() => { const k = aKeys.find((x) => O.por[x].err > 0); if (!k) return null; const p = O.por[k];
+      return el('div', { class: 'lectura', text: 'Lo que más se repite al hablar: ' + R.areas[k].toLowerCase() + '. Ejemplos: ' + p.ej.slice(-3).map((e) => '"' + e.dijo + '" → "' + e.mejor + '"').join('; ') + '.' }); })(),
+    el('h3', { class: 'sub', text: 'Muletillas' }),
+    el('p', { text: mulTexto }),
+    el('div', { class: 'chart' }, O.vids.map((v) => { const m = v.an.hes + Object.values(v.an.tics || {}).reduce((x, y) => x + y, 0), r100 = m / Math.max(1, v.words || 1) * 100;
+      return el('div', { class: 'cbar' }, el('span', { class: 'd', text: fecha(v.d) }), el('div', { class: 'track' }, el('div', { class: 'fill mul', style: 'width:' + Math.max(m ? 3 : 0, pct(r100, maxM)) + '%' })), el('span', { class: 'n', text: String(Math.round(r100 * 10) / 10).replace('.', ',') })); })),
+    el('p', { class: 'suave', style: 'font-size:13.5px', text: 'Muletillas por cada 100 palabras en cada video (um, uh y expresiones repetidas como "Okay" o "Yeah" usadas para ganar tiempo).' }),
+    el('h3', { class: 'sub', text: 'Spanglish' }),
+    O.sp.length
+      ? el('div', {}, el('p', { text: 'Palabras en español y traducciones literales del español que aparecieron al hablar. Las traducciones literales son normales: el cerebro arma la frase en español y la pasa palabra por palabra.' }),
+        el('table', { class: 'tabla' }, el('thead', {}, el('tr', {}, el('th', { text: 'Dijiste' }), el('th', { text: 'Mejor así' }), el('th', { text: 'Tipo' }))),
+          el('tbody', {}, O.sp.map((x) => el('tr', {}, el('td', { class: 'dijo oral', text: x.dijo + ' (' + fecha(x.d) + ')' }), el('td', { class: 'mejor', text: x.mejor }), el('td', { class: 'por', text: x.t === 'es' ? 'Palabra en español' : 'Traducción literal' }))))))
+      : el('p', { text: 'No encontramos palabras en español ni traducciones literales claras en las transcripciones de tus videos.' })));
 
   // ----- 3. domina / pule -----
   cuerpo.append(el('section', { class: 'card sec', id: 's-domina' }, h2('⭐', 'Lo que ya dominas'),
@@ -695,19 +864,6 @@ function pintar(r) {
     el('p', { class: 'lead', text: 'Los detalles que más se repitieron al hablar. Son normales en este nivel y casi todos vienen de pensar en español.' }),
     el('table', { class: 'tabla' }, el('thead', {}, el('tr', {}, el('th', { text: 'Dijiste' }), el('th', { text: 'Mejor así' }), el('th', { text: 'Por qué' }))),
       el('tbody', {}, (R.pule || []).map((p) => el('tr', {}, el('td', { class: 'dijo oral', text: p.said }), el('td', { class: 'mejor', text: p.better }), el('td', { class: 'por', text: p.why })))))));
-
-  // ----- 4. grammar checks -----
-  const AREAS = [['PS', 'Past Simple'], ['CO', 'Comparatives'], ['FA', 'Future & Advice']];
-  cuerpo.append(el('section', { class: 'card sec', id: 's-gc' }, h2('📊', 'Grammar checks: sesión 1, sesión 10 y final'),
-    el('p', { class: 'lead', text: 'Las mismas 15 preguntas en los tres momentos: 5 de pasado, 5 de comparativos y 5 de futuro y consejos.' }),
-    el('div', { class: 'leyenda' }, el('span', {}, el('i', { style: 'background:var(--antes)' }), 'Sesión 1'), el('span', {}, el('i', { style: 'background:var(--turquesa)' }), 'Sesión 10'), el('span', {}, el('i', { style: 'background:var(--verde)' }), 'Examen final')),
-    el('div', { class: 'grupo-gc' }, el('h4', { text: 'Total Core 15' }),
-      gc.s1 ? fila('Sesión 1', gc.s1.total, 15, 's1') : null, gc.s10 ? fila('Sesión 10', gc.s10.total, 15, 's10') : null, fila('Final', a.core, 15, 'fin')),
-    AREAS.map(([k, t]) => el('div', { class: 'grupo-gc' }, el('h4', { text: t }),
-      gc.s1 ? fila('Sesión 1', gc.s1[k], 100, 's1', gc.s1[k] + '%') : null,
-      gc.s10 ? fila('Sesión 10', gc.s10[k], 100, 's10', gc.s10[k] + '%') : null,
-      fila('Final', pct(c.core[k][0], c.core[k][1]), 100, 'fin', pct(c.core[k][0], c.core[k][1]) + '%'))),
-    R.gc_lectura ? el('div', { class: 'lectura', text: R.gc_lectura }) : null));
 
   // ----- 5. My Story -----
   cuerpo.append(el('section', { class: 'card sec', id: 's-story' }, h2('✍️', 'My Story: tu historia escrita'),
@@ -735,7 +891,8 @@ function pintar(r) {
       el('li', { text: 'Las citas se copian tal como salen en la transcripción. Los puntos suspensivos (…) marcan partes omitidas y los corchetes, una palabra corregida que el sistema transcribió mal.' }),
       el('li', { text: 'Un error en la transcripción no siempre es un error tuyo. Los puntos marcados como pronunciación deben confirmarse escuchando el video.' }),
       el('li', { text: 'Las tareas no tenían una duración fija, por eso se mide cuánto y qué tan variado hablas, no palabras por minuto.' }),
-      el('li', { text: 'El examen final lo califica el servidor con la clave oficial. Las 15 primeras preguntas son las mismas de los grammar checks de las sesiones 1 y 10.' }),
+      el('li', { text: 'El examen final tiene 50 preguntas nuevas en 8 formatos (selección, listas, escucha, arrastrar, unir, correcto/incorrecto, encontrar el error y armar oraciones). Lo califica el servidor con la clave oficial. La comparación con los grammar checks de las sesiones 1 y 10 se hace por tema: pasado, comparativos y futuro/consejos.' }),
+      el('li', { text: 'El análisis de gramática, muletillas y spanglish de cada video es una revisión manual de la transcripción automática: se marcan los usos y errores más claros, no cada palabra. La transcripción no registra todas las muletillas y puede deformar palabras en español, así que esas cifras son un mínimo.' }),
       (R.notas || []).map((t) => el('li', { text: t }))))));
 
   raiz.append(cuerpo, el('footer', { text: 'Gimnasio del Cerebro · Programa Adultos · Rookie+ Nivel 2 · Informe de cierre, diciembre de 2026' }));
