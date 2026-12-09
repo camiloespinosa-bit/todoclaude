@@ -22,3 +22,11 @@
 @keyframes fly{0%{transform:translate(-260px,120px) rotate(-6deg)}100%{transform:translate(1100px,10px) rotate(-6deg)}}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.sky-cloud,.sky-plane,.sky-light{animation:none}.sky-plane{transform:translate(560px,40px) rotate(-6deg)}}
+
+/* sync chip (código del estudiante) */
+.avi-chip{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--f-mono,ui-monospace,monospace);font-size:12px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.avi-chip a{color:#FDD835}
+.avi-chip.ok::before{content:"●";color:#9BD46A;margin-right:4px}
+.avi-chip.off::before,.avi-chip.wait::before{content:"●";color:#FDD835;margin-right:4px}
+.avi-chip.bad,.avi-chip.none{background:rgba(29,63,84,.55)}
+.avi-chip.bad::before{content:"●";color:#FF8379;margin-right:4px}

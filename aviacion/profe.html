@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aviation English · Panel del profe</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="assets/avi.js"></script>
+<style>
+  :root{
+    --bg:#F0F4F8; --panel:#FFFFFF; --ink:#1D3F54; --muted:#4B5A68; --line:#E2E8F0; --tint:#EAF4F6;
+    --azul:#145389; --turq:#57A6B5; --naranja:#F57C00; --verde:#7CB342; --amarillo:#FDD835; --rojo:#D9442E; --okc:#3F7A12;
+    --f:"Poppins",-apple-system,"Segoe UI",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1520;--panel:#12202D;--ink:#E3EBF2;--muted:#93A4B6;--line:#25394B;--tint:#16293A;--azul:#6FA8DC;--rojo:#FF8379;--okc:#A5D46A;color-scheme:dark}}
+  :root[data-theme="dark"]{--bg:#0B1520;--panel:#12202D;--ink:#E3EBF2;--muted:#93A4B6;--line:#25394B;--tint:#16293A;--azul:#6FA8DC;--rojo:#FF8379;--okc:#A5D46A;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:18px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  header a{color:var(--muted);font-size:.88rem;text-decoration:none;font-weight:600}
+  h1{margin:0;font-size:1.5rem}
+  h2{margin:0 0 10px;font-size:1.1rem}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--turq);font-weight:600}
+  .card{background:var(--panel);border-radius:14px;padding:16px;box-shadow:0 4px 16px rgba(29,63,84,.08);min-width:0}
+  input,button{font:inherit}
+  input[type=text],input[type=password]{padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+  input:focus-visible{outline:none;border-color:var(--turq)}
+  .btn{border:0;border-radius:10px;padding:9px 16px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer}
+  :root[data-theme="dark"] .btn:not(.ghost):not(.warn){color:#0B1520}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn:not(.ghost):not(.warn){color:#0B1520}}
+  .btn.ghost{background:transparent;color:var(--azul);border:2px solid var(--line)}
+  .btn.small{padding:5px 10px;font-size:.82rem}
+  .btn.warn{background:transparent;color:var(--rojo);border:2px solid var(--line)}
+  .btn.armed{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  .btn:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .msg{font-size:.9rem;font-weight:600;min-height:1.3em}
+  .msg.bad{color:var(--rojo)} .msg.ok{color:var(--okc)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .mono{font-family:var(--mono);letter-spacing:.06em}
+  .newlink{margin-top:10px;padding:12px;border-radius:10px;background:var(--tint);display:grid;gap:8px}
+  .newlink code{font-family:var(--mono);font-size:.9rem;word-break:break-all}
+  .stu{border-top:1px solid var(--line);padding:12px 0}
+  .stu:first-of-type{border-top:0}
+  .stu-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+  @media (max-width:600px){.stu-head{grid-template-columns:1fr}}
+  .stu-name{font-weight:600}
+  .stu-name small{font-family:var(--mono);color:var(--muted);font-weight:500;margin-left:6px}
+  .tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
+  .units{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+  .unit{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.88rem}
+  .unit b{font-family:var(--mono)}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--turq)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--azul);font-weight:600;font-size:.9rem}
+  .sec{margin:8px 0;padding:8px 10px;border-left:4px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0}
+  .sec.good{border-left-color:var(--verde)} .sec.mid{border-left-color:var(--amarillo)} .sec.low{border-left-color:var(--rojo)}
+  .sec h4{margin:0 0 4px;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .sec ul{margin:4px 0 0;padding-left:18px;font-size:.86rem}
+  .sec li{margin:2px 0}
+  .got{color:var(--rojo);text-decoration:line-through}
+  .want{color:var(--okc);font-weight:600}
+  .fails ol{margin:0;padding-left:20px;font-size:.9rem}
+  .fails li{margin:4px 0}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tabs button[aria-pressed="true"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+  :root[data-theme="dark"] .tabs button[aria-pressed="true"]{color:#0B1520}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs button[aria-pressed="true"]{color:#0B1520}}
+  .sr{position:absolute;left:-9999px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="eyebrow">Aviation English · Control tower</div><h1>Panel del profe</h1></div>
+    <a href="./">← Volver a los exámenes</a>
+  </header>
+
+  <section class="card" id="vLogin" hidden>
+    <h2>Entrar</h2>
+    <p class="muted">Usa la misma clave del Panel del profe de los juegos.</p>
+    <div class="row">
+      <label class="sr" for="lgKey">Clave</label>
+      <input type="password" id="lgKey" autocomplete="current-password" placeholder="Clave del profe">
+      <label class="row muted"><input type="checkbox" id="lgRem" checked> Recordar en este equipo</label>
+      <button class="btn" id="lgGo" type="button">Entrar</button>
+    </div>
+    <p class="msg bad" id="lgMsg" role="status"></p>
+  </section>
+
+  <div id="vApp" hidden style="display:grid;gap:18px">
+    <section class="card">
+      <h2>Nuevo estudiante</h2>
+      <p class="muted">El nombre se queda solo en este equipo; a la base de datos va únicamente el código.</p>
+      <div class="row">
+        <label class="sr" for="nwName">Nombre</label>
+        <input type="text" id="nwName" placeholder="Nombre (ej. Miguel)" maxlength="40">
+        <button class="btn" id="nwGo" type="button">Crear código</button>
+      </div>
+      <p class="msg" id="nwMsg" role="status"></p>
+      <div id="nwOut"></div>
+    </section>
+
+    <section class="card fails">
+      <h2>Lo que más falla el grupo</h2>
+      <div class="tabs" id="failTabs"></div>
+      <div id="failList"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Estudiantes</h2>
+        <button class="btn ghost small" id="reload" type="button">Actualizar</button></div>
+      <p class="msg" id="listMsg" role="status"></p>
+      <div id="list"></div>
+    </section>
+
+    <p class="muted"><button class="btn ghost small" id="logout" type="button">Salir de este equipo</button></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LS = AVI.LS;
+  var LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var TOKEN_SHA = "311384dadec2f57f2cd3f752a1cdc2b7ec16ca4db1334ae8ec86cd9a4cf37250";
+  var TOKEN = null, DATA = null, FAILU = 1;
+  var TITLES = {
+    1: { a: "Air communications", b: "Radio alphabet & numbers", c: "Listen and copy", d: "Real radio", e: "Asking for repetition", f: "Questions & short answers", g: "Problem on board", h: "Phrasal verbs & plain English", i: "Descent confusion", j: "What would you do?" },
+    2: { a: "Plane parts", b: "Walkaround", c: "Pre-flight check", d: "On the flight deck", e: "Ground frequency", f: "Word stress", g: "Delays & problems", h: "ATIS", i: "Local hazards", j: "Cancelled long-haul" }
+  };
+  var SECS = 10;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var notes = function () { try { return JSON.parse(LS.get("avi-notes") || "{}"); } catch (e) { return {}; } };
+  var nameOf = function (c) { return notes()[c] || "Sin nombre"; };
+  var when = function (iso) { if (!iso) return "–"; var d = new Date(iso); return d.toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }); };
+  var linkFor = function (c) { return "https://gimnasiodelcerebro.co/aviacion/?c=" + c; };
+
+  // ---------- teacher key -> token (same derivation as juegos/lab.html)
+  var enc = new TextEncoder();
+  function cleanKey(k) { return (k || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return x.toString(16).padStart(2, "0"); }).join(""); };
+  async function sha256Hex(t) { return hex(await crypto.subtle.digest("SHA-256", enc.encode(t))); }
+  async function teacherToken(key) {
+    var base = await crypto.subtle.importKey("raw", enc.encode("cca-profe|" + cleanKey(key)), "PBKDF2", false, ["deriveBits"]);
+    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode("cca-db-token"), iterations: 250000, hash: "SHA-256" }, base, 256));
+  }
+
+  function armed(btn, fn) {
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = btn.dataset.label; fn(); return; }
+    btn.dataset.armed = "1"; btn.dataset.label = btn.textContent; btn.textContent = "¿Seguro? Toca otra vez"; btn.classList.add("armed");
+    setTimeout(function () { if (btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = btn.dataset.label; } }, 4000);
+  }
+
+  // ---------- data
+  async function load() {
+    $("listMsg").className = "msg"; $("listMsg").textContent = "Cargando…";
+    var r = await AVI.rpc("avi_list", { p_token: TOKEN }, 15000);
+    if (!r.ok) {
+      $("listMsg").className = "msg bad";
+      $("listMsg").textContent = r.status === 0 ? "Sin conexión con la base de datos." : "La base de datos no respondió (" + r.status + "). ¿Ya se ejecutó aviacion/aviacion.sql en Supabase?";
+      return;
+    }
+    DATA = r.data || { students: [], results: [], activity: [] };
+    $("listMsg").textContent = "";
+    render();
+  }
+  // latest attempt per code|unit|section
+  function latest() {
+    var m = {};
+    (DATA.results || []).forEach(function (x) { var k = x.code + "|" + x.unit + "|" + x.section; if (!m[k] || m[k].at <= x.at) m[k] = x; });
+    return m;
+  }
+  function attempts() {
+    var m = {};
+    (DATA.results || []).forEach(function (x) { var k = x.code + "|" + x.unit + "|" + x.section; m[k] = (m[k] || 0) + 1; });
+    return m;
+  }
+
+  function render() {
+    var L = latest(), A = attempts(), list = $("list");
+    var lastAct = {};
+    (DATA.activity || []).forEach(function (a) { if (!lastAct[a.code] || lastAct[a.code] < a.at) lastAct[a.code] = a.at; });
+    (DATA.results || []).forEach(function (a) { if (!lastAct[a.code] || lastAct[a.code] < a.at) lastAct[a.code] = a.at; });
+    if (!DATA.students.length) { list.innerHTML = '<p class="muted">Aún no hay estudiantes. Crea el primer código arriba.</p>'; renderFails(L); return; }
+    list.innerHTML = DATA.students.map(function (s) {
+      var units = [1, 2].map(function (u) {
+        var got = 0, tot = 0, n = 0;
+        "abcdefghij".split("").forEach(function (sec) { var x = L[s.code + "|" + u + "|" + sec]; if (x) { n++; got += x.got; tot += x.total; } });
+        var pct = tot ? Math.round(got / tot * 100) : null;
+        return '<div class="unit">Unit ' + u + ' · <b>' + n + '/' + SECS + '</b> secciones' + (pct == null ? "" : ' · <b>' + pct + '%</b>') +
+          '<div class="bar"><i style="width:' + (n / SECS * 100) + '%"></i></div></div>';
+      }).join("");
+      var det = [1, 2].map(function (u) {
+        var secs = "abcdefghij".split("").map(function (sec) {
+          var x = L[s.code + "|" + u + "|" + sec]; if (!x) return "";
+          var p = x.total ? x.got / x.total : 0, cls = p >= .8 ? "good" : p >= .5 ? "mid" : "low";
+          var bad = (x.detail || []).filter(function (d) { return !d.ok; });
+          var tries = A[s.code + "|" + u + "|" + sec];
+          return '<div class="sec ' + cls + '"><h4><span>' + sec.toUpperCase() + ' · ' + esc(TITLES[u][sec] || "") + '</span><span class="mono">' + x.got + '/' + x.total +
+            (tries > 1 ? ' · ' + tries + ' intentos' : '') + ' · ' + when(x.at) + '</span></h4>' +
+            (bad.length ? '<ul>' + bad.map(function (d) { return '<li>' + esc(d.q) + (/[?:…!]$/.test(d.q) ? ' ' : ': ') + '<span class="got">' + esc(d.got) + '</span> → <span class="want">' + esc(d.want) + '</span></li>'; }).join("") + '</ul>'
+              : '<div class="muted">Todo correcto ✓</div>') + '</div>';
+        }).join("");
+        return secs ? '<h3 style="font-size:.95rem;margin:10px 0 0">Unit ' + u + '</h3>' + secs : "";
+      }).join("");
+      return '<div class="stu" data-code="' + s.code + '"><div class="stu-head"><div class="stu-name">' + esc(nameOf(s.code)) + '<small>' + s.code + '</small> ' +
+        (s.active ? "" : '<span class="tag">pausado</span>') + '<div class="muted">Última actividad: ' + when(lastAct[s.code]) + '</div></div>' +
+        '<div class="row"><button class="btn ghost small" data-act="copy" type="button">Copiar enlace</button>' +
+        '<button class="btn ghost small" data-act="' + (s.active ? "pause" : "resume") + '" type="button">' + (s.active ? "Pausar" : "Reactivar") + '</button>' +
+        '<button class="btn warn small" data-act="delete" type="button">Borrar</button></div></div>' +
+        '<div class="units">' + units + '</div>' +
+        (det ? '<details><summary>Ver respuestas por sección</summary>' + det + '</details>' : '<p class="muted" style="margin:6px 0 0">Todavía no ha revisado ninguna sección.</p>') + '</div>';
+    }).join("");
+    renderFails(L);
+  }
+
+  function renderFails(L) {
+    $("failTabs").innerHTML = [1, 2].map(function (u) { return '<button class="btn ghost small" type="button" data-u="' + u + '" aria-pressed="' + (u === FAILU) + '">Unit ' + u + '</button>'; }).join("");
+    var count = {}, seen = {};
+    Object.keys(L).forEach(function (k) {
+      var x = L[k]; if (x.unit !== FAILU) return;
+      (x.detail || []).forEach(function (d) {
+        var key = x.section + "|" + d.q + "|" + d.want;
+        seen[key] = seen[key] || { sec: x.section, q: d.q, want: d.want, n: 0, of: 0 };
+        seen[key].of++; if (!d.ok) seen[key].n++;
+      });
+    });
+    var rows = Object.keys(seen).map(function (k) { return seen[k]; }).filter(function (r) { return r.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || b.n / b.of - a.n / a.of; }).slice(0, 10);
+    $("failList").innerHTML = rows.length ? '<ol>' + rows.map(function (r) {
+      return '<li><b>' + r.n + ' de ' + r.of + '</b> · ' + r.sec.toUpperCase() + ' ' + esc(TITLES[FAILU][r.sec] || "") + ': ' + esc(r.q) + ' → <span class="want">' + esc(r.want) + '</span></li>';
+    }).join("") + '</ol>' : '<p class="muted">Sin errores registrados en esta unidad todavía.</p>';
+  }
+
+  // ---------- actions
+  function randomCode() {
+    var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint8Array(8), s = "";
+    crypto.getRandomValues(b); for (var i = 0; i < 8; i++) s += A[b[i] % A.length];
+    return s;
+  }
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e2) {} t.remove();
+    }
+    if (btn) { var o = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(function () { btn.textContent = o; }, 1500); }
+  }
+  $("nwGo").addEventListener("click", async function () {
+    var name = $("nwName").value.trim(), msg = $("nwMsg");
+    msg.className = "msg"; msg.textContent = "Creando…";
+    for (var i = 0; i < 3; i++) {
+      var c = randomCode();
+      var r = await AVI.rpc("avi_new_student", { p_token: TOKEN, p_code: c });
+      if (r.ok && r.data === true) {
+        if (name) { var n = notes(); n[c] = name; LS.set("avi-notes", JSON.stringify(n)); }
+        msg.className = "msg ok"; msg.textContent = "Listo. Envíale este enlace a " + (name || "tu estudiante") + ":";
+        var text = "Hola" + (name ? " " + name : "") + ", este es tu enlace para los exámenes de Aviation English: " + linkFor(c);
+        $("nwOut").innerHTML = '<div class="newlink"><code>' + linkFor(c) + '</code><div class="row">' +
+          '<button class="btn small" type="button" id="nwCopy">Copiar enlace</button>' +
+          '<a class="btn ghost small" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">Enviar por WhatsApp</a></div></div>';
+        $("nwCopy").onclick = function () { copy(linkFor(c), this); };
+        $("nwName").value = "";
+        await load(); return;
+      }
+      if (!r.ok) break;
+    }
+    msg.className = "msg bad"; msg.textContent = "No se pudo crear el código. Revisa la conexión o que el SQL esté instalado.";
+  });
+  $("list").addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var c = b.closest(".stu").dataset.code, act = b.dataset.act;
+    if (act === "copy") { copy(linkFor(c), b); return; }
+    var run = async function () {
+      var r = await AVI.rpc("avi_set_student", { p_token: TOKEN, p_code: c, p_op: act });
+      if (!r.ok) { $("listMsg").className = "msg bad"; $("listMsg").textContent = "No se pudo guardar el cambio."; return; }
+      if (act === "delete") { var n = notes(); delete n[c]; LS.set("avi-notes", JSON.stringify(n)); }
+      await load();
+    };
+    if (act === "delete") armed(b, run); else run();
+  });
+  $("failTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-u]"); if (!b || !DATA) return;
+    FAILU = +b.dataset.u; renderFails(latest());
+  });
+  $("reload").addEventListener("click", load);
+  $("logout").addEventListener("click", function () { LS.set("ccaProfe", null); location.reload(); });
+
+  // ---------- login
+  async function enter(key, remember) {
+    $("lgMsg").textContent = "Comprobando…";
+    if (!(window.crypto && crypto.subtle)) { $("lgMsg").textContent = "Abre esta página con https:// para poder entrar."; return; }
+    var tk = await teacherToken(key);
+    if ((await sha256Hex(tk)) !== TOKEN_SHA) { $("lgMsg").textContent = "Esa clave no es correcta."; return; }
+    if (remember) LS.set("ccaProfe", cleanKey(key));
+    TOKEN = tk; start();
+  }
+  function start() { $("vLogin").hidden = true; $("vApp").hidden = false; load(); }
+  $("lgGo").addEventListener("click", function () { enter($("lgKey").value, $("lgRem").checked); });
+  $("lgKey").addEventListener("keydown", function (e) { if (e.key === "Enter") $("lgGo").click(); });
+
+  (async function boot() {
+    if (LOCALHOST && window.__AVI_TEST_TOKEN) { TOKEN = window.__AVI_TEST_TOKEN; start(); return; } // solo pruebas automáticas
+    var saved = LS.get("ccaProfe");
+    if (saved && window.crypto && crypto.subtle) {
+      var tk = await teacherToken(saved);
+      if ((await sha256Hex(tk)) === TOKEN_SHA) { TOKEN = tk; start(); return; }
+    }
+    $("vLogin").hidden = false;
+  })();
+})();
+</script>
+</body>
+</html>
