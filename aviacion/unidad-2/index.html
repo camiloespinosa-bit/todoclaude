@@ -408,7 +408,7 @@ const KEY="u2-checkride-v1";
 let st={ans:{},checked:{},name:""};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.ans) st=s;}catch(e){}
 const UNIT=2;
-const save=()=>{st.t=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} if(window.AVI) AVI.push(UNIT,st);};
+const save=()=>{st.t=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} if(window.AVI) AVI.push(UNIT,st,SECTIONS);};
 const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
 const compact=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const numish=s=>compact(s).replace(/^(flightlevel|fl|rwy|runway)/,"").replace(/^0+(?=\d)/,"");
@@ -682,7 +682,7 @@ function init(){const m=document.getElementById("sections"); m.innerHTML=""; SEC
 init();
 if(window.AVI){
   AVI.mountChip(document.querySelector("header.top .pilot"),"../");
-  AVI.boot(UNIT,()=>st,r=>{st=r; try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} pn.value=st.name||""; init();});
+  AVI.boot(UNIT,()=>st,r=>{st=r; try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} pn.value=st.name||""; init();},SECTIONS);
 }
 </script>
 </body>
