@@ -156,7 +156,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var LS = AVI.LS;
   var LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var TOKEN_SHA = "311384dadec2f57f2cd3f752a1cdc2b7ec16ca4db1334ae8ec86cd9a4cf37250";
+  var TOKEN_SHA = "db30301db1112927662d89b0b82de60cf44bd8d613057cb7640f050b8c4ea34c";
   var TOKEN = null, DATA = null, FAILU = 1;
   var TITLES = {
     1: { a: "Air communications", b: "Radio alphabet & numbers", c: "Listen and copy", d: "Real radio", e: "Asking for repetition", f: "Questions & short answers", g: "Problem on board", h: "Phrasal verbs & plain English", i: "Descent confusion", j: "What would you do?" },
@@ -284,7 +284,7 @@
     for (var i = 0; i < 3; i++) {
       var c = randomCode();
       var r = await AVI.rpc("avi_new_student", { p_token: TOKEN, p_code: c });
-      if (r.ok) {
+      if (r.ok) { // avi_new_student returns nothing (void): a 2xx answer means the student was created
         if (name) { var n = notes(); n[c] = name; LS.set("avi-notes", JSON.stringify(n)); }
         msg.className = "msg ok"; msg.textContent = "Listo. Envíale este enlace a " + (name || "tu estudiante") + ":";
         var text = "Hola" + (name ? " " + name : "") + ", este es tu enlace para los exámenes de Aviation English: " + linkFor(c);
