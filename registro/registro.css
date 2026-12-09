@@ -67,3 +67,23 @@
   .reg-objetivo { grid-template-columns: 1fr 1fr 40px; }
   .reg-objetivo .reg-texto-obj { grid-column: 1 / -1; }
 }
+
+/* Autorizaciones de las familias */
+.reg-aut { list-style: none; margin: 0; padding: 0; }
+.reg-aut__fila { padding: 12px 0; border-top: 1px solid var(--borde); }
+.reg-aut__fila:first-child { border-top: 0; }
+.reg-aut__cabeza { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.reg-aut__cabeza strong { color: var(--azul-oscuro); }
+.reg-aut__ok { font-size: 0.85rem; font-weight: 700; color: var(--azul); }
+.reg-aut__pendiente { font-size: 0.85rem; font-weight: 700; color: var(--naranja-profundo); }
+.reg-aut__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.reg-aut__si, .reg-aut__no { font-size: 0.78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--borde); }
+.reg-aut__si { background: var(--blanco); color: var(--azul-oscuro); }
+.reg-aut__no { background: var(--blanco); color: var(--naranja-profundo); border-color: var(--naranja-profundo); }
+.reg-aut__aviso { margin: 0 0 8px; font-size: 0.85rem; font-weight: 600; color: var(--naranja-profundo); }
+.reg-aut__enlace { margin-top: 10px; }
+.reg-aut__campo {
+  width: 100%; font: inherit; font-size: 0.85rem; padding: 8px 10px; margin-bottom: 8px;
+  border: 2px solid var(--borde); border-radius: var(--radio-sm);
+}
+.reg-aut__botones { display: flex; flex-wrap: wrap; gap: 8px; }

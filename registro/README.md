@@ -40,6 +40,7 @@ pierde). "Salir" borra la sesión y los borradores de ese celular.
 
    ```sql
    insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ZAR', 'Zara', 'Lectoescritura');
+   insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ANT', 'Antonio', 'Inglés (phonics)');
    ```
 
 3. Tú ya tienes usuario (el del panel de reservas). Para Adriana: **Authentication > Users > Add user
@@ -52,6 +53,29 @@ pierde). "Salir" borra la sesión y los borradores de ese celular.
    Ojo: con eso Adriana también entra al panel de reservas (es la misma lista de docentes).
 
 4. Recomendado: activar la verificación en dos pasos (MFA) para las dos cuentas.
+
+## Consentimiento de las familias (autorizacion/)
+
+Página para la familia: **gimnasiodelcerebro.co/autorizacion/** (no aparece en buscadores y no sirve sin
+un enlace personal).
+
+- En el registro, debajo de la lista de estudiantes, está **Autorizaciones de las familias**. Ahí se ve
+  quién firmó, qué marcó en cada punto, y se crea el enlace para mandar por WhatsApp.
+- El enlace sirve una sola vez y vence en 14 días. Crear uno nuevo anula el anterior sin usar.
+- La familia lee el consentimiento (versión general de los programas individualizados, `pi-2026-12-v1`),
+  marca Sí o No en cada autorización por separado y firma con su nombre y documento. Queda la prueba en
+  Supabase: quién, cuándo, qué versión y qué marcó.
+- Si la familia no autoriza datos de salud o herramientas digitales (Drive e IA), el panel lo avisa: lo que
+  no autorizó no se sube a Drive ni pasa por la IA.
+- El texto vive en `autorizacion/index.html`. Si se cambia, se crea una versión nueva (en la página, en
+  `autorizacion.js` y en la lista de `pi_autorizacion_firmar` de la migración 019).
+- Probado en la base Postgres local (9 de diciembre de 2026): sin enlace o con un enlace inventado,
+  vencido o ya usado no se ve ni se firma nada; sin sesión de docente no se crean enlaces ni se ve el
+  estado; falta una respuesta o la declaración y no se guarda; del enlace solo queda la huella. También
+  de punta a punta en un iPhone simulado. **Falta probarlo con el Supabase real.**
+
+Para activarlo: después del paso 1, pega y corre también `supabase/migrations/019_autorizacion_programas.sql`.
+Antonio tiene que estar dado de alta en `pi_estudiantes` (por ejemplo, código `ANT`).
 
 ## Lo que falta (siguiente paso)
 

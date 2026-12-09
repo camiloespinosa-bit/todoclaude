@@ -19,6 +19,11 @@ function hoyEnBogota() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
+// Fecha corta en Bogotá a partir de un instante (por ejemplo "2026-12-10T02:30:00Z").
+function formatearInstante(iso) {
+  return new Intl.DateTimeFormat("es-CO", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+}
+
 function formatearFecha(fecha) {
   return new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
     .format(new Date(`${fecha}T12:00:00Z`));
@@ -73,6 +78,7 @@ async function renovarSesion() {
 
 const ERRORES = {
   NO_AUTORIZADO: "Tu usuario no tiene acceso al registro.",
+  FUNCION_FALTA: "Falta activar esta parte en Supabase (ver registro/README.md).",
   ESTUDIANTE_NO_EXISTE: "Ese estudiante no está activo.",
   FECHA_INVALIDA: "Revisa la fecha: no puede ser futura.",
   OBJETIVOS_INVALIDOS: "Revisa los objetivos: cada uno necesita texto, y \"logró\" no puede ser mayor que \"de\".",
@@ -92,7 +98,8 @@ async function rpc(funcion, args, reintento = true) {
   if (r.status === 401 && reintento && (await renovarSesion())) return rpc(funcion, args, false);
   const datos = await r.json().catch(() => null);
   if (!r.ok) {
-    const codigo = Object.keys(ERRORES).find((c) => (datos?.message ?? "").includes(c));
+    let codigo = Object.keys(ERRORES).find((c) => (datos?.message ?? "").includes(c));
+    if (!codigo && r.status === 404) codigo = "FUNCION_FALTA"; // la migración todavía no se corrió
     if (r.status === 401 || codigo === "NO_AUTORIZADO") {
       guardarSesion(null);
       mostrarEntrar(ERRORES.NO_AUTORIZADO + " Entra de nuevo con tu usuario de docente.");
@@ -109,6 +116,7 @@ const seccionEntrar = $("entrar");
 const pasoEstudiante = $("paso-estudiante");
 const formRegistro = $("form-registro");
 const pasoHistoria = $("paso-historia");
+const pasoAutorizaciones = $("paso-autorizaciones");
 const btnSalir = $("btn-salir");
 const contObjetivos = $("objetivos");
 const mensajeRegistro = $("mensaje-registro");
@@ -123,6 +131,7 @@ function mostrarEntrar(mensaje = "") {
   pasoEstudiante.hidden = true;
   formRegistro.hidden = true;
   pasoHistoria.hidden = true;
+  pasoAutorizaciones.hidden = true;
   btnSalir.hidden = true;
   $("mensaje-entrar").textContent = mensaje;
 }
@@ -153,6 +162,105 @@ async function mostrarEstudiantes() {
     boton.append(crear("small", "", detalle));
     boton.addEventListener("click", () => abrirRegistro(est));
     lista.append(boton);
+  }
+  mostrarAutorizaciones();
+}
+
+// ---------- Autorizaciones de las familias ----------
+const RESPUESTAS = [
+  ["participacion", "Participación"],
+  ["datos_sensibles", "Salud y desarrollo"],
+  ["herramientas_digitales", "Drive e IA"],
+  ["fotos_familia", "Fotos para la familia"],
+  ["whatsapp", "WhatsApp"],
+];
+const REDES = { con_cara: "Redes: sí, con cara", sin_cara: "Redes: sí, sin cara", no: "Redes: no" };
+
+function enlaceFamilia(token) {
+  return `${new URL("../autorizacion/", location.href).href}#t=${token}`;
+}
+
+async function mostrarAutorizaciones() {
+  const lista = $("lista-autorizaciones");
+  const mensaje = $("mensaje-autorizaciones");
+  pasoAutorizaciones.hidden = false;
+  lista.replaceChildren();
+  mensaje.textContent = "Cargando...";
+  let filas;
+  try {
+    filas = (await rpc("pi_autorizaciones_estado")) ?? [];
+  } catch (e) {
+    if (e.message !== "NO_AUTORIZADO") mensaje.textContent = e.message;
+    return;
+  }
+  mensaje.textContent = "";
+  for (const est of filas) {
+    const li = crear("li", "reg-aut__fila");
+    const cabeza = crear("div", "reg-aut__cabeza");
+    cabeza.append(crear("strong", "", est.nombre));
+    const a = est.autorizacion;
+    if (a) {
+      cabeza.append(crear("span", "reg-aut__ok", `Firmada ${formatearInstante(a.aceptado_en)} · ${a.firma_parentesco}`));
+    } else if (est.enlace_vence) {
+      cabeza.append(crear("span", "reg-aut__pendiente", `Enlace enviado, vence ${formatearInstante(est.enlace_vence)}`));
+    } else {
+      cabeza.append(crear("span", "reg-aut__pendiente", "Sin autorización"));
+    }
+    li.append(cabeza);
+    if (a) {
+      const chips = crear("div", "reg-aut__chips");
+      for (const [campo, texto] of RESPUESTAS) {
+        chips.append(crear("span", a[campo] ? "reg-aut__si" : "reg-aut__no", `${texto}: ${a[campo] ? "sí" : "no"}`));
+      }
+      chips.append(crear("span", a.fotos_redes === "no" ? "reg-aut__no" : "reg-aut__si", REDES[a.fotos_redes] ?? ""));
+      li.append(chips);
+      if (!a.datos_sensibles || !a.herramientas_digitales) {
+        li.append(crear("p", "reg-aut__aviso", "Ojo: esta familia no autorizó todo. No subas a Drive ni pases por la IA lo que no autorizó."));
+      }
+    }
+    const boton = crear("button", "boton boton--fantasma boton--chico", a || est.enlace_vence ? "Crear enlace nuevo" : "Crear enlace");
+    boton.type = "button";
+    const caja = crear("div", "reg-aut__enlace");
+    caja.hidden = true;
+    boton.addEventListener("click", () => crearEnlace(est, boton, caja));
+    li.append(boton, caja);
+    lista.append(li);
+  }
+}
+
+async function crearEnlace(est, boton, caja) {
+  if (est.autorizacion && !confirm(`${est.nombre} ya tiene una autorización firmada. ¿Crear un enlace para firmar otra vez (por ejemplo, si la familia quiere cambiar algo)?`)) return;
+  boton.disabled = true;
+  caja.hidden = false;
+  caja.replaceChildren(crear("p", "panel-ayuda", "Creando el enlace..."));
+  try {
+    const r = await rpc("pi_autorizacion_enlace_crear", { p_estudiante: est.id });
+    const enlace = enlaceFamilia(r.token);
+    const texto = `Hola. Este es el consentimiento informado y la autorización de datos del programa de ${est.nombre} en El Gimnasio del Cerebro. Léelo con calma y fírmalo desde el celular: ${enlace} (sirve una sola vez y vence en 14 días). Si tienes preguntas, escríbenos por aquí.`;
+    const campo = document.createElement("input");
+    campo.type = "text";
+    campo.readOnly = true;
+    campo.value = enlace;
+    campo.className = "reg-aut__campo";
+    campo.setAttribute("aria-label", `Enlace para la familia de ${est.nombre}`);
+    const copiar = crear("button", "boton boton--fantasma boton--chico", "Copiar mensaje");
+    copiar.type = "button";
+    copiar.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(texto); copiar.textContent = "Copiado"; } catch { campo.select(); }
+    });
+    const whatsapp = crear("a", "boton boton--primario boton--chico", "Enviar por WhatsApp");
+    whatsapp.href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener";
+    caja.replaceChildren(
+      crear("p", "panel-ayuda", "Este enlace solo se muestra ahora. Mándalo ya; si lo pierdes, crea otro."),
+      campo, crear("div", "reg-aut__botones"),
+    );
+    caja.lastChild.append(whatsapp, copiar);
+  } catch (e) {
+    if (e.message !== "NO_AUTORIZADO") caja.replaceChildren(crear("p", "panel-mensaje", e.message));
+  } finally {
+    boton.disabled = false;
   }
 }
 
@@ -268,6 +376,7 @@ function borrarBorradores() {
 async function abrirRegistro(est) {
   estudiante = est;
   pasoEstudiante.hidden = true;
+  pasoAutorizaciones.hidden = true;
   formRegistro.hidden = false;
   mensajeRegistro.textContent = "Cargando clases anteriores...";
   $("titulo-registro").textContent = `Registro de ${est.nombre}`;
