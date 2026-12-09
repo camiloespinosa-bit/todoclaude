@@ -259,7 +259,7 @@
     for (var i = 0; i < 3; i++) {
       var c = randomCode();
       var r = await AVI.rpc("avi_new_student", { p_token: TOKEN, p_code: c });
-      if (r.ok && r.data === true) {
+      if (r.ok) { // avi_new_student returns nothing (void): a 2xx answer means the student was created
         if (name) { var n = notes(); n[c] = name; LS.set("avi-notes", JSON.stringify(n)); }
         msg.className = "msg ok"; msg.textContent = "Listo. Envíale este enlace a " + (name || "tu estudiante") + ":";
         var text = "Hola" + (name ? " " + name : "") + ", este es tu enlace para los exámenes de Aviation English: " + linkFor(c);
