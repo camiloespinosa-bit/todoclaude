@@ -102,14 +102,28 @@
 
   /* ---------- state push / pull ---------- */
   var timers = {};
-  function strip(st) { var o = JSON.parse(JSON.stringify(st)); delete o.name; return o; }
-  function push(unit, st) {
+  function strip(st) { var o = JSON.parse(JSON.stringify(st)); delete o.name; delete o.live; return o; }
+  // "live": lo que el profe ve en vivo. cur = la última sección que cambió; secs = detalle por ítem de cada sección con respuestas
+  var snaps = {}, curSec = {};
+  function live(unit, st, sections) {
+    var out = { cur: null, secs: {} }, prev = snaps[unit] || {}, now = {};
+    (sections || []).forEach(function (s) {
+      var a = st.ans && st.ans[s.id], j = JSON.stringify(a || null); now[s.id] = j;
+      if (snaps[unit] && prev[s.id] !== j) curSec[unit] = s.id;
+      if (a) { var d = detail(s, a); if (d.some(function (x) { return x.got !== "–"; })) out.secs[s.id] = d; }
+    });
+    snaps[unit] = now; out.cur = curSec[unit] || null;
+    return out;
+  }
+  function push(unit, st, sections) {
     var c = code(); if (!c) return;
+    var lv = sections ? live(unit, st, sections) : null;
     clearTimeout(timers[unit]);
     timers[unit] = setTimeout(async function () {
-      var r = await rpc("avi_put_state", { p_code: c, p_unit: unit, p_state: strip(st) });
+      var body = strip(st); if (lv) body.live = lv;
+      var r = await rpc("avi_put_state", { p_code: c, p_unit: unit, p_state: body });
       if (r.ok) savedChip(); else offChip();
-    }, 1200);
+    }, 800);
   }
   function check(unit, section, answers, score) {
     var c = code(); if (!c) return;
@@ -120,17 +134,18 @@
     flush();
   }
   // al abrir la unidad: si la nube tiene un avance más nuevo, se usa ese
-  async function boot(unit, getLocal, applyRemote) {
+  async function boot(unit, getLocal, applyRemote, sections) {
     var c = code(); if (!c) return;
+    if (sections) live(unit, getLocal(), sections); // línea base para saber qué sección cambia
     var ok = await rpc("avi_join", { p_code: c });
     if (!ok.ok) { offChip(); return; }
     if (ok.data !== true) { setChip("bad", "El código " + c + " no está activo. Pídele a tu profe un enlace nuevo."); return; }
     var r = await rpc("avi_get_state", { p_code: c, p_unit: unit });
     var local = getLocal();
     if (r.ok && r.data && (r.data.t || 0) > (local.t || 0)) {
-      r.data.name = local.name; applyRemote(r.data);
+      delete r.data.live; r.data.name = local.name; applyRemote(r.data); if (sections) live(unit, getLocal(), sections);
     } else if ((local.t || 0) > ((r.data && r.data.t) || 0)) {
-      push(unit, local);
+      push(unit, local, sections);
     }
     savedChip(); flush();
   }

@@ -72,6 +72,24 @@
   .tabs button[aria-pressed="true"]{background:var(--azul);color:#fff;border-color:var(--azul)}
   :root[data-theme="dark"] .tabs button[aria-pressed="true"]{color:#0B1520}
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs button[aria-pressed="true"]{color:#0B1520}}
+  .live{border:2px solid var(--turq)}
+  .live-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:middle}
+  .dot.on{background:var(--verde);box-shadow:0 0 0 0 rgba(124,179,66,.6);animation:ping 1.6s infinite}
+  @keyframes ping{70%{box-shadow:0 0 0 8px rgba(124,179,66,0)}100%{box-shadow:0 0 0 0 rgba(124,179,66,0)}}
+  @media (prefers-reduced-motion: reduce){.dot.on{animation:none}}
+  .lsec{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line)}
+  .lsec.cur{border-left-color:var(--naranja);background:var(--tint)}
+  .lsec h4{margin:0 0 4px;font-size:.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+  .lsec summary{cursor:pointer;list-style:none;color:var(--azul)}
+  .lsec summary::-webkit-details-marker{display:none}
+  .lsec details[open] summary h4 span:first-child{color:var(--ink)}
+  .lsec ul{margin:0;padding-left:0;list-style:none;font-size:.86rem}
+  .lsec li{margin:3px 0;padding-left:22px;position:relative}
+  .lsec li::before{position:absolute;left:0;font-weight:700}
+  .lsec li.ok::before{content:"✓";color:var(--okc)} .lsec li.no::before{content:"✗";color:var(--rojo)} .lsec li.na::before{content:"·";color:var(--muted)}
+  .lsec li.na{color:var(--muted)}
+  .pill{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--naranja);color:#fff}
   .sr{position:absolute;left:-9999px}
   [hidden]{display:none!important}
 </style>
@@ -106,6 +124,13 @@
       </div>
       <p class="msg" id="nwMsg" role="status"></p>
       <div id="nwOut"></div>
+    </section>
+
+    <section class="card live" id="live" hidden aria-live="polite">
+      <div class="live-head"><h2 style="margin:0" id="liveTitle">En vivo</h2>
+        <button class="btn ghost small" id="liveClose" type="button">Cerrar</button></div>
+      <p class="muted" id="liveStatus" style="margin:6px 0"></p>
+      <div id="liveBody"></div>
     </section>
 
     <section class="card fails">
@@ -214,7 +239,7 @@
       }).join("");
       return '<div class="stu" data-code="' + s.code + '"><div class="stu-head"><div class="stu-name">' + esc(nameOf(s.code)) + '<small>' + s.code + '</small> ' +
         (s.active ? "" : '<span class="tag">pausado</span>') + '<div class="muted">Última actividad: ' + when(lastAct[s.code]) + '</div></div>' +
-        '<div class="row"><button class="btn ghost small" data-act="copy" type="button">Copiar enlace</button>' +
+        '<div class="row"><button class="btn small" data-act="live" type="button">Ver en vivo</button><button class="btn ghost small" data-act="copy" type="button">Copiar enlace</button>' +
         '<button class="btn ghost small" data-act="' + (s.active ? "pause" : "resume") + '" type="button">' + (s.active ? "Pausar" : "Reactivar") + '</button>' +
         '<button class="btn warn small" data-act="delete" type="button">Borrar</button></div></div>' +
         '<div class="units">' + units + '</div>' +
@@ -270,7 +295,6 @@
         $("nwName").value = "";
         await load(); return;
       }
-      if (!r.ok) break;
     }
     msg.className = "msg bad"; msg.textContent = "No se pudo crear el código. Revisa la conexión o que el SQL esté instalado.";
   });
@@ -278,6 +302,7 @@
     var b = e.target.closest("button[data-act]"); if (!b) return;
     var c = b.closest(".stu").dataset.code, act = b.dataset.act;
     if (act === "copy") { copy(linkFor(c), b); return; }
+    if (act === "live") { watch(c); return; }
     var run = async function () {
       var r = await AVI.rpc("avi_set_student", { p_token: TOKEN, p_code: c, p_op: act });
       if (!r.ok) { $("listMsg").className = "msg bad"; $("listMsg").textContent = "No se pudo guardar el cambio."; return; }
@@ -292,6 +317,65 @@
   });
   $("reload").addEventListener("click", load);
   $("logout").addEventListener("click", function () { LS.set("ccaProfe", null); location.reload(); });
+
+  // ---------- en vivo
+  var W = { code: null, timer: null, busy: false };
+  function ago(iso) {
+    var s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    return s < 60 ? "hace " + s + " s" : s < 3600 ? "hace " + Math.round(s / 60) + " min" : when(iso);
+  }
+  function watch(c) {
+    W.code = c; $("live").hidden = false; $("liveTitle").textContent = "En vivo · " + nameOf(c) + " (" + c + ")";
+    $("liveBody").innerHTML = ""; $("liveStatus").textContent = "Conectando…";
+    $("live").scrollIntoView({ behavior: "smooth", block: "start" });
+    clearInterval(W.timer); W.timer = setInterval(poll, 4000); poll();
+  }
+  function stopWatch() { clearInterval(W.timer); W.timer = null; W.code = null; $("live").hidden = true; }
+  async function poll() {
+    if (!W.code || W.busy || document.hidden) return;
+    W.busy = true; var c = W.code;
+    try {
+      var r = await AVI.rpc("avi_watch", { p_token: TOKEN, p_code: c }, 8000);
+      if (c !== W.code) return;
+      if (!r.ok) {
+        $("liveStatus").innerHTML = '<span class="dot"></span>' + (r.status === 0 ? "Sin conexión; reintentando…" :
+          "La base de datos no tiene la función de ver en vivo. Ejecuta aviacion/envivo.sql en Supabase.");
+        return;
+      }
+      renderLive(r.data || []);
+    } finally { W.busy = false; }
+  }
+  function renderLive(units) {
+    if (!units.length) { $("liveStatus").innerHTML = '<span class="dot"></span>Todavía no ha respondido nada con su código.'; $("liveBody").innerHTML = ""; return; }
+    var newest = units.reduce(function (a, b) { return a.at > b.at ? a : b; });
+    var on = Date.now() - new Date(newest.at).getTime() < 90000;
+    $("liveStatus").innerHTML = '<span class="dot' + (on ? " on" : "") + '"></span>' + (on ? "Trabajando ahora" : "Sin actividad reciente") +
+      " · último cambio " + ago(newest.at) + " en Unit " + newest.unit + " · se actualiza cada 4 s";
+    var open = {}; document.querySelectorAll("#liveBody details[open]").forEach(function (d) { open[d.dataset.k] = 1; });
+    $("liveBody").innerHTML = units.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).map(function (u) {
+      var st = u.state || {}, lv = st.live || { secs: {} }, chk = st.checked || {};
+      var ids = Object.keys(TITLES[u.unit] || {}), done = ids.filter(function (k) { return chk[k]; }).length;
+      var secs = ids.filter(function (k) { return lv.secs && lv.secs[k]; });
+      if (lv.cur) secs.sort(function (a, b) { return (b === lv.cur) - (a === lv.cur); });
+      var body = secs.length ? secs.map(function (k) {
+        var rows = lv.secs[k], ans = rows.filter(function (d) { return d.got !== "–"; }), ok = rows.filter(function (d) { return d.ok; }).length;
+        var isCur = k === lv.cur, key = u.unit + k;
+        var na = rows.length - ans.length;
+        var list = '<ul>' + ans.map(function (d) {
+          var cls = d.ok ? "ok" : "no";
+          return '<li class="' + cls + '">' + esc(d.q) + (/[?:…!]$/.test(d.q) ? " " : ": ") + '<b>' + esc(d.got) + '</b>' +
+            (cls === "no" ? ' → <span class="want">' + esc(d.want) + '</span>' : "") + '</li>';
+        }).join("") + (na ? '<li class="na">' + na + (na === 1 ? " pregunta sin responder" : " preguntas sin responder") + '</li>' : "") + '</ul>';
+        var head = '<h4><span>' + (isCur ? "" : "▸ ") + k.toUpperCase() + ' · ' + esc(TITLES[u.unit][k]) + (isCur ? ' <span class="pill">AQUÍ VA</span>' : "") + '</span><span class="mono">' +
+          ans.length + '/' + rows.length + ' respondidas · ' + ok + ' bien' + (chk[k] ? " · revisada" : "") + '</span></h4>';
+        return '<div class="lsec' + (isCur ? " cur" : "") + '">' + (isCur ? head + list :
+          '<details data-k="' + key + '"' + (open[key] ? " open" : "") + '><summary>' + head + '</summary>' + list + '</details>') + '</div>';
+      }).join("") : '<p class="muted">Aún no ha respondido nada en esta unidad.</p>';
+      return '<h3 style="font-size:1rem;margin:12px 0 4px">Unit ' + u.unit + ' · <span class="mono">' + done + '/' + ids.length + '</span> secciones revisadas</h3>' + body;
+    }).join("");
+  }
+  $("liveClose").addEventListener("click", stopWatch);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && W.code) poll(); });
 
   // ---------- login
   async function enter(key, remember) {
