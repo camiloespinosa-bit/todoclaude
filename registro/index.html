@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Registro de clase | El Gimnasio del Cerebro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../reservas/reservas.css" />
+  <link rel="stylesheet" href="../reservas/panel.css" />
+  <link rel="stylesheet" href="registro.css" />
+</head>
+<body class="reservas">
+  <header class="encabezado">
+    <div class="contenedor encabezado__barra">
+      <a class="marca" href="./">
+        <img class="marca__logo" src="../assets/img/logo/logo-aro-oki.svg" alt="" width="42" height="42" />
+        <span>
+          El Gimnasio del Cerebro
+          <small>Registro de clase</small>
+        </span>
+      </a>
+      <button class="boton boton--fantasma panel-salir" id="btn-salir" type="button" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor reserva">
+    <!-- Entrar: mismo usuario y contraseña del panel de reservas -->
+    <section class="paso panel-entrar" id="entrar" hidden>
+      <h2>Entrar</h2>
+      <form id="form-entrar" class="campos campos--uno">
+        <label>Correo
+          <input name="correo" type="email" autocomplete="username" required />
+        </label>
+        <label>Contraseña
+          <input name="clave" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="boton boton--primario" type="submit">Entrar</button>
+        <p class="panel-mensaje" id="mensaje-entrar" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- 1. Estudiante -->
+    <section class="paso" id="paso-estudiante" hidden>
+      <h2><span class="paso__num">1</span> ¿De quién es la clase?</h2>
+      <div class="reg-estudiantes" id="lista-estudiantes" role="radiogroup" aria-label="Estudiante"></div>
+      <p class="panel-mensaje" id="mensaje-estudiantes" role="status"></p>
+    </section>
+
+    <!-- 2. Registro -->
+    <form class="paso" id="form-registro" hidden novalidate>
+      <h2><span class="paso__num">2</span> <span id="titulo-registro">Registro</span></h2>
+
+      <div class="campos">
+        <label>Clase número
+          <input name="clase_n" type="number" min="1" max="500" inputmode="numeric" required />
+        </label>
+        <label>Fecha
+          <input name="fecha" type="date" required />
+        </label>
+      </div>
+
+      <fieldset class="reg-bloque">
+        <legend>Caritas (1 a 5)</legend>
+        <div class="reg-caritas" data-campo="animo_llega"><span>Llega</span></div>
+        <div class="reg-caritas" data-campo="animo_durante"><span>Durante</span></div>
+        <div class="reg-caritas" data-campo="animo_termina"><span>Termina</span></div>
+      </fieldset>
+
+      <fieldset class="reg-bloque">
+        <legend>Objetivos de la guía</legend>
+        <p class="panel-ayuda">Escribe cada objetivo como está en la guía. "Logró" y "de" son opcionales (por ejemplo, 7 de 8). La próxima vez se llenan solos con los de esta clase.</p>
+        <div id="objetivos"></div>
+        <button class="boton boton--fantasma boton--chico" type="button" id="btn-objetivo">+ Agregar objetivo</button>
+      </fieldset>
+
+      <fieldset class="reg-bloque">
+        <legend>Lo que vimos</legend>
+        <label class="reg-texto">Lo que salió bien o nos sorprendió
+          <textarea name="logro" rows="3" maxlength="2000"></textarea>
+        </label>
+        <label class="reg-texto">Lo que le costó
+          <textarea name="le_costo" rows="3" maxlength="2000"></textarea>
+        </label>
+        <label class="reg-texto">Otras observaciones (motor, emocional, familia...)
+          <textarea name="observaciones" rows="3" maxlength="4000"></textarea>
+        </label>
+        <label class="reg-check">
+          <input type="checkbox" name="alerta" />
+          Hay algo para revisar con calma antes de la próxima clase
+        </label>
+      </fieldset>
+
+      <div class="reg-acciones">
+        <button class="boton boton--primario" type="submit" id="btn-guardar">Guardar registro</button>
+        <button class="boton boton--fantasma" type="button" id="btn-copiar">Copiar como texto</button>
+        <button class="boton boton--fantasma" type="button" id="btn-otro">Cambiar de estudiante</button>
+      </div>
+      <p class="panel-mensaje" id="mensaje-registro" role="status" aria-live="polite"></p>
+    </form>
+
+    <!-- 3. Historia -->
+    <section class="paso" id="paso-historia" hidden>
+      <h2><span class="paso__num">3</span> Clases anteriores</h2>
+      <ol class="reg-historia" id="historia"></ol>
+    </section>
+  </main>
+
+  <script src="../reservas/config.js"></script>
+  <script src="registro.js"></script>
+</body>
+</html>
