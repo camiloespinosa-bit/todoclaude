@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>Phonics · Sesión 7 · th, ck y la palabra the</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#145389;--azulOscuro:#2C5F7C;--deep:#1D3F54;--verde:#7CB342;--naranja:#F57C00;--fondo:#F0F4F8;--tqL:#EAF4F6;--vdL:#F1F8E9;--naL:#FFF3E0;--ink:#1E2A33;--muted:#6B7C88;--line:#D9E1E7}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:Letter;margin:0}
+body{font-family:'Poppins',sans-serif;color:var(--ink);background:#ccc;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;background:#fff;margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always;padding:15mm 16mm 12mm 21mm;display:flex;flex-direction:column;gap:3.6mm;font-size:9.4pt;line-height:1.45}
+.page:last-child{page-break-after:avoid}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none}}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:6mm;background:linear-gradient(to bottom,var(--azul) 0 60%,var(--verde) 60% 80%,var(--naranja) 80% 100%)}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:.7mm solid var(--azul);padding-bottom:2.2mm}
+.brand{display:flex;align-items:center;gap:3mm;font-weight:900;font-size:11pt;color:var(--azulOscuro);letter-spacing:.02em}
+.brand img{height:12mm}
+.top .sec{font-size:8pt;color:var(--muted)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:7pt;color:var(--muted)}
+h1{font-size:21pt;font-weight:800;color:var(--azulOscuro);line-height:1.15;margin-top:1mm}
+.kicker{font-size:8pt;font-weight:700;color:var(--naranja);letter-spacing:.1em;text-transform:uppercase;margin-top:-1.5mm}
+.note{font-size:8pt;color:var(--muted)}
+.call{border-left:1.2mm solid var(--azul);background:var(--tqL);border-radius:0 2.5mm 2.5mm 0;padding:3mm 4mm;font-size:9.4pt}
+.call.or{border-color:var(--naranja);background:var(--naL)}
+.call.vd{border-color:var(--verde);background:var(--vdL)}
+.call b{color:var(--deep)}
+.call ul{padding-left:4.5mm;margin-top:1mm}
+h2{font-size:12pt;font-weight:700;color:var(--azulOscuro);display:flex;align-items:center;gap:2.5mm}
+h2::before{content:"";width:1.6mm;height:5mm;border-radius:1mm;background:var(--azul)}
+.tbl{border:1px solid var(--line);border-radius:2.5mm;overflow:hidden;flex:none}
+.tbl table{width:100%;border-collapse:collapse;font-size:8.6pt}
+.tbl th{background:var(--azulOscuro);color:#fff;text-align:left;font-weight:600;padding:2mm 3mm}
+.tbl td{padding:1.8mm 3mm;vertical-align:top;border-top:1px solid var(--line)}
+.tbl tr:nth-child(even) td{background:var(--fondo)}
+.tbl td.m{font-weight:700;color:var(--azulOscuro);white-space:nowrap;width:15mm}
+.tbl td.n{font-weight:700;color:var(--azulOscuro);width:30mm}
+.tbl td.c{text-align:center}
+.say{font-style:italic;color:#34495a}
+.cb{display:inline-block;width:3.6mm;height:3.6mm;border:1.4px solid var(--azulOscuro);border-radius:.8mm;vertical-align:-.6mm;margin:0 1mm}
+.ln{display:inline-block;border-bottom:1px solid #8a9aa6;min-width:18mm}
+.lines{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 7.6mm,#b9c5ce 7.6mm,#b9c5ce 7.9mm)}
+.cutnote{font-size:7.6pt;color:var(--muted)}
+.cutgrid{display:grid;border:1px dashed #c3ccd3}
+.cut{border:1px dashed #c3ccd3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm;gap:2mm}
+.tag{font-size:8pt;font-weight:700;color:var(--naranja);letter-spacing:.1em;text-transform:uppercase}
+.secret{align-self:flex-start;background:var(--naranja);color:#fff;font-size:7.5pt;font-weight:800;letter-spacing:.1em;padding:1mm 3mm;border-radius:1.5mm}
+.mission{border:.9mm solid var(--azul);border-radius:5mm;padding:6mm 7mm;position:relative}
+.mission h3{font-size:19pt;font-weight:800;color:var(--azulOscuro);margin:1mm 0 3mm}
+.mission p{margin-bottom:2mm}
+.mission ul{padding-left:5mm;margin-top:1mm}
+.mission img{position:absolute;right:6mm;top:5mm;height:30mm}
+.sig{font-size:7.5pt;color:var(--muted);margin-top:2mm}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm}
+.titlerow img{height:30mm;flex:none}
+
+/* Session-specific */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:2mm 8mm;font-size:15pt;font-weight:700;color:var(--azulOscuro)}
+.pairs div{display:flex;align-items:center;gap:3mm}
+.pairs .ar{color:var(--verde);font-size:12pt}
+.pairs .add{background:var(--naL);color:var(--naranja);border-radius:1.5mm;padding:0 1mm}
+.boxes{display:flex;gap:5mm;justify-content:center}
+.sbox{width:38mm;height:52mm;border:1.2mm solid var(--azulOscuro);border-radius:5mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4mm}
+.sbox.end{border-color:var(--naranja);border-style:dashed}
+.sdot{width:7mm;height:7mm;border-radius:50%;background:var(--naranja)}
+.big{font-size:40pt;font-weight:800;color:var(--deep);text-align:center;line-height:1.1}
+.word{font-size:34pt;font-weight:800;color:var(--azulOscuro)}
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:.9mm solid var(--azul);border-radius:4mm;overflow:hidden;flex:1}
+.bingo div{border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:30pt;font-weight:800;color:var(--azulOscuro)}
+.bhead{display:flex;justify-content:space-between;align-items:center;background:var(--azulOscuro);color:#fff;border-radius:3mm;padding:2mm 4mm;font-weight:700}
+.bhead span:last-child{color:#FDD835}
+.check{display:grid;grid-template-columns:1fr 1fr;gap:3mm 12mm}
+.check div{font-size:36pt;font-weight:800;color:var(--deep);border-bottom:1px solid var(--line);padding:0 0 1mm 2mm}
+.check small{font-size:10pt;color:var(--azul);font-weight:700;margin-right:4mm;vertical-align:middle}
+.alien{background:var(--vdL);border-radius:3mm;padding:3mm 5mm;display:flex;align-items:center;gap:6mm}
+.alien .w{font-size:36pt;font-weight:800;color:var(--deep);flex:1;text-align:center}
+.draw{flex:1;border:.9mm solid var(--azulOscuro);border-radius:4mm;position:relative}
+.draw span{position:absolute;top:2mm;left:4mm;font-size:9pt;color:var(--azul);font-weight:600}
+.sentence{font-size:30pt;font-weight:800;color:var(--azulOscuro);text-align:center}
+.tricky{background:var(--naL);color:var(--naranja);border-radius:2mm;padding:0 2mm}
+.taps{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;text-align:center;font-size:8.6pt}
+.taps div{background:var(--fondo);border-radius:2.5mm;padding:2mm}
+.taps b{display:block;font-size:11pt;color:var(--azulOscuro)}
+.tbl.compact td{padding:1.2mm 3mm}
+.sbox.start{border-color:var(--naranja);border-style:dashed}
+.chainw{display:flex;flex-wrap:wrap;gap:2mm 3mm;align-items:center;font-size:17pt;font-weight:700;color:var(--azulOscuro)}
+.chainw .ar{color:var(--verde);font-size:12pt}
+.chg{background:var(--naL);color:var(--naranja);border-radius:1.5mm;padding:0 1mm}
+.act{font-size:40pt;font-weight:800;color:var(--azulOscuro)}
+.mem{font-size:26pt;font-weight:800;color:var(--azulOscuro)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.trio div{border-radius:2.5mm;padding:2.5mm 3mm;font-size:8.8pt}
+.trio b{display:block;font-size:10.5pt;color:var(--deep)}
+.sbox5{width:30mm;height:46mm;border:1.1mm solid var(--azulOscuro);border-radius:4mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4mm}
+.sbox5.new{border-color:var(--naranja);border-style:dashed}
+.ladder{display:grid;grid-template-columns:1fr 1fr;gap:2mm 8mm;font-size:14pt;font-weight:700;color:var(--azulOscuro)}
+.ladder div{display:flex;align-items:center;gap:2.5mm}
+.ladder .ar{color:var(--verde);font-size:11pt}
+.ladder .chg{padding:0 .3mm}
+.trays{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;flex:1}
+.tray{border:.9mm solid var(--azulOscuro);border-radius:4mm;display:flex;flex-direction:column;overflow:hidden}
+.tray .th{background:var(--azulOscuro);color:#fff;text-align:center;padding:3mm 0}
+.tray .th b{display:block;font-size:30pt;color:#FDD835;line-height:1}
+.tray .dots{display:flex;gap:2mm;justify-content:center;margin-top:2mm}
+.tray .dots i{width:4mm;height:4mm;border-radius:50%;background:var(--naranja);display:block}
+.sort{font-size:26pt;font-weight:800;color:var(--azulOscuro)}
+.dg{font-size:96pt;font-weight:900;line-height:1}
+.dgcap{font-size:10pt;font-weight:700;color:var(--azulOscuro)}
+.sbox3{width:40mm;height:44mm;border:1.1mm solid var(--azulOscuro);border-radius:4mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4mm}
+.sbox3.dgb{border-color:var(--naranja);border-style:dashed;width:52mm}
+.pairs2{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm 6mm;font-size:15pt;font-weight:700;color:var(--azulOscuro)}
+.sh{color:var(--azul)}.ch{color:var(--naranja)}
+.fish{font-size:28pt;font-weight:800;color:var(--azulOscuro)}
+.th{color:var(--azul)}.ck{color:var(--verde)}
+.heart{display:inline-flex;align-items:center;justify-content:center;position:relative}
+.mpic{font-size:56pt;line-height:1}
+.phr{font-size:19pt;font-weight:800;color:var(--azulOscuro);white-space:nowrap}
+</style></head><body>
+
+<!-- 1. GUÍA DEL FACILITADOR -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Guía del facilitador</div></div>
+  <h1>Sesión 7 · th, ck y la palabra "the"</h1>
+  <div class="kicker">Guía del facilitador · 60 minutos · En inglés</div>
+  <div class="call"><b>Objetivo:</b> leer palabras con <b>th</b> (thin, bath, this) y con <b>ck</b> al final (duck, sock, back), y leer la palabra <b>the</b> dentro de frases cortas (the duck, the ship).</div>
+  <div class="call or"><b>Cuidar el ánimo:</b> hoy aprende "the", la palabra más usada del inglés. Hasta ahora todas las oraciones la evitaban; desde hoy puede leer frases como las de los libros de verdad. Díselo: <span class="say">"Today you learn the most important word in English!"</span> La th le va a sonar rara: el gesto de sacar la lengua lo vuelve un juego.</div>
+  <h2>Plan minuto a minuto</h2>
+  <div class="tbl"><table>
+    <tr><th>Min</th><th>Momento</th><th>Qué hacer</th></tr>
+    <tr><td class="m">0 a 5</td><td class="n">Train or Baby?</td><td>Repaso oral de la sesión 6: si oye ch hace el tren, si oye sh se queda quieto con el dedo en la boca: ship, chip, fish, lunch.</td></tr>
+    <tr><td class="m">5 a 10</td><td class="n">Review</td><td>Lee 6 palabras de la sesión 6: ship, chop, fish, lunch, shelf, much.</td></tr>
+    <tr><td class="m">10 a 18</td><td class="n">Tongue Out</td><td>Digraph card th (pág. 5). La lengua se asoma entre los dientes. Usa un espejo si tienes. <span class="say">"Put your tongue out a little... thhh!"</span> Lee thin, bath, math, moth. Luego this, that, them: <span class="say">"Same letters, but now it buzzes!"</span></td></tr>
+    <tr><td class="m">18 a 24</td><td class="n">Heart Word: the</td><td>Tarjeta "the" con corazón (pág. 5). La th ya la sabe; la e no suena como en egg, suena "uh": esa parte va al corazón y se aprende de memoria. Lee las frases de la pág. 6: the cat, the fish, the ship, the frog. <span class="say">"Th... uh. The!"</span></td></tr>
+    <tr><td class="m">24 a 32</td><td class="n">The Duck Ending</td><td>Digraph card ck: suena igual que k, y va al final, justo después de una vocal corta. Tablero de 3 cajas de la sesión 6: duck, sock, back, kick, rock. Luego la cadena de la pág. 4: back → pack → peck → neck → deck → duck.</td></tr>
+    <tr><td class="m">32 a 38</td><td class="n">Tongue or Duck?</td><td>Pausa activa, oral. Si la palabra tiene th, saca la lengua y se congela. Si tiene ck, camina como pato. Usa las palabras de la pág. 4.</td></tr>
+    <tr><td class="m">38 a 48</td><td class="n">Oki's Match</td><td>16 cartas boca abajo (pág. 7): 8 frases con "the" y 8 dibujos. Voltea una frase y un dibujo; si coinciden, se los queda. Siempre lee la frase en voz alta. <span class="say">"The duck... is it the duck?"</span></td></tr>
+    <tr><td class="m">48 a 53</td><td class="n">Quick Check 7</td><td>10 palabras nuevas y 2 alien words (pág. 8), sin ayuda. Anota en la pág. 4.</td></tr>
+    <tr><td class="m">53 a 57</td><td class="n">My Sentences</td><td>Las primeras oraciones con "the" (pág. 9). Lee y dibuja.</td></tr>
+    <tr><td class="m">57 a 60</td><td class="n">Cierre</td><td>Sticker en su certificado. Entrega la misión para casa (pág. 10) a la familia.</td></tr>
+  </table></div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 2. GUÍA (CONT.) -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Guía del facilitador</div></div>
+  <div class="titlerow">
+    <div>
+      <h1>Antes de empezar</h1>
+      <div class="kicker">Sesión 7 · Requisitos, errores típicos y ajustes</div>
+    </div>
+    <img src="../../assets/img/oki/oki-pensando.svg" alt="Oki">
+  </div>
+  <div class="call"><b>Requisito:</b> 8 o más de 10 en el Quick Check 6 y que ya ponga la digraph card en una sola caja sin ayuda. Si todavía cambia sh por ch, empieza con 5 minutos más de Train or Baby?: la idea de "dos letras, un sonido" es la base de hoy.</div>
+  <h2>Lo que entrena hoy</h2>
+  <div class="tbl"><table>
+    <tr><td class="n">Decodificación</td><td>Dos digraphs nuevos: th (dos sonidos posibles) y ck (un solo sonido, /k/).</td></tr>
+    <tr><td class="n">Palabras de corazón</td><td>"the" es la primera palabra que se lee en parte por sonido (th) y en parte de memoria (e = "uh").</td></tr>
+    <tr><td class="n">Comprensión</td><td>Leer una frase y buscar el dibujo que le corresponde: ya no solo descifra, entiende.</td></tr>
+  </table></div>
+  <h2>Errores típicos en hispanohablantes</h2>
+  <div class="call"><b>Cambia th por t, d, s o f:</b> lee "tin" por thin, "dis" por this o "baf" por bath. El español de Colombia no tiene ninguno de los dos sonidos de th. Hoy no se exige pronunciación perfecta: lo importante es que reconozca th como una sola unidad. Si sale "tin", muéstrale la lengua afuera y deja que imite: <span class="say">"Tongue out! Thhhin."</span></div>
+  <div class="call"><b>Dos sonidos de th:</b> en thin, bath, math y moth es suave, solo aire. En this, that, them y the vibra (pon la mano en la garganta). No hace falta que los clasifique: basta con que note que la lengua sale en los dos.</div>
+  <div class="call"><b>Lee la c y la k por separado:</b> dice "duc-k". Tapa la ck con dos dedos: <span class="say">"Two letters, ONE sound: /k/."</span> Es el mismo truco de la sesión 6.</div>
+  <div class="call vd"><b>Si le cuesta:</b>
+    <ul>
+      <li>Deja la th para la próxima y haz solo ck y "the": ck es fácil porque suena igual que k.</li>
+      <li>En Oki's Match juega con las cartas boca arriba: que lea la frase y busque el dibujo.</li>
+    </ul>
+  </div>
+  <div class="call vd"><b>Si arrasa:</b>
+    <ul>
+      <li>Palabras que juntan dos digraphs: thick, chick, shack.</li>
+      <li>Avísale lo que viene: la s al final (cats, dogs) y la palabra "is".</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 3. MATERIALES Y REGISTRO -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Materiales y registro</div></div>
+  <h1>Materiales y registro</h1>
+  <div class="kicker">Sesión 7 · Estudiante: <span class="ln" style="min-width:45mm"></span> · Fecha: <span class="ln" style="min-width:30mm"></span></div>
+  <div class="tbl"><table>
+    <tr><th style="width:9mm"></th><th>Material</th></tr>
+    <tr><td><span class="cb"></span></td><td>Digraph cards th y ck y tarjeta de corazón "the" (en este PDF, pág. 5, recortadas)</td></tr>
+    <tr><td><span class="cb"></span></td><td>Digraph cards sh y ch de la sesión 6, y letter cards (necesitas a, e, i, o, u, b, d, p, n, s, r, m a mano)</td></tr>
+    <tr><td><span class="cb"></span></td><td>Tablero de 3 cajas de la sesión 6 (la caja naranja ancha va al final para ck)</td></tr>
+    <tr><td><span class="cb"></span></td><td>Hoja de frases con "the" (en este PDF, pág. 6)</td></tr>
+    <tr><td><span class="cb"></span></td><td>Opcional: un espejo pequeño para ver la lengua en la th</td></tr>
+    <tr><td><span class="cb"></span></td><td>Cartas de Oki's Match, 16 (en este PDF, pág. 7, recortadas en cartulina)</td></tr>
+    <tr><td><span class="cb"></span></td><td>Quick Check 7 (pág. 8), oraciones (pág. 9), lápiz y colores</td></tr>
+    <tr><td><span class="cb"></span></td><td>Certificado con stickers y misión para casa (pág. 10)</td></tr>
+  </table></div>
+  <h2>Registro rápido</h2>
+  <div class="tbl"><table>
+    <tr><th style="width:52mm">Objetivo</th><th>Cómo le fue</th></tr>
+    <tr><td class="n">Ánimo al llegar / al salir</td><td>Llegó: 🙂 <span class="cb"></span> 😐 <span class="cb"></span> 🙁 <span class="cb"></span> &nbsp;&nbsp; Salió: 🙂 <span class="cb"></span> 😐 <span class="cb"></span> 🙁 <span class="cb"></span></td></tr>
+    <tr><td class="n">Saca la lengua en th</td><td><span class="cb"></span> solo &nbsp; <span class="cb"></span> con ayuda &nbsp; <span class="cb"></span> todavía no &nbsp; ¿la cambia por? <span class="ln" style="min-width:15mm"></span></td></tr>
+    <tr><td class="n">Lee "the" en frases</td><td><span class="cb"></span> sin pensar &nbsp; <span class="cb"></span> despacio &nbsp; <span class="cb"></span> todavía no</td></tr>
+    <tr><td class="n">Cadena con ck</td><td>Palabras leídas: <span class="ln" style="min-width:12mm"></span> / 6</td></tr>
+    <tr><td class="n">Oki's Match</td><td>Pares encontrados leyendo la frase: <span class="ln" style="min-width:12mm"></span> / 8</td></tr>
+    <tr><td class="n">Quick Check 7</td><td>Reales: <span class="ln" style="min-width:12mm"></span> / 10 &nbsp;&nbsp; Alien words: <span class="ln" style="min-width:12mm"></span> / 2</td></tr>
+  </table></div>
+  <div><b>Notas</b> (ánimo, qué funcionó, qué costó):</div>
+  <div class="lines" style="flex:1"></div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 4. SOLO FACILITADOR -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Solo para el facilitador</div></div>
+  <div class="secret">SOLO PARA EL FACILITADOR</div>
+  <h2>Palabras de práctica · Tongue Out, The Duck Ending y Tongue or Duck?</h2>
+  <div class="pairs2">
+    <div><span class="th">thin</span> · <span class="th">bath</span></div>
+    <div><span class="th">math</span> · <span class="th">moth</span></div>
+    <div><span class="th">this</span> · <span class="th">that</span> · <span class="th">them</span></div>
+    <div><span class="ck">duck</span> · <span class="ck">sock</span></div>
+    <div><span class="ck">back</span> · <span class="ck">kick</span></div>
+    <div><span class="ck">rock</span> · <span class="ck">neck</span></div>
+  </div>
+  <h2>Cadena con ck</h2>
+  <div class="chainw">back <span class="ar">→</span> <span><span class="chg">p</span>ack</span> <span class="ar">→</span> <span>p<span class="chg">e</span>ck</span> <span class="ar">→</span> <span><span class="chg">n</span>eck</span> <span class="ar">→</span> <span><span class="chg">d</span>eck</span> <span class="ar">→</span> <span>d<span class="chg">u</span>ck</span></div>
+  <h2>Quick Check 7 · Registro</h2>
+  <div class="tbl compact"><table>
+    <tr><th style="width:8mm">#</th><th>Palabra</th><th>Digraph</th><th>✓ Lee la palabra</th><th>th como t, d, s o f</th><th>Qué dijo</th></tr>
+    <tr><td>1</td><td class="n">thick</td><td>th + ck</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td class="n">path</td><td>th</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td class="n">pick</td><td>ck</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td class="n">then</td><td>th</td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td class="n">dock</td><td>ck</td><td></td><td></td><td></td></tr>
+    <tr><td>6</td><td class="n">cloth</td><td>th</td><td></td><td></td><td></td></tr>
+    <tr><td>7</td><td class="n">luck</td><td>ck</td><td></td><td></td><td></td></tr>
+    <tr><td>8</td><td class="n">thump</td><td>th</td><td></td><td></td><td></td></tr>
+    <tr><td>9</td><td class="n">black</td><td>ck</td><td></td><td></td><td></td></tr>
+    <tr><td>10</td><td class="n">shock</td><td>sh + ck</td><td></td><td></td><td></td></tr>
+    <tr><td colspan="3"><b>Total palabras reales</b></td><td><b>___ / 10</b></td><td><b>___ / 5</b></td><td></td></tr>
+    <tr><td>11</td><td class="n">thup</td><td>th</td><td></td><td></td><td></td></tr>
+    <tr><td>12</td><td class="n">vock</td><td>ck</td><td></td><td></td><td></td></tr>
+  </table></div>
+  <div class="call"><b>Cómo leer el resultado:</b>
+    <ul>
+      <li><b>8 a 10 y al menos 1 alien word:</b> terminó los digraphs. Sesión 8: la s al final (cats, dogs) y las palabras is, his, has.</li>
+      <li><b>8 a 10 pero th sale como t o d:</b> lee bien. La pronunciación de th tarda meses en hispanohablantes; no frenes por eso.</li>
+      <li><b>5 a 7:</b> si falla en ck, revisa que no la lea como dos sonidos. Si falla en th, repite Tongue Out unos minutos cada sesión.</li>
+      <li><b>0 a 4:</b> vuelve a sh y ch (sesión 6) antes de seguir.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 5. DIGRAPH CARDS -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Recortables y tableros</div></div>
+  <div class="cutnote">Digraph cards th y ck (dos de cada una) y la tarjeta de corazón "the". Recortar por la línea punteada.</div>
+  <div class="cutgrid" style="grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);flex:1">
+    <div class="cut"><div class="dg th">th</div><div class="dgcap">👅 tongue out!</div></div>
+    <div class="cut"><div class="dg ck">ck</div><div class="dgcap">🦆 /k/ like a duck</div></div>
+    <div class="cut"><div class="dg th">th</div><div class="dgcap">👅 tongue out!</div></div>
+    <div class="cut"><div class="dg ck">ck</div><div class="dgcap">🦆 /k/ like a duck</div></div>
+    <div class="cut" style="grid-column:span 2;flex-direction:row;gap:10mm">
+      <div style="text-align:center">
+        <div class="dg" style="color:var(--azulOscuro)"><span class="th">th</span><span style="color:var(--naranja);position:relative">e<span style="position:absolute;left:50%;top:-7mm;transform:translateX(-50%);font-size:22pt">❤️</span></span></div>
+        <div class="dgcap">Heart word: th + "uh"</div>
+      </div>
+      <img src="../../assets/img/oki/oki-empatia.svg" style="height:38mm" alt="Oki">
+    </div>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 6. HEART WORD SHEET -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Hoja del estudiante</div></div>
+  <div class="titlerow">
+    <div>
+      <h1>Read with "the"</h1>
+      <div class="kicker">Heart Word · Lee cada frase en voz alta</div>
+    </div>
+    <img src="../../assets/img/oki/oki-leyendo.svg" alt="Oki">
+  </div>
+  <div class="note">Para el momento Heart Word (minutos 18 a 24). Primero lee tú una frase señalando cada palabra; después la lee él. Todas las palabras, menos "the", se leen por sonidos.</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly">
+    <div class="sentence"><span class="tricky">the</span> cat</div>
+    <div class="sentence"><span class="tricky">the</span> fish</div>
+    <div class="sentence"><span class="tricky">the</span> ship</div>
+    <div class="sentence"><span class="tricky">the</span> frog</div>
+    <div class="sentence"><span class="tricky">the</span> big red bus</div>
+    <div class="sentence">Fred and <span class="tricky">the</span> fish</div>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 7. MATCH CARDS -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Recortables y tableros</div></div>
+  <div class="cutnote">Oki's Match: 8 frases y 8 dibujos. Imprime en cartulina para que no se vean por detrás. Recortar por la línea punteada.</div>
+  <div class="cutgrid" style="grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);flex:1">
+    <div class="cut"><div class="phr">the duck</div></div>
+    <div class="cut"><div class="phr">the sock</div></div>
+    <div class="cut"><div class="phr">the bath</div></div>
+    <div class="cut"><div class="phr">the ship</div></div>
+    <div class="cut"><div class="phr">the chick</div></div>
+    <div class="cut"><div class="phr">the lock</div></div>
+    <div class="cut"><div class="phr">the rock</div></div>
+    <div class="cut"><div class="phr">the fish</div></div>
+    <div class="cut"><div class="mpic">🦆</div></div>
+    <div class="cut"><div class="mpic">🧦</div></div>
+    <div class="cut"><div class="mpic">🛁</div></div>
+    <div class="cut"><div class="mpic">🚢</div></div>
+    <div class="cut"><div class="mpic">🐥</div></div>
+    <div class="cut"><div class="mpic">🔒</div></div>
+    <div class="cut"><div class="mpic">🪨</div></div>
+    <div class="cut"><div class="mpic">🐟</div></div>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 8. QUICK CHECK -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Hoja del estudiante</div></div>
+  <div class="titlerow">
+    <div>
+      <h1>Can you read these words?</h1>
+      <div class="kicker">Quick Check 7 · Sin ayuda</div>
+    </div>
+    <img src="../../assets/img/oki/oki-sorpresa.svg" alt="Oki">
+  </div>
+  <div class="check" style="flex:1;align-content:center">
+    <div><small>1</small>thick</div><div><small>2</small>path</div>
+    <div><small>3</small>pick</div><div><small>4</small>then</div>
+    <div><small>5</small>dock</div><div><small>6</small>cloth</div>
+    <div><small>7</small>luck</div><div><small>8</small>thump</div>
+    <div><small>9</small>black</div><div><small>10</small>shock</div>
+  </div>
+  <div class="alien">
+    <div style="font-size:11pt;font-weight:800;color:var(--azulOscuro);width:30mm">Alien words!</div>
+    <div class="w"><small style="font-size:10pt;color:var(--azul);margin-right:4mm">11</small>thup</div>
+    <div class="w"><small style="font-size:10pt;color:var(--azul);margin-right:4mm">12</small>vock</div>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 9. SENTENCES -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Hoja del estudiante</div></div>
+  <div class="titlerow">
+    <div>
+      <h1>My Sentences</h1>
+      <div class="kicker">Mis primeras oraciones con "the"</div>
+    </div>
+    <img src="../../assets/img/oki/oki-celebrando.svg" alt="Oki">
+  </div>
+  <div class="sentence"><span class="tricky">The</span> duck sat on <span class="tricky">the</span> rock.</div>
+  <div class="draw"><span>Draw it!</span></div>
+  <div class="sentence">Fred and <span class="tricky">the</span> chick had a bath.</div>
+  <div class="draw"><span>Draw it!</span></div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+<!-- 10. MISIÓN PARA CASA -->
+<div class="page"><div class="stripe"></div>
+  <div class="top"><div class="brand"><img src="../../assets/img/oki/oki-base-saludo.svg" alt="Oki">GIMNASIO DEL CEREBRO</div><div class="sec">Misión para casa</div></div>
+  <div class="note">Para entregar a la familia al final de la sesión.</div>
+  <div class="mission">
+    <img src="../../assets/img/oki/oki-senalando.svg" alt="Oki">
+    <div class="tag">Misión para casa · Semana 7</div>
+    <h3>¡Ya lee "the"!</h3>
+    <p style="max-width:120mm">Esta semana tu hijo/a aprendió <b>the</b>, la palabra más usada del inglés, y dos parejas de letras nuevas: <b>th</b> (se dice con la lengua un poquito afuera) y <b>ck</b> (suena como k, como en duck). Con esto ya puede leer frases como las de los libros.</p>
+    <p style="max-width:120mm"><b>Juego 1: Lengua afuera.</b> Frente a un espejo, digan juntos thin, bath, this y that sacando la puntica de la lengua. Gana quien lo diga más chistoso.</p>
+    <p style="max-width:120mm"><b>Juego 2: El pato.</b> Escriban en papelitos duck, sock, rock y back. Cada vez que lea uno bien, camina como pato hasta donde estás tú.</p>
+    <p><b>Juego 3: Busca "the".</b> En un cuento en inglés o en una caja de cereal, busquen juntos la palabra <b>the</b> y que la lea cada vez que la encuentre. ¿Cuántas encontraron?</p>
+    <div class="call" style="font-weight:600;font-size:12pt;margin:2mm 0 3mm">Palabras de la semana: the · this · bath · duck · sock · back</div>
+    <ul>
+      <li>Unos minutos varios días funcionan mejor que mucho tiempo un solo día.</li>
+      <li>Si dice "tin" en vez de thin, está bien. La lengua afuera tarda en salir: lo importante es que lea la palabra.</li>
+      <li>No hace falta que tú sepas inglés: con el espejo y el pato basta.</li>
+    </ul>
+    <div class="sig">______________________ · Facilitador · Gimnasio del Cerebro · 301 491 6120</div>
+  </div>
+  <div class="foot"><span>Phonics · Sesión 7</span><span>Gimnasio del Cerebro · WhatsApp +57 301 491 6120</span></div>
+</div>
+
+</body></html>
