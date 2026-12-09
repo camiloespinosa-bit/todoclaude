@@ -36,11 +36,10 @@ pierde). "Salir" borra la sesión y los borradores de ese celular.
 
 1. Supabase > tu proyecto (el mismo de reservas) > **SQL Editor**: pega todo
    `supabase/migrations/018_registro_clases.sql` y dale **Run**. Se puede repetir sin problema.
-2. En el mismo SQL Editor, da de alta a Zara (y luego a los demás):
+2. En el mismo SQL Editor, da de alta a cada estudiante (código corto en mayúsculas, solo el nombre de pila):
 
    ```sql
-   insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ZAR', 'Zara', 'Lectoescritura');
-   insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ANT', 'Antonio', 'Inglés (phonics)');
+   insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ABC', 'NOMBRE_DE_PILA', 'PROGRAMA');
    ```
 
 3. Tú ya tienes usuario (el del panel de reservas). Para Adriana: **Authentication > Users > Add user
@@ -75,7 +74,7 @@ un enlace personal).
   de punta a punta en un iPhone simulado. **Falta probarlo con el Supabase real.**
 
 Para activarlo: después del paso 1, pega y corre también `supabase/migrations/019_autorizacion_programas.sql`.
-Antonio tiene que estar dado de alta en `pi_estudiantes` (por ejemplo, código `ANT`).
+Cada estudiante tiene que estar dado de alta en `pi_estudiantes` (paso 2).
 
 ## Lo que falta (siguiente paso)
 

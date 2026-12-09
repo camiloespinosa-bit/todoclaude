@@ -18,7 +18,7 @@
 
 create table if not exists public.pi_estudiantes (
   id uuid primary key default gen_random_uuid(),
-  codigo text not null unique check (codigo ~ '^[A-Z]{2,4}$'),          -- por ejemplo ZAR
+  codigo text not null unique check (codigo ~ '^[A-Z]{2,4}$'),          -- por ejemplo ABC
   nombre_pila text not null check (length(nombre_pila) between 1 and 40),
   programa text not null default '' check (length(programa) <= 80),      -- por ejemplo "Lectoescritura"
   activo boolean not null default true,
@@ -146,6 +146,6 @@ grant execute on function public.pi_registros_lista(uuid, int) to authenticated;
 grant execute on function public.pi_registro_guardar(uuid, int, date, int, int, int, jsonb, text, text, text, boolean) to authenticated;
 
 -- ---------- Alta de estudiantes (una vez, en el SQL Editor) ----------
--- insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ZAR', 'Zara', 'Lectoescritura');
+-- insert into pi_estudiantes (codigo, nombre_pila, programa) values ('ABC', 'NOMBRE_DE_PILA', 'PROGRAMA');
 -- Para que Adriana entre: créale usuario en Authentication > Users (Auto Confirm) y luego
 -- insert into docentes (user_id) select id from auth.users where email = 'CORREO_DE_ADRIANA';
