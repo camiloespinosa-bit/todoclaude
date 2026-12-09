@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/sky.css">
+<script src="assets/avi.js"></script>
 <style>
   :root{
     --bg:#F0F4F8; --panel:#FFFFFF; --ink:#1D3F54; --muted:#4B5A68; --line:#E2E8F0;
@@ -56,6 +57,25 @@
     .status{grid-column:2}
   }
 
+  /* boarding pass (student code) */
+  .pase{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--panel);border-radius:16px;box-shadow:0 6px 20px rgba(29,63,84,.10);overflow:hidden}
+  .pase-main{padding:16px 18px;display:grid;gap:8px;min-width:0}
+  .pase-lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--turq);font-weight:600}
+  .pase-code{font-family:var(--mono);font-size:1.7rem;font-weight:600;letter-spacing:.12em;color:var(--ink)}
+  .pase p{margin:0;color:var(--muted);font-size:.92rem}
+  .pase form{display:flex;flex-wrap:wrap;gap:8px}
+  .pase input{font:inherit;font-family:var(--mono);font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:11em;max-width:100%}
+  .pase input:focus-visible{outline:none;border-color:var(--turq)}
+  .pase button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:8px 16px;background:var(--azul);color:#fff;cursor:pointer}
+  .pase button.link{background:none;color:var(--azul);padding:0;text-decoration:underline;font-weight:500}
+  .pase button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+  .pase-stub{background:var(--azul);color:#fff;display:grid;place-items:center;padding:12px 18px;border-left:3px dashed var(--bg);font-family:var(--mono);font-weight:600;letter-spacing:.14em;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.8rem}
+  .pase-msg{font-size:.88rem;font-weight:600}
+  .pase-msg.ok{color:#3F7A12}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pase-msg.ok{color:#A5D46A}}
+  :root[data-theme="dark"] .pase-msg.ok{color:#A5D46A} .pase-msg.bad{color:#D9442E}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pase-msg.bad{color:#FF8379}}
+  :root[data-theme="dark"] .pase-msg.bad{color:#FF8379}
   .aviso{background:var(--tint);border-radius:14px;padding:16px 18px;display:grid;gap:8px;font-size:.95rem}
   .aviso h2{margin:0;font-size:1rem}
   .aviso p{margin:0;color:var(--muted)}
@@ -91,6 +111,11 @@
     <p class="lede">Exámenes interactivos de cada unidad del libro. Escoge tu vuelo, contesta una sección a la vez y, al final, envíale tus resultados a tu profe.</p>
   </header>
 
+  <section class="pase" aria-labelledby="paseLab">
+    <div class="pase-main" id="paseMain"></div>
+    <div class="pase-stub" aria-hidden="true">BOARDING PASS</div>
+  </section>
+
   <section class="board" aria-labelledby="dep">
     <div class="board-top"><h2 id="dep"><span>✈</span>DEPARTURES</h2><span class="clock" id="clock">--:--</span></div>
     <div class="cols" aria-hidden="true"><span>FLIGHT</span><span>DESTINATION</span><span>GATE</span><span>STATUS</span></div>
@@ -119,7 +144,7 @@
   <section class="aviso">
     <h2>Antes de despegar</h2>
     <p>Algunas secciones usan el audio del curso. Ten a mano tu libro y su audio; los botones <b>▶ Audio</b> abren la grabación.</p>
-    <p>Tus respuestas se guardan solo en este dispositivo y en este navegador. Si cambias de celular o de computador, empiezas de cero.</p>
+    <p>Con tu código, tus respuestas se guardan en la nube: tu profe ve tus resultados y puedes seguir desde otro celular o computador abriendo tu enlace. Sin código, se guardan solo en este navegador.</p>
   </section>
 
   <footer>© <span id="anio">2026</span> CCA · Centro Cognitivo para el Aprendizaje · Rionegro, Antioquia</footer>
@@ -130,25 +155,66 @@
   const tick = () => { const d = new Date(); clock.textContent = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
   tick(); setInterval(tick, 15000);
 
-  // progress per unit, from this browser
-  document.querySelectorAll("a.flight[data-key]").forEach(a => {
-    let st = null;
-    try { st = JSON.parse(localStorage.getItem(a.dataset.key) || "null"); } catch (e) {}
+  // progress per unit: this browser, or the cloud copy when the student has a code
+  function paint(a, st) {
     const done = st && st.checked ? Object.values(st.checked).filter(Boolean).length : 0, total = +a.dataset.total;
     const s = a.querySelector(".status");
     if (done >= total) { s.textContent = "LANDED ✓"; s.className = "flap status landed"; }
     else if (done > 0) { s.textContent = `IN FLIGHT ${done}/${total}`; s.className = "flap status flying"; }
+    else { s.textContent = "BOARDING"; s.className = "flap status board-now"; }
     s.dataset.flap = s.textContent;
     a.querySelector(".bar i").style.width = (done / total * 100) + "%";
-  });
+  }
+  const flights = [...document.querySelectorAll("a.flight[data-key]")];
+  const localState = a => { try { return JSON.parse(localStorage.getItem(a.dataset.key) || "null"); } catch (e) { return null; } };
+  flights.forEach(a => paint(a, localState(a)));
+
+  // boarding pass
+  const main = document.getElementById("paseMain");
+  function showCode(c, note) {
+    main.innerHTML = `<div class="pase-lab" id="paseLab">Pilot code</div><div class="pase-code">${c}</div>
+      <p class="pase-msg ${note[0]}">${note[1]}</p>
+      <p>Guarda este enlace para entrar desde otro equipo: <b>gimnasiodelcerebro.co/aviacion/?c=${c}</b> · <button class="link" type="button" id="paseChange">Cambiar código</button></p>`;
+    document.getElementById("paseChange").onclick = askCode;
+  }
+  function askCode(msg) {
+    main.innerHTML = `<div class="pase-lab" id="paseLab">Pilot code</div>
+      <p>Escribe el código que te dio tu profe. Así tu profe ve tus resultados.</p>
+      <form id="paseForm"><label class="pase-lab" for="paseIn" style="position:absolute;left:-9999px">Código</label>
+      <input id="paseIn" maxlength="9" autocomplete="off" spellcheck="false" placeholder="K7QM2X9A"><button type="submit">Abordar</button></form>
+      <p class="pase-msg bad" role="status">${typeof msg === "string" ? msg : ""}</p>`;
+    document.getElementById("paseForm").onsubmit = async e => {
+      e.preventDefault();
+      const c = AVI.cleanCode(document.getElementById("paseIn").value);
+      if (!AVI.CODE_RE.test(c)) { askCode("Revisa el código: son 8 letras y números."); return; }
+      const r = await AVI.rpc("avi_join", { p_code: c });
+      if (!r.ok) { askCode("No hay conexión. Intenta de nuevo en un momento."); return; }
+      if (r.data !== true) { askCode("Ese código no existe o está pausado. Pídeselo a tu profe."); return; }
+      AVI.setCode(c); loadCloud(c);
+    };
+  }
+  async function loadCloud(c) {
+    showCode(c, ["", "Conectando…"]);
+    const ok = await AVI.rpc("avi_join", { p_code: c });
+    if (!ok.ok) { showCode(c, ["", "Sin conexión ahora; tus respuestas se envían cuando vuelva."]); return; }
+    if (ok.data !== true) { showCode(c, ["bad", "Este código está pausado o ya no existe. Pídele uno nuevo a tu profe."]); return; }
+    showCode(c, ["ok", "✓ Conectado: tu profe ve tus resultados."]);
+    for (const [k, a] of flights.entries()) {
+      const r = await AVI.rpc("avi_get_state", { p_code: c, p_unit: k + 1 });
+      const loc = localState(a);
+      if (r.ok && r.data && (r.data.t || 0) > ((loc && loc.t) || 0)) paint(a, r.data);
+    }
+  }
+  if (window.AVI && AVI.code()) loadCloud(AVI.code()); else if (window.AVI) askCode(); else main.innerHTML = "";
+  if (window.AVI) AVI.flush();
 
   // split-flap effect: letters spin, then settle (skipped with reduced motion)
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     document.querySelectorAll("[data-flap]").forEach((el, n) => {
-      const target = el.dataset.flap; let frame = 0; const settle = 4 + n;
+      let frame = 0; const settle = 4 + n;
       const run = () => {
-        frame++;
+        frame++; const target = el.dataset.flap; // read live: cloud progress can arrive mid-animation
         el.textContent = [...target].map((c, i) => (c === " " || c === "·" || frame > settle + i) ? c : CH[Math.floor(Math.random() * CH.length)]).join("");
         if (frame <= settle + target.length) setTimeout(run, 38); else el.textContent = target;
       };

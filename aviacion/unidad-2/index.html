@@ -6,6 +6,7 @@
 <title>Unit 2 Checkride</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../assets/sky.css">
+<script src="../assets/avi.js"></script>
 <style>
 html{-webkit-text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -220,7 +221,7 @@ pre.report{font-family:var(--f-mono);font-size:13px;background:var(--bg);border-
     <div class="eyebrow">Aviation English · Unit 2 · Pre-flight</div>
     <h1>Unit 2 <span>Checkride</span></h1>
     <p class="lede">Ten sections, from the walkaround to the ATIS. Answer a section, then press <b>Check section</b>. Checked answers are locked. The ▶ Audio links open the course audio on YouTube. Unit 2 starts after Unit 1, and the narrator says “Unit two, exercise…” before each track.</p>
-    <div class="pilot"><label for="pilotName">Pilot</label><input id="pilotName" value="Miguel" autocomplete="off"></div>
+    <div class="pilot"><label for="pilotName">Pilot</label><input id="pilotName" value="" placeholder="Your name" autocomplete="off"></div>
   </header>
 
   <nav class="rail" aria-label="Sections">
@@ -404,9 +405,10 @@ const SECTIONS=[
 
 /* ---------- state ---------- */
 const KEY="u2-checkride-v1";
-let st={ans:{},checked:{},name:"Miguel"};
+let st={ans:{},checked:{},name:""};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.ans) st=s;}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const UNIT=2;
+const save=()=>{st.t=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} if(window.AVI) AVI.push(UNIT,st);};
 const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
 const compact=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const numish=s=>compact(s).replace(/^(flightlevel|fl|rwy|runway)/,"").replace(/^0+(?=\d)/,"");
@@ -612,7 +614,7 @@ function renderSection(s){
     b.onclick=()=>{
       const miss=s.items.filter((it,i)=>missing(it,(st.ans[s.id]||{})[i])).length;
       if(miss>0&&b.dataset.warn!=="1"){b.dataset.warn="1"; b.textContent="Check anyway"; msg.textContent=`${miss} question${miss>1?"s are":" is"} not finished.`; return;}
-      st.checked[s.id]=true; save(); sec.replaceWith(renderSection(s)); updateRail(); renderDebrief();
+      st.checked[s.id]=true; save(); if(window.AVI) AVI.check(UNIT,s,st.ans[s.id]||{},secScore(s)); sec.replaceWith(renderSection(s)); updateRail(); renderDebrief();
     };
     act.append(b,msg);
   } else act.appendChild(el("span","note",`Checked · ${Math.round(pct*100)}%`));
@@ -675,9 +677,13 @@ rb.onclick=()=>{
   if(rb.dataset.arm!=="1"){rb.dataset.arm="1"; rb.textContent="Tap again to erase all answers"; setTimeout(()=>{rb.dataset.arm=""; rb.textContent="Start again";},4000); return;}
   st={ans:{},checked:{},name:document.getElementById("pilotName").value}; save(); rb.dataset.arm=""; rb.textContent="Start again"; init(); window.scrollTo({top:0});
 };
-const pn=document.getElementById("pilotName"); pn.value=st.name||"Miguel"; pn.oninput=()=>{st.name=pn.value; save();};
+const pn=document.getElementById("pilotName"); pn.value=st.name||""; pn.oninput=()=>{st.name=pn.value; save();};
 function init(){const m=document.getElementById("sections"); m.innerHTML=""; SECTIONS.forEach(s=>m.appendChild(renderSection(s))); updateRail(); renderDebrief();}
 init();
+if(window.AVI){
+  AVI.mountChip(document.querySelector("header.top .pilot"),"../");
+  AVI.boot(UNIT,()=>st,r=>{st=r; try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} pn.value=st.name||""; init();});
+}
 </script>
 </body>
 </html>
