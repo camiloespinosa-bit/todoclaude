@@ -1,0 +1,24 @@
+/* Aviation English · shared sky hero (CCA brand colors) */
+.sky{position:relative;overflow:hidden;border-radius:18px;padding:28px 22px 46px;color:#fff;
+  background:linear-gradient(180deg,#145389 0%,#1C6BA8 55%,#57A6B5 100%);isolation:isolate}
+.sky>*{position:relative;z-index:1}
+.sky .sky-art{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.sky .eyebrow,.sky .lede,.sky label{color:rgba(255,255,255,.85)!important}
+.sky h1{color:#fff}
+.sky h1 span{color:#FDD835!important}
+.sky .lede b{color:#fff}
+.sky input{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.45)!important;color:#fff!important}
+.sky-cloud{fill:#fff;opacity:.22;animation:drift 70s linear infinite}
+.sky-cloud.c2{opacity:.14;animation-duration:95s;animation-delay:-40s}
+.sky-cloud.c3{opacity:.18;animation-duration:120s;animation-delay:-80s}
+.sky-plane{animation:fly 22s linear infinite}
+.sky-plane .body{fill:#fff}
+.sky-plane .trail{fill:url(#trailGrad)}
+.sky-runway{fill:#1D3F54;opacity:.55}
+.sky-light{fill:#FDD835;animation:blink 1.6s ease-in-out infinite}
+.sky-light:nth-of-type(2n){animation-delay:.4s}.sky-light:nth-of-type(3n){animation-delay:.8s}
+.sky-dash{fill:#fff;opacity:.6}
+@keyframes drift{from{transform:translateX(-30%)}to{transform:translateX(130%)}}
+@keyframes fly{0%{transform:translate(-260px,120px) rotate(-6deg)}100%{transform:translate(1100px,10px) rotate(-6deg)}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sky-cloud,.sky-plane,.sky-light{animation:none}.sky-plane{transform:translate(560px,40px) rotate(-6deg)}}
