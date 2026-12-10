@@ -55,6 +55,14 @@
   .units{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
   .unit{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.88rem}
   .unit b{font-family:var(--mono)}
+  .deb-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+  .deb-score{font-size:1.3rem}
+  .deb{display:grid;gap:6px;margin-top:8px}
+  .dr{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:0 8px;align-items:baseline;font-size:.84rem}
+  .dr b{font-family:var(--mono);color:var(--turq)}
+  .dr .bar{grid-column:2 / 4;margin-top:2px}
+  .dr.off{color:var(--muted)}
+  .dr.good .bar i{background:var(--verde)} .dr.mid .bar i{background:var(--amarillo)} .dr.low .bar i{background:var(--rojo)}
   .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
   .bar i{display:block;height:100%;background:var(--turq)}
   details{margin-top:8px}
@@ -217,12 +225,21 @@
     (DATA.results || []).forEach(function (a) { if (!lastAct[a.code] || lastAct[a.code] < a.at) lastAct[a.code] = a.at; });
     if (!DATA.students.length) { list.innerHTML = '<p class="muted">Aún no hay estudiantes. Crea el primer código arriba.</p>'; renderFails(L); return; }
     list.innerHTML = DATA.students.map(function (s) {
-      var units = [1, 2].map(function (u) {
+      var units = [1, 2].map(function (u) { // debrief: same view the student gets at the end of the unit
         var got = 0, tot = 0, n = 0;
-        "abcdefghij".split("").forEach(function (sec) { var x = L[s.code + "|" + u + "|" + sec]; if (x) { n++; got += x.got; tot += x.total; } });
+        var rows = "abcdefghij".split("").map(function (sec) {
+          var x = L[s.code + "|" + u + "|" + sec];
+          if (!x) return '<div class="dr off"><b>' + sec.toUpperCase() + '</b><span>' + esc(TITLES[u][sec]) + '</span><span class="mono">–</span><div class="bar"><i style="width:0"></i></div></div>';
+          n++; got += x.got; tot += x.total;
+          var p = x.total ? x.got / x.total : 0, cls = p >= .8 ? "good" : p >= .5 ? "mid" : "low";
+          var imp = (x.detail || []).some(function (d) { return d.imported; });
+          return '<div class="dr ' + cls + '"><b>' + sec.toUpperCase() + '</b><span>' + esc(TITLES[u][sec]) + (imp ? ' <span class="tag">importado</span>' : "") +
+            '</span><span class="mono">' + x.got + '/' + x.total + '</span><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>';
+        }).join("");
         var pct = tot ? Math.round(got / tot * 100) : null;
-        return '<div class="unit">Unit ' + u + ' · <b>' + n + '/' + SECS + '</b> secciones' + (pct == null ? "" : ' · <b>' + pct + '%</b>') +
-          '<div class="bar"><i style="width:' + (n / SECS * 100) + '%"></i></div></div>';
+        return '<div class="unit"><div class="deb-head"><span>Unit ' + u + '</span><span><b class="deb-score">' + (tot ? got + '/' + tot : "–") + '</b>' +
+          (pct == null ? "" : ' <b>' + pct + '%</b>') + '</span></div><div class="muted" style="font-size:.8rem">' + n + ' de ' + SECS + ' secciones revisadas</div>' +
+          (n ? '<div class="deb">' + rows + '</div>' : "") + '</div>';
       }).join("");
       var det = [1, 2].map(function (u) {
         var secs = "abcdefghij".split("").map(function (sec) {
@@ -232,7 +249,8 @@
           var tries = A[s.code + "|" + u + "|" + sec];
           return '<div class="sec ' + cls + '"><h4><span>' + sec.toUpperCase() + ' · ' + esc(TITLES[u][sec] || "") + '</span><span class="mono">' + x.got + '/' + x.total +
             (tries > 1 ? ' · ' + tries + ' intentos' : '') + ' · ' + when(x.at) + '</span></h4>' +
-            (bad.length ? '<ul>' + bad.map(function (d) { return '<li>' + esc(d.q) + (/[?:…!]$/.test(d.q) ? ' ' : ': ') + '<span class="got">' + esc(d.got) + '</span> → <span class="want">' + esc(d.want) + '</span></li>'; }).join("") + '</ul>'
+            ((x.detail || []).some(function (d) { return d.imported; }) ? '<div class="muted">Puntaje traído del primer examen; no hay detalle por pregunta.</div>' :
+            bad.length ? '<ul>' + bad.map(function (d) { return '<li>' + esc(d.q) + (/[?:…!]$/.test(d.q) ? ' ' : ': ') + '<span class="got">' + esc(d.got) + '</span> → <span class="want">' + esc(d.want) + '</span></li>'; }).join("") + '</ul>'
               : '<div class="muted">Todo correcto ✓</div>') + '</div>';
         }).join("");
         return secs ? '<h3 style="font-size:.95rem;margin:10px 0 0">Unit ' + u + '</h3>' + secs : "";
@@ -254,6 +272,7 @@
     Object.keys(L).forEach(function (k) {
       var x = L[k]; if (x.unit !== FAILU) return;
       (x.detail || []).forEach(function (d) {
+        if (d.imported) return;
         var key = x.section + "|" + d.q + "|" + d.want;
         seen[key] = seen[key] || { sec: x.section, q: d.q, want: d.want, n: 0, of: 0 };
         seen[key].of++; if (!d.ok) seen[key].n++;
