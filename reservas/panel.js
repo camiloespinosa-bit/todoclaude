@@ -106,6 +106,24 @@ async function llamarPanel(cuerpo, reintento = true) {
   return datos;
 }
 
+// Llama directo a una función de la base de datos con la sesión del docente (retos de
+// bienvenida, migración 021). Igual que llamarPanel: renueva la sesión una vez si venció.
+async function llamarRpc(funcion, parametros, reintento = true) {
+  const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${funcion}`, {
+    method: "POST",
+    headers: { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${sesionActual?.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(parametros),
+  });
+  if (r.status === 401 && reintento && (await renovarSesion())) return llamarRpc(funcion, parametros, false);
+  const datos = await r.json().catch(() => null);
+  if (!r.ok) {
+    const error = new Error(datos?.message ?? `HTTP_${r.status}`);
+    error.status = r.status;
+    throw error;
+  }
+  return datos;
+}
+
 // ---------- Pantallas ----------
 const seccionEntrar = document.getElementById("entrar");
 const seccionAgenda = document.getElementById("agenda");
@@ -177,6 +195,7 @@ async function cargarAgenda() {
     pintarDias();
     pintarDia();
     pintarPendientes();
+    cargarRetos();
   } catch (error) {
     if (error.message !== "NO_AUTORIZADO") mensajePanel.textContent = "No pudimos cargar la agenda. Revisa tu conexión e intenta de nuevo.";
   }
@@ -268,10 +287,134 @@ function tarjetaSesion(s) {
   }
   if (acciones.childElementCount) tarjeta.append(acciones);
 
+  if (s.clase === "grupo" && s.modalidad === "presencial") tarjeta.append(bloqueReto(s));
+
   const lista = crear("ul", "panel-asistentes");
   for (const a of s.asistentes ?? []) lista.append(filaAsistente(s, a));
   tarjeta.append(lista);
   return tarjeta;
+}
+
+// ---------- Retos de bienvenida (protocolo Brain Warm-up) ----------
+// En cada clase presencial se marca el reto del día. Queda para las personas que reservaron esa
+// hora, y el panel muestra qué retos ya hizo cada una para no repetirlos.
+// estado: "cargando" | "listo" | "sin_activar" (falta la migración 021) | "error"
+let retos = { estado: "cargando", catalogo: [], sesiones: {} };
+
+async function cargarRetos() {
+  const ids = sesiones.filter((s) => s.clase === "grupo" && s.modalidad === "presencial").map((s) => s.id);
+  if (!ids.length) return;
+  try {
+    const r = await llamarRpc("retos_panel", { p_sesiones: ids });
+    retos = { estado: "listo", catalogo: r.catalogo ?? [], sesiones: r.sesiones ?? {} };
+  } catch (error) {
+    retos = { ...retos, estado: error.status === 404 ? "sin_activar" : "error" };
+  }
+  pintarDia();
+}
+
+const nombreReto = (id) => retos.catalogo.find((c) => c.id === id)?.nombre ?? id;
+const fechaCorta = (fecha) => formatear(fecha, { day: "numeric", month: "short" }).replace(".", "");
+
+function bloqueReto(s) {
+  const caja = crear("div", "panel-reto");
+  if (retos.estado === "cargando") {
+    caja.append(crear("p", "panel-reto__nota", "Reto de bienvenida: cargando…"));
+    return caja;
+  }
+  if (retos.estado === "sin_activar") {
+    caja.append(crear("p", "panel-reto__nota", "Reto de bienvenida: falta activar esta función en Supabase (migración 021)."));
+    return caja;
+  }
+  if (retos.estado === "error") {
+    caja.append(crear("p", "panel-reto__nota", "Reto de bienvenida: no se pudo cargar. Actualiza la página."));
+    return caja;
+  }
+  const datos = retos.sesiones[s.id] ?? { reto: null, personas: [] };
+  const personas = datos.personas ?? [];
+
+  const fila = crear("div", "panel-reto__fila");
+  const titulo = crear("p", "panel-reto__titulo");
+  titulo.append(crear("span", "panel-reto__rotulo", "Reto de bienvenida"));
+  if (datos.reto) {
+    const reto = retos.catalogo.find((c) => c.id === datos.reto);
+    titulo.append(crear("strong", "", nombreReto(datos.reto)));
+    if (reto) titulo.append(crear("span", "panel-reto__funcion", reto.funcion));
+  } else {
+    titulo.append(crear("span", "panel-reto__vacio", "Sin marcar"));
+  }
+  fila.append(titulo);
+  const abrir = crear("button", "boton boton--fantasma boton--chico", datos.reto ? "Cambiar" : "Marcar reto");
+  abrir.type = "button";
+  abrir.setAttribute("aria-expanded", "false");
+  fila.append(abrir);
+  if (datos.reto) {
+    const quitar = crear("button", "panel-reto__quitar", "Quitar");
+    quitar.type = "button";
+    quitar.addEventListener("click", () => {
+      if (confirm(`¿Quitar el reto "${nombreReto(datos.reto)}" de esta clase?`)) guardarReto(quitar, s.id, null);
+    });
+    fila.append(quitar);
+  }
+  caja.append(fila);
+
+  // Lo que cada persona ya hizo en otras clases.
+  const conHistoria = personas.filter((p) => p.hechos?.length);
+  if (conHistoria.length) {
+    const historia = crear("ul", "panel-reto__historia");
+    for (const p of conHistoria) {
+      const li = crear("li");
+      li.append(crear("strong", "", `${p.nombre}: `), document.createTextNode(p.hechos.map((h) => `${nombreReto(h.reto)} (${fechaCorta(h.fecha)})`).join(", ")));
+      historia.append(li);
+    }
+    caja.append(historia);
+  } else if (personas.length) {
+    caja.append(crear("p", "panel-reto__nota", "Nadie de esta clase tiene retos registrados todavía."));
+  }
+
+  abrir.addEventListener("click", () => {
+    const abierto = caja.querySelector(".panel-reto__lista");
+    abrir.setAttribute("aria-expanded", String(!abierto));
+    if (abierto) abierto.remove();
+    else caja.append(listaRetos(s, datos, personas));
+  });
+  return caja;
+}
+
+function listaRetos(s, datos, personas) {
+  const lista = crear("div", "panel-reto__lista");
+  const quienes = (id) => personas.filter((p) => p.hechos?.some((h) => h.reto === id)).map((p) => p.nombre);
+  // Sugerido: el primero del protocolo que nadie de la clase ha hecho.
+  const sugerido = retos.catalogo.find((c) => c.id !== datos.reto && !quienes(c.id).length)?.id;
+  for (const c of retos.catalogo) {
+    const opcion = crear("button", `panel-reto__opcion${c.id === datos.reto ? " panel-reto__opcion--actual" : ""}`);
+    opcion.type = "button";
+    const cabeza = crear("span", "panel-reto__opcion-cabeza");
+    cabeza.append(crear("strong", "", c.nombre), crear("span", "panel-reto__funcion", c.funcion));
+    if (c.id === sugerido) cabeza.append(crear("span", "panel-reto__sugerido", "Sugerido"));
+    if (c.id === datos.reto) cabeza.append(crear("span", "panel-reto__sugerido", "Marcado"));
+    opcion.append(cabeza);
+    const ya = quienes(c.id);
+    if (ya.length) opcion.append(crear("span", "panel-reto__ya", `Ya lo hizo: ${ya.join(", ")}`));
+    opcion.disabled = c.id === datos.reto;
+    opcion.addEventListener("click", () => guardarReto(opcion, s.id, c.id));
+    lista.append(opcion);
+  }
+  return lista;
+}
+
+async function guardarReto(boton, sesionId, reto) {
+  boton.disabled = true;
+  mensajePanel.textContent = "Un momento…";
+  try {
+    if (reto) await llamarRpc("reto_marcar", { p_sesion: sesionId, p_reto: reto, p_nota: "" });
+    else await llamarRpc("reto_quitar", { p_sesion: sesionId });
+    mensajePanel.textContent = reto ? `Reto marcado: ${nombreReto(reto)}.` : "Reto quitado.";
+    await cargarRetos();
+  } catch {
+    boton.disabled = false;
+    mensajePanel.textContent = "No se pudo guardar el reto. Revisa tu conexión e intenta de nuevo.";
+  }
 }
 
 function filaAsistente(s, a) {
