@@ -164,6 +164,32 @@ Requiere `supabase/migrations/004_dias_cerrados_panel.sql`. Orden para aplicarlo
 
 Seguridad: el panel solo muestra datos si el usuario inició sesión **y** está en la tabla `docentes`. El servidor lo revisa en cada acción; los datos de los estudiantes nunca se leen directamente desde el navegador.
 
+## Retos de bienvenida (protocolo Brain Warm-up)
+
+Cada clase presencial de adultos abre con un reto cognitivo (jarras de Luchins, pitillos, torre de
+Hanoi, Stroop, los 9 puntos, el vaso escondido, Hedbanz, Buki). En el panel, cada tarjeta de un
+**grupo presencial** tiene el recuadro "Reto de bienvenida":
+
+- **Marcar reto:** abre los 8 retos. Cada uno dice qué función mental entrena y quién de esa clase
+  ya lo hizo ("Ya lo hizo: …"). El primero del protocolo que nadie de la clase ha hecho sale como
+  **Sugerido**. Al tocar uno queda marcado para esa clase y, por lo tanto, para las personas que
+  reservaron esa hora.
+- **Cambiar** y **Quitar:** para corregir un reto marcado por error.
+- Debajo aparece lo que cada persona ya hizo en otras clases, con la fecha.
+- **Retos pasados:** con "Ir a la fecha" se abre el día de una clase anterior y se marca el reto
+  igual. Solo funciona si esa clase se reservó en el sistema.
+
+A la misma persona se la reconoce en distintas reservas por su WhatsApp (últimos 10 dígitos) o por
+su correo. Un reto se guarda por clase, no por persona: no se copia ningún dato personal.
+
+**Activarlo (una sola vez):** Supabase > SQL Editor > pegar todo
+`supabase/migrations/021_retos_bienvenida.sql` > Run. No hay que redesplegar la función `reservar`:
+el panel llama las funciones de la base directo con la sesión del docente, y ellas revisan que esté
+en la tabla `docentes`. Mientras no se corra, el recuadro dice "falta activar esta función".
+
+El detalle de cada reto (material, reglas, solución) vive en la skill `reto-bienvenida-adultos` y en
+`Protocolo_Brain_Warmup.pdf`, en la rama de trabajo del profe.
+
 ## Prueba de la autorización de datos
 
 Cada reserva guarda la versión de la política de privacidad que la persona aceptó (`reservas.politica_version`; la fecha y hora quedan en `creada_en`). La versión vigente está en `POLITICA_VERSION` (al inicio de `reservas/reservas.js`) y debe coincidir con la que muestra `privacidad.html`. Si se publica una nueva versión de la política, hay que cambiar las dos.

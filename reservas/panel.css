@@ -43,6 +43,25 @@
 .boton--chico { padding: 8px 16px; font-size: 0.85rem; }
 .panel-alerta { font-weight: 700; font-size: 0.85rem; color: var(--naranja-profundo); }
 
+.panel-reto { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--fondo-claro); }
+.panel-reto__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.panel-reto__titulo { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-right: auto; }
+.panel-reto__rotulo { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
+.panel-reto__funcion { font-size: 0.8rem; color: var(--texto-suave); }
+.panel-reto__vacio { font-weight: 600; color: var(--texto-suave); }
+.panel-reto__nota { margin: 6px 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+.panel-reto__historia { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--texto); }
+.panel-reto__quitar { font: inherit; font-size: 0.85rem; font-weight: 700; background: transparent; border: 0; color: var(--texto-suave); text-decoration: underline; cursor: pointer; padding: 4px; }
+.panel-reto__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
+.panel-reto__opcion { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--borde); background: #fff; color: var(--texto); cursor: pointer; min-width: 0; }
+.panel-reto__opcion:hover:not(:disabled) { border-color: var(--azul); }
+.panel-reto__opcion:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.panel-reto__opcion:disabled { cursor: default; }
+.panel-reto__opcion--actual { border-color: var(--azul); background: var(--tint-azul); }
+.panel-reto__opcion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.panel-reto__sugerido { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--tint-verde); color: var(--verde-profundo); }
+.panel-reto__ya { font-size: 0.8rem; font-weight: 600; color: var(--naranja-profundo); }
+
 .panel-asistentes { list-style: none; margin: 14px 0 0; padding: 0; }
 .panel-asistente { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--borde); }
 .panel-asistente__datos { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
