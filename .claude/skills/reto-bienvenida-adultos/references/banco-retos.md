@@ -124,6 +124,8 @@ inhibición (efecto Stroop, 1935). En inglés frenamos el español para que no s
 
 ## 5. Los 9 puntos · Salir del marco
 
+Dibujo del reto y de la solución numerada (solo para el profe): `Reto_Nueve_Puntos_Solucion.png`.
+
 **Material:** 9 platillos o conos en cuadrícula de 3 × 3 en el piso, a un metro uno de otro; cinta
 de enmascarar o una cuerda.
 
