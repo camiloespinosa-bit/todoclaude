@@ -38,8 +38,10 @@ Gramática del momento 2 según lo que esté viendo el grupo:
 
 ## Rotación de funciones mentales
 
-No repetir la misma función dos clases seguidas con el mismo grupo. Llevar el registro en
-`references/registro-rotacion.md`, o pedirle al facilitador qué hizo la clase anterior.
+No repetir la misma función dos clases seguidas con el mismo grupo. El registro vive en el panel de
+reservas: cada clase presencial tiene el recuadro "Reto de bienvenida", que muestra qué hizo cada
+persona y sugiere el siguiente (migración 021). Si no hay acceso al panel, preguntarle al facilitador.
+`references/registro-rotacion.md` guarda la historia previa al 12 de diciembre de 2026.
 
 Banco actual (detalle completo en `references/banco-retos.md`):
 
