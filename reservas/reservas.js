@@ -14,14 +14,13 @@ const TIPOS = {
 
 // Franjas de atención por día de la semana (0 = domingo), solo para el modo prototipo:
 // conectada, la página usa el horario guardado en la base de datos. Minutos desde medianoche.
-// De 12 m. a 2 p.m. no hay clases. Lunes y miércoles 6–12 y 2–8 p.m.; martes y jueves 6–12,
-// 2–4 y 7–8 p.m.; viernes 6–12, 2–3:30 y 4:30–8 p.m.; sábado 8–12 y 2–5.
+// De 12 m. a 2 p.m. no hay clases. Lunes a viernes 6–12 y 2–8 p.m.; sábado 8–12 y 2–5.
 const HORARIO = {
   1: [[360, 720], [840, 1200]],
-  2: [[360, 720], [840, 960], [1140, 1200]],
+  2: [[360, 720], [840, 1200]],
   3: [[360, 720], [840, 1200]],
-  4: [[360, 720], [840, 960], [1140, 1200]],
-  5: [[360, 720], [840, 930], [990, 1200]],
+  4: [[360, 720], [840, 1200]],
+  5: [[360, 720], [840, 1200]],
   6: [[480, 720], [840, 1020]],
 };
 

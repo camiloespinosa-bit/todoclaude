@@ -33,10 +33,9 @@ estudiantes tienen planes mensuales pagados por anticipado.
   envía una invitación por cada clase (`supabase/migrations/012_reservas_repetidas.sql`).
 - **Clase de prueba:** gratis, 30 minutos, para una familia o grupo de hasta 5 personas.
   Solo cabe en horas sin grupo, y mientras exista, esa hora queda bloqueada para clases.
-- **Horario:** de 12 m. a 2 p.m. no hay clases. Lunes y miércoles 6–12 y 2–8 p.m.; martes y
-  jueves 6–12, 2–4 y 7–8 p.m.; viernes 6–12, 2–3:30 y 4:30–8 p.m.; sábado 8–12 y 2–5. Domingo
-  cerrado. Las clases y bloques empiezan en punto; la clase de prueba, en punto o a la media.
-  Se cambia en la tabla `horario` de Supabase (ver `supabase/migrations/016_almuerzo_y_24_horas.sql`).
+- **Horario:** de 12 m. a 2 p.m. no hay clases. Lunes a viernes 6–12 y 2–8 p.m.; sábado 8–12
+  y 2–5. Domingo cerrado. Las clases y bloques empiezan en punto; la clase de prueba, en punto o a la media.
+  Se cambia en la tabla `horario` de Supabase (ver `supabase/migrations/016_almuerzo_y_24_horas.sql` y `020_martes_jueves_viernes_tarde.sql`).
 - **24 horas de anticipación:** todas las clases (presenciales y virtuales; clase, bloque y
   clase de prueba) se reservan, y se mueven desde el panel, con al menos 24 horas de
   anticipación. La página muestra esas horas en gris ("Con 24 h de anticipación") y la base de
