@@ -52,6 +52,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - `juegos/what-if.html` (The What-If Room) también es de otro chat.
 
 ## 5. Pendientes conocidos
+- **Nombres en pantalla (15 de diciembre de 2026):** los juegos publicados (`juegos/*.html`, `juegos/beta/i-am-ready.html`), el panel (`juegos/profe.html`) y `juegos/lab-data.js` todavía tienen los nombres de pila de los estudiantes, y este repositorio es público. Hay que quitarlos del código fuente: que el juego tome el nombre de la configuración del profe o de Supabase, o que use solo "Player 1 / Player 2". Luego se compila y se publica. Quién es quién está en `gimnasio-cerebro-privado/estudiantes/identidades.md`.
 - Bloque 5 completo (I Am Ready) queda en beta para otro curso; los niños usan Connect City.
 - Piloto con colegios (calendario A, enero y febrero de 2027): hecho el motor de repaso. Falta: correr `supabase/repaso.sql`, que el profe lo pruebe con `?repaso=1`, lista de estudiantes por curso (hoy el sistema es para 2 niños: jugador 0 y 1), vista de grupo en el panel, banco de preguntas por grado, prueba corta al inicio y al final, autorización de los padres (Ley 1581 de 2012, que la revise un abogado).
 - Probar el medidor de voz en la casa de los niños (ruido de fondo, celulares).
