@@ -36,6 +36,8 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - Motor de repaso (repetición espaciada, hecho el 28 nov 2026, apagado para los niños): se prende con `?repaso=1` o en beta. Guarda cada frase de Stones y Zones por niño, la devuelve según cajas (0, 1, 3, 7, 16, 35 días), abre el juego con un "Warm-up Review" y el panel muestra "Repaso por tema". Falta correr `supabase/repaso.sql` en Supabase. Detalle en el README de `s24-time-travel-stage`.
 - Beta: los juegos nuevos salen primero en `juegos/beta/`; pasan a `juegos/` cuando el profe dice "pásalo a los niños".
 
+**Nombres en los juegos (decisión de Camilo, 15 de diciembre de 2026):** los juegos (`juegos/*.html`, `juegos/beta/`), el panel (`juegos/profe.html`) y `juegos/lab-data.js` **siguen mostrando los nombres de pila** de los estudiantes, porque se van a seguir usando con ellos. No quitarlos sin que Camilo lo pida. Se sabe que el archivo de cada página es público (en GitHub y en el sitio), aunque para jugar haga falta el código o el enlace del profe. El riesgo se aceptó porque es bajo: solo nombres de pila. En **documentos nuevos** se siguen usando códigos (ver `CLAUDE.md`).
+
 ## 3. Código y cómo se publica
 - El código fuente NO está en `main` (main es el sitio web). Está en la rama `claude/install-claude-council-skill-gkkqke`, carpeta `clases-ingles/s24-time-travel-stage/`:
   - `src/engine.js` (motor), `src/games/b1.js` … `b5.js` y `b5c.js` (Connect City) (contenido de cada bloque), `src/looks.js` (My Look), `src/admin.js` (panel), `src/pass.js` (firmas), `src/db.js`, `src/review.js` y `src/review-report.js` (motor de repaso), `supabase/saga.sql`, `supabase/notas.sql` y `supabase/repaso.sql`.
@@ -52,7 +54,6 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - `juegos/what-if.html` (The What-If Room) también es de otro chat.
 
 ## 5. Pendientes conocidos
-- **Nombres en pantalla (15 de diciembre de 2026):** los juegos publicados (`juegos/*.html`, `juegos/beta/i-am-ready.html`), el panel (`juegos/profe.html`) y `juegos/lab-data.js` todavía tienen los nombres de pila de los estudiantes, y este repositorio es público. Hay que quitarlos del código fuente: que el juego tome el nombre de la configuración del profe o de Supabase, o que use solo "Player 1 / Player 2". Luego se compila y se publica. Quién es quién está en `gimnasio-cerebro-privado/estudiantes/identidades.md`.
 - Bloque 5 completo (I Am Ready) queda en beta para otro curso; los niños usan Connect City.
 - Piloto con colegios (calendario A, enero y febrero de 2027): hecho el motor de repaso. Falta: correr `supabase/repaso.sql`, que el profe lo pruebe con `?repaso=1`, lista de estudiantes por curso (hoy el sistema es para 2 niños: jugador 0 y 1), vista de grupo en el panel, banco de preguntas por grado, prueba corta al inicio y al final, autorización de los padres (Ley 1581 de 2012, que la revise un abogado).
 - Probar el medidor de voz en la casa de los niños (ruido de fondo, celulares).
