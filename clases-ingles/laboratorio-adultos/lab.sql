@@ -6,7 +6,7 @@
 -- Seguridad:
 --  * La tabla queda cerrada (RLS sin políticas): la llave pública no puede leerla ni escribirla.
 --  * Las 3 funciones piden el token del profe (sale de la clave del profe): sin él no se lee ni se escribe nada.
---  * No se guardan nombres: la estudiante es un código corto (PA = Paula, LU = Luisa).
+--  * No se guardan nombres: la estudiante es un código corto (PA y LU; quién es quién está en el repositorio privado `gimnasio-cerebro-privado`).
 
 create table if not exists public.saga_config (k text primary key, v text not null);
 alter table public.saga_config enable row level security;
