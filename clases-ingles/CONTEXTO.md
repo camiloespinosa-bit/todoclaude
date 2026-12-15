@@ -3,7 +3,7 @@
 Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proyecto, para que un chat nuevo no empiece de cero. Es público (está en el sitio web): no pongas aquí claves, tokens ni datos personales.
 
 ## 1. Visión
-- Hoy: videojuegos 3D de inglés para una clase privada de dos niños (Jero y Luciana, nivel A1+ → A2), un bloque del curso por juego, más un laboratorio en vivo para dos estudiantes adultas (Paula y Luisa).
+- Hoy: videojuegos 3D de inglés para una clase privada de dos niños (estudiantes A y B, nivel A1+ → A2), un bloque del curso por juego, más un laboratorio en vivo para dos estudiantes adultas (estudiantes PA y LU).
 - Mañana: ofrecerlo a colegios, de primero a once, y a otras materias (biología, matemáticas, química). El profesor dicta su clase normal y el juego sirve de apoyo en casa; el panel le da un reporte automático.
 - Principios de aprendizaje con buena evidencia que queremos usar (verificar las fuentes antes de citarlas en una propuesta):
   - Repetición espaciada (práctica distribuida). Fuente: Cepeda y colegas, 2006, *Psychological Bulletin*.
@@ -30,7 +30,7 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 - Mensajes escritos (💬 o tecla T): el niño escribe libre en inglés (con frases de apoyo opcionales por bloque); el compañero lo ve como globo. Se guardan en Supabase (`supabase/mensajes.sql`). El Panel marca las estructuras usadas (because, pasado, can...; no corrige) y el profe escribe su corrección, que solo ve él y sale en el informe para padres.
 - My Look: vestidor con tienda. Cristales = dinero (+1 por cristal recogido, +2 por acierto, +5 por estrella del profe, +10 por mundo, regalo de graduación en el Bloque 5). Cada objeto tiene estilos y colores (gratis); solo se paga el objeto.
 - En línea: código de clase o enlace firmado por el profe. Vista del profe en vivo, los niños se ven en el mismo mundo y se saludan (👋). Salir, continuar y reiniciar.
-- Base de datos (Supabase, mismo proyecto de /reservas): historial de partidas, cofre de cristales por niño, notas de prueba. No se guardan nombres (0 = Jero, 1 = Luciana).
+- Base de datos (Supabase, mismo proyecto de /reservas): historial de partidas, cofre de cristales por niño, notas de prueba. No se guardan nombres (jugador 0 y jugador 1; quién es quién está en el repositorio privado `gimnasio-cerebro-privado`).
 - Panel del profe: `juegos/profe.html` (crear códigos y enlaces, ver en vivo, historial, CSV, informe para padres, probar juegos, notas de prueba).
 - Modo prueba (`?prueba=1`, necesita la clave del profe en el dispositivo): partida y cristales aparte, 🧭 saltar a cualquier reto, 📝 dejar notas. Las notas abiertas se leen con la función `saga_notes_open`.
 - Motor de repaso (repetición espaciada, hecho el 28 nov 2026, apagado para los niños): se prende con `?repaso=1` o en beta. Guarda cada frase de Stones y Zones por niño, la devuelve según cajas (0, 1, 3, 7, 16, 35 días), abre el juego con un "Warm-up Review" y el panel muestra "Repaso por tema". Falta correr `supabase/repaso.sql` en Supabase. Detalle en el README de `s24-time-travel-stage`.
@@ -47,11 +47,12 @@ Este archivo resume lo que ya existe, cómo se trabaja y hacia dónde va el proy
 
 ## 4. Laboratorio de adultos (English Lab)
 - `juegos/lab.html` (clase en vivo 1 a 1) y `juegos/progreso.html` (progreso de cada estudiante, solo lectura). Contenido en `juegos/lab-data.js`; base de datos con `clases-ingles/laboratorio-adultos/lab.sql`.
-- Paula (B1 → B2) y Luisa (A1 → A2), 12 unidades cada una, 11 juegos de clase, progreso New / Practicing / Mastered. Detalle en `clases-ingles/laboratorio-adultos/README.md`.
+- PA (B1 → B2) y LU (A1 → A2), 12 unidades cada una, 11 juegos de clase, progreso New / Practicing / Mastered. Detalle en `clases-ingles/laboratorio-adultos/README.md`.
 - Se construyó en otro chat: antes de cambiarlo, leer ese README y el código.
 - `juegos/what-if.html` (The What-If Room) también es de otro chat.
 
 ## 5. Pendientes conocidos
+- **Nombres en pantalla (15 de diciembre de 2026):** los juegos publicados (`juegos/*.html`, `juegos/beta/i-am-ready.html`), el panel (`juegos/profe.html`) y `juegos/lab-data.js` todavía tienen los nombres de pila de los estudiantes, y este repositorio es público. Hay que quitarlos del código fuente: que el juego tome el nombre de la configuración del profe o de Supabase, o que use solo "Player 1 / Player 2". Luego se compila y se publica. Quién es quién está en `gimnasio-cerebro-privado/estudiantes/identidades.md`.
 - Bloque 5 completo (I Am Ready) queda en beta para otro curso; los niños usan Connect City.
 - Piloto con colegios (calendario A, enero y febrero de 2027): hecho el motor de repaso. Falta: correr `supabase/repaso.sql`, que el profe lo pruebe con `?repaso=1`, lista de estudiantes por curso (hoy el sistema es para 2 niños: jugador 0 y 1), vista de grupo en el panel, banco de preguntas por grado, prueba corta al inicio y al final, autorización de los padres (Ley 1581 de 2012, que la revise un abogado).
 - Probar el medidor de voz en la casa de los niños (ruido de fondo, celulares).
@@ -93,7 +94,7 @@ Conversación del 28 de noviembre de 2026. Son ideas, no tareas: el profe decide
 
 ### Versiones por edad
 - 1° y 2° de primaria: casi no leen, todo con voz e imágenes, retos más cortos, lo oral lo califica el profe o los papás.
-- 3° a 6°: lo que hay hoy (Jero y Luciana).
+- 3° a 6°: lo que hay hoy (estudiantes A y B).
 - 7° a 11°: estética menos infantil, problemas más difíciles, decisiones en la historia, retos en equipo. Base: teoría de la autodeterminación (Deci y Ryan): autonomía, competencia y conexión con otros.
 
 ### Primer paso sugerido
