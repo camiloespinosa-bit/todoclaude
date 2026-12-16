@@ -27,6 +27,25 @@
     </section>
 
     <section id="v-panel" hidden>
+      <!-- Registros nuevos: niños que sus familias registraron desde el enlace (registro.html). Solo administración. -->
+      <div id="p-nuevos" class="mg-card mg-nuevos" data-solo-admin hidden>
+        <div class="mg-nuevos-cab">
+          <img src="../assets/img/oki/oki-base-saludo.svg" alt="" width="46" height="46" />
+          <div>
+            <h2>Registros nuevos</h2>
+            <p class="mg-suave">Llegan solos cuando una familia se registra con el enlace</p>
+          </div>
+          <span id="n-nuevos" class="mg-contador">0</span>
+        </div>
+        <div id="lista-nuevos" class="mg-lista"></div>
+        <div class="mg-enlace">
+          <span class="mg-suave">Enlace para las familias:</span>
+          <code id="enlace-registro"></code>
+          <button type="button" id="btn-copiar-enlace" class="mg-boton mg-boton-chico mg-boton-borde">Copiar</button>
+        </div>
+        <p id="m-nuevos" class="mg-aviso" role="status"></p>
+      </div>
+
       <nav class="mg-pestanas" aria-label="Secciones">
         <button data-p="agenda" class="activo">Clases</button>
         <button data-p="cuentas" data-solo-admin hidden>Fichas y cuentas</button>
@@ -135,8 +154,29 @@
     </form>
   </dialog>
 
+  <dialog id="d-historia" class="mg-dialogo">
+    <h2 id="hv-titulo"></h2>
+    <p id="hv-nota" class="mg-suave"></p>
+    <div id="hv-cuerpo" class="mg-historia"></div>
+    <form method="dialog"><button class="mg-boton">Cerrar</button></form>
+  </dialog>
+
+  <dialog id="d-profe" class="mg-dialogo">
+    <form id="f-profe" method="dialog">
+      <h2>Elegir profe para <span id="pf-nombre"></span></h2>
+      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista.</p>
+      <div class="mg-campo"><label for="pf-docente">Profe</label><select id="pf-docente" required></select></div>
+      <p id="m-profe" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros">
+        <button type="submit" value="guardar" class="mg-boton">Asignar</button>
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../reservas/config.js"></script>
   <script src="sesion.js"></script>
+  <script src="historia.js"></script>
   <script src="panel.js"></script>
 </body>
 </html>

@@ -90,3 +90,21 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .mg-boton-google:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .mg-oki { display: block; margin: 0 auto; }
 #p-cuentas .mg-card { margin-bottom: 12px; }
+
+/* Registros nuevos (panel maestro) */
+.mg-nuevos { margin-bottom: 16px; display: grid; gap: 12px; }
+.mg-nuevos-cab { display: flex; align-items: center; gap: 12px; }
+.mg-nuevos-cab h2 { margin: 0; font-size: 1.2rem; color: var(--azul); }
+.mg-nuevos-cab p { margin: 0; font-size: .85rem; }
+.mg-contador { margin-left: auto; background: var(--naranja); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+.mg-contador.cero { background: var(--tint-verde); color: var(--verde-profundo); }
+.mg-nuevo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--fondo-claro); border-radius: 14px; padding: 14px; }
+.mg-nuevo-info { flex: 1 1 260px; }
+.mg-nuevo-info p { margin: 2px 0; }
+.mg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px !important; }
+.mg-nuevo-botones { display: flex; flex-direction: column; gap: 6px; }
+.mg-enlace { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; }
+.mg-enlace code { background: var(--fondo-claro); border-radius: 8px; padding: 4px 8px; word-break: break-all; }
+.mg-historia { max-height: 60vh; overflow: auto; display: grid; gap: 10px; margin-bottom: 12px; }
+.mg-historia h3 { font-size: .95rem; color: var(--tint-oscuro); margin: 0 0 4px; }
+.mg-historia p { margin: 2px 0; font-size: .9rem; }

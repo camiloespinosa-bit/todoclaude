@@ -26,7 +26,7 @@ async function iniciar() {
   }
   if (!cuenta.rol) return ver("v-sin-cuenta");
   if (cuenta.rol !== "familia") return ver("v-equipo");
-  if (!cuenta.estudiantes.length) return ver("v-sin-cuenta");
+  if (!cuenta.estudiantes.length) { location.replace("registro.html"); return; }  // familia sin hijos: a registrarlos
   const guardado = sessionStorage.getItem("mg-perfil");
   const previo = cuenta.estudiantes.find((e) => e.id === guardado && e.autorizado);
   if (previo) return abrir(previo);

@@ -8,7 +8,11 @@ Páginas:
 - `mi-gimnasio/index.html`: la app del estudiante o la familia (Hoy, Ruta, Profe, Errores, Juegos).
 - `mi-gimnasio/panel.html`: el panel maestro del equipo (clases del día, docente, asistencia, cierre
   de clase y, para administración, cuentas y familias).
-- `mi-gimnasio/sesion.js`: entrar con Google y llamar a la base, compartido por las dos.
+- `mi-gimnasio/registro.html` (+ `registro.js`, `registro.css`): el enlace que se manda a las familias.
+  El papá o la mamá entra con Google, deja sus datos, registra a su hijo firmando la autorización y
+  llena la historia del desarrollo. La ficha se crea sola y aparece en "Registros nuevos" del panel.
+- `mi-gimnasio/historia.js`: las preguntas de la historia del desarrollo (las usan el registro y el panel).
+- `mi-gimnasio/sesion.js`: entrar con Google y llamar a la base, compartido por todas.
 
 Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones/README.md`).
 
@@ -19,6 +23,7 @@ Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones
 | `supabase/migrations/023_cuentas_familias.sql` | Cuentas con Google y roles (administración, docente, familia), vínculo cuenta → ficha, puerta de autorización para menores. |
 | `supabase/migrations/024_docente_asistencia.sql` | Docente por sesión, asistencia por reserva, vínculo reserva → ficha y la agenda del panel maestro. |
 | `supabase/migrations/025_cierre_clase.sql` | Cierre de clase (tema, retro, fluidez, reto y hasta 5 errores) y el resumen que lee la app. |
+| `supabase/migrations/028_registro_familias.sql` | Registro de familias desde el enlace: datos del acudiente, ficha automática, firma de la autorización pi-2026-12-v1 e historia del desarrollo. Requiere 027. |
 
 Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
 
@@ -38,11 +43,18 @@ administración.
 
 ## Reglas que no se cambian sin hablar con Camilo
 
-- Entrar con Google no da acceso: la cuenta la crea administración (solo se registran quienes pagan).
-  La clase gratuita sigue por el enlace de reservas de siempre y no cuenta como clase vista.
-- Un menor no aparece en la app hasta que su acudiente acepta la autorización. La tabla
-  `app_versiones_autorizacion` empieza vacía: mientras el abogado no apruebe el texto, la puerta de
-  los menores está cerrada. Cuando se apruebe, se agrega la versión con un insert.
+- Registro de familias (decisión de Camilo, 16 dic 2026): cualquiera con el enlace `registro.html`
+  puede registrar a su hijo; queda como cuenta de familia y su ficha llega a "Registros nuevos".
+  Administración la revisa al elegirle profe. Registrarse no cambia el rol de una cuenta de
+  administración o docente.
+- La autorización del registro es la MISMA que hoy firman las familias (`autorizacion/index.html`,
+  versión pi-2026-12-v1). El registro la trae de esa página, no la copia. Si cambia de versión, hay
+  que cambiar `VERSION` en `registro.js` y `fam_registrar_hijo` en la base. Sin el Sí en
+  participación no se guarda nada del niño. Sin el Sí en datos sensibles no se pide la historia.
+- La historia del desarrollo es dato de salud de menores: la ven la familia, administración y el
+  docente asignado a ese niño (nadie más).
+- Un menor no aparece en la app hasta que su acudiente acepta la autorización (la del registro, o la
+  de la app cuando el abogado apruebe un texto y se agregue a `app_versiones_autorizacion`).
 - Solo cuentan como clases vistas las reservas con asistencia "asistió". Cerrar una clase la marca así.
 - Metas de fluidez (12 dic 2026): Rookie 2 a 4 min, Rookie+ 4 a 6, Gladiator 6 a 8, Gladiator+ 8 a 10,
   Avenger 10 o más.
@@ -50,11 +62,12 @@ administración.
 
 ## Puesta en marcha (una sola vez)
 
-1. Correr 022, 023, 024 y 025 en el SQL Editor.
+1. Correr 022 a 025 (y 027 y 028 para el panel del docente y el registro de familias) en el SQL Editor.
 2. Activar Google en Supabase > Authentication > Providers > Google. Pide un "OAuth client" de Google
    Cloud (ID y secreto). Verifica los pasos actuales en la documentación de Supabase, cambian seguido.
 3. En Supabase > Authentication > URL Configuration, agregar a "Redirect URLs":
-   `https://gimnasiodelcerebro.co/mi-gimnasio/index.html` y `https://gimnasiodelcerebro.co/mi-gimnasio/panel.html`.
+   `https://gimnasiodelcerebro.co/mi-gimnasio/index.html`, `https://gimnasiodelcerebro.co/mi-gimnasio/panel.html`
+   y `https://gimnasiodelcerebro.co/mi-gimnasio/registro.html`.
    Sin esto, Google no puede devolver a la persona a la página.
 4. Volverse administración: el insert está al inicio de `023_cuentas_familias.sql` como COMENTARIO
    (líneas con `--`), así que correr la 023 no lo ejecuta. Hay que copiarlo sin los `--`, poner el
@@ -65,7 +78,8 @@ administración.
 
 ## Pendiente
 
-- Firmar la autorización dentro de la app (cuando el abogado apruebe el texto).
+- Que la tarea de la mañana y /profe/ lean la historia del desarrollo (si Camilo lo pide).
+- Traer las respuestas de la historia que las familias ya dieron en la plataforma anterior.
 - Juegos con los errores propios de cada estudiante.
 - Pagos con Bold: esperan la confirmación de Bold sobre Bre-B y el webhook.
 - Texto de la autorización de la app, aprobado por el abogado.
