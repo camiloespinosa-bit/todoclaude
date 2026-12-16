@@ -17,8 +17,9 @@
 // (pd_puede: administración, o el docente que lo tiene asignado). La de la tarea, su clave.
 //
 // Secretos (Edge Functions > Secrets):
-//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (los mismos de la función `reservar`)
-//   GOOGLE_DRIVE_REFRESH_TOKEN (autorización de Drive de la cuenta dueña del buzón)
+//   GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN: el cliente de Google
+//   con el que se sacó la autorización de Drive de la cuenta dueña del buzón. Si faltan el ID o el secreto,
+//   se usan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET (los de la función `reservar`).
 //   TAREAS_CLAVE (la misma de la función `reservar`)
 // SUPABASE_URL y la llave secreta los pone Supabase automáticamente.
 
@@ -109,8 +110,8 @@ async function tokenDeGoogle(): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: Deno.env.get("GOOGLE_CLIENT_ID") ?? "",
-      client_secret: Deno.env.get("GOOGLE_CLIENT_SECRET") ?? "",
+      client_id: Deno.env.get("GOOGLE_DRIVE_CLIENT_ID") || Deno.env.get("GOOGLE_CLIENT_ID") || "",
+      client_secret: Deno.env.get("GOOGLE_DRIVE_CLIENT_SECRET") || Deno.env.get("GOOGLE_CLIENT_SECRET") || "",
       refresh_token: Deno.env.get("GOOGLE_DRIVE_REFRESH_TOKEN") ?? "",
       grant_type: "refresh_token",
     }),
