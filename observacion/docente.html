@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Observaciones (docente) | El Gimnasio del Cerebro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../reservas/reservas.css" />
+  <link rel="stylesheet" href="../reservas/panel.css" />
+  <link rel="stylesheet" href="docente.css" />
+</head>
+<body class="reservas">
+  <header class="encabezado">
+    <div class="contenedor encabezado__barra">
+      <a class="marca" href="docente.html">
+        <img class="marca__logo" src="../assets/img/logo/logo-aro-oki.svg" alt="" width="42" height="42" />
+        <span>
+          El Gimnasio del Cerebro
+          <small>Observaciones</small>
+        </span>
+      </a>
+      <button class="boton boton--fantasma panel-salir" id="btn-salir" type="button" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main class="contenedor reserva">
+    <!-- Entrar: mismo usuario y contraseña del panel de reservas y del registro de clase -->
+    <section class="paso panel-entrar" id="entrar" hidden>
+      <h2>Entrar</h2>
+      <form id="form-entrar" class="campos campos--uno">
+        <label>Correo
+          <input name="correo" type="email" autocomplete="username" required />
+        </label>
+        <label>Contraseña
+          <input name="clave" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="boton boton--primario" type="submit">Entrar</button>
+        <p class="panel-mensaje" id="mensaje-entrar" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Fichas -->
+    <section class="paso" id="paso-fichas" hidden>
+      <h2>Estudiantes</h2>
+      <p class="panel-ayuda">La observación se hace en el gimnasio, con el profe al lado. Abre la observación y toca "Empezar en este dispositivo": el estudiante hace los retos aquí mismo.</p>
+      <ul class="obs-fichas" id="lista-fichas"></ul>
+      <p class="panel-mensaje" id="mensaje-fichas" role="status" aria-live="polite"></p>
+      <button class="boton boton--fantasma boton--chico" type="button" id="btn-nueva">+ Nueva ficha</button>
+    </section>
+
+    <!-- Ficha nueva o editar -->
+    <form class="paso" id="form-ficha" hidden novalidate>
+      <h2 id="titulo-ficha">Nueva ficha</h2>
+      <p class="panel-ayuda">Solo el nombre de pila. El código es corto, sin tildes ni espacios (por ejemplo PA o LU2).</p>
+      <div class="campos">
+        <label>Código
+          <input name="codigo" maxlength="8" autocomplete="off" required />
+        </label>
+        <label>Nombre de pila
+          <input name="nombre" maxlength="40" autocomplete="off" required />
+        </label>
+        <label>Mes y año de nacimiento
+          <input name="nacimiento" type="month" />
+        </label>
+        <label>Fase
+          <select name="fase" required>
+            <option value="critica">Crítica (11 a 15 años)</option>
+            <option value="logica">Lógica (6 a 10)</option>
+            <option value="ludica">Lúdica (3 a 5)</option>
+            <option value="sensorial">Sensorial (0 a 2)</option>
+            <option value="experta">Experta</option>
+            <option value="adulto_vital">Adulto Vital</option>
+          </select>
+        </label>
+        <label>Programa
+          <select name="programa" required>
+            <option value="fase_cca">Fase CCA</option>
+            <option value="individualizado">Programa individualizado</option>
+            <option value="adultos">Inglés adultos</option>
+            <option value="aviacion">Aviación</option>
+          </select>
+        </label>
+        <label>Nivel de inglés (si aplica)
+          <select name="nivel">
+            <option value="">Sin nivel</option>
+            <option value="rookie">Rookie</option>
+            <option value="rookie_plus">Rookie+</option>
+            <option value="gladiator">Gladiator</option>
+            <option value="gladiator_plus">Gladiator+</option>
+            <option value="avenger">Avenger</option>
+          </select>
+        </label>
+        <label class="campos__ancho">Es el mismo estudiante del registro de clase (programa individualizado)
+          <select name="pi"><option value="">No</option></select>
+        </label>
+      </div>
+      <label class="obs-check">
+        <input type="checkbox" name="prueba" />
+        Ficha de prueba (para ensayar las páginas; no necesita autorización y no es un estudiante real)
+      </label>
+      <div class="obs-acciones-docente">
+        <button class="boton boton--primario" type="submit">Guardar ficha</button>
+        <button class="boton boton--fantasma" type="button" id="btn-cancelar">Cancelar</button>
+      </div>
+      <p class="panel-mensaje" id="mensaje-ficha" role="status" aria-live="polite"></p>
+    </form>
+
+    <!-- Resultados de una observación -->
+    <section class="paso" id="paso-resultados" hidden>
+      <h2 id="titulo-resultados">Resultados</h2>
+      <p class="obs-aviso-tamizaje">Esto es tamizaje con umbrales de diseño (75, 50 y 25), no un diagnóstico ni una comparación con normas por edad. Sirve para ver por dónde empezar y para comparar al estudiante consigo mismo en el tiempo.</p>
+      <table class="obs-tabla">
+        <thead><tr><th>Reto</th><th>Índice</th><th>Semáforo</th></tr></thead>
+        <tbody id="tabla-resultados"></tbody>
+      </table>
+      <button class="boton boton--fantasma boton--chico" type="button" id="btn-volver">Volver</button>
+    </section>
+  </main>
+
+  <script src="../reservas/config.js"></script>
+  <script src="docente.js"></script>
+</body>
+</html>

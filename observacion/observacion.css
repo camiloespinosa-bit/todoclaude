@@ -1,0 +1,124 @@
+/* =========================================================
+   Observación del estudiante — usa los tokens de ../assets/css/style.css
+   Pensada para tableta o computador en el gimnasio; también sirve en celular.
+   ========================================================= */
+
+body.obs { background: var(--fondo-claro); min-height: 100vh; }
+.obs-cabeza {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; font-weight: 700; color: var(--azul-oscuro); background: var(--blanco);
+  border-bottom: 1px solid var(--borde);
+}
+body.obs-en-tarea .obs-cabeza { display: none; }
+.obs-zona { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+.obs-cargando { text-align: center; color: var(--texto-suave); }
+
+/* Pantallas de texto */
+.obs-inicio, .obs-instrucciones, .obs-aviso, .obs-pausa {
+  background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); padding: 24px;
+}
+.obs-inicio h1, .obs-instrucciones h1, .obs-aviso h1 { font-size: 1.5rem; color: var(--azul-oscuro); margin: 0 0 12px; }
+.obs-pausa { text-align: center; }
+.obs-pausa h2 { color: var(--azul-oscuro); margin: 0 0 10px; }
+.obs-pausa p { font-size: 1.1rem; margin: 0 auto 20px; max-width: 520px; }
+.obs-aviso--bien h1 { color: var(--verde-profundo); }
+.obs-aviso .boton, .obs-pausa .boton { margin-top: 12px; }
+.obs-intro { color: var(--texto-suave); }
+.obs-instrucciones ol { font-size: 1.05rem; padding-left: 1.3em; }
+.obs-instrucciones li { margin-bottom: 6px; }
+.obs-ejemplo { background: var(--tint-azul); border-radius: var(--radio-sm); padding: 12px 14px; font-weight: 600; }
+.obs-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+.obs-lista { list-style: none; margin: 18px 0 0; padding: 0; counter-reset: reto; }
+.obs-lista__item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-top: 1px solid var(--borde); counter-increment: reto;
+}
+.obs-lista__nombre::before { content: counter(reto) ". "; color: var(--texto-suave); }
+.obs-lista__nombre { font-weight: 700; }
+.obs-lista__item--hecha .obs-lista__nombre { color: var(--texto-suave); }
+.obs-lista__marca { font-weight: 700; color: var(--verde-profundo); white-space: nowrap; }
+.obs-lista__marca--espera { color: var(--texto-suave); font-weight: 600; }
+
+/* Tarea en curso */
+.obs-tarea { display: flex; flex-direction: column; align-items: center; gap: 16px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.obs-estado { margin: 0; font-weight: 600; color: var(--texto-suave); text-align: center; }
+.obs-ayuda { margin: 0; color: var(--texto-suave); text-align: center; font-size: 0.95rem; }
+.obs-visor {
+  width: 100%; min-height: 180px; display: flex; align-items: center; justify-content: center;
+  background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra);
+  font-size: 4.5rem; font-weight: 800; color: var(--texto); transition: background 0.15s;
+}
+.obs-visor--toque { min-height: 55vh; cursor: pointer; font-size: 6rem; }
+.obs-visor--tocado { background: var(--tint-azul); }
+.obs-visor--error { background: var(--tint-naranja); }
+.obs-visor__grande { font-size: 5rem; font-weight: 800; line-height: 1; }
+.obs-visor__ayuda { font-size: 1.1rem; font-weight: 600; color: var(--texto-suave); }
+.obs-visor__cruz { font-size: 3rem; color: var(--texto-suave); }
+.obs-stroop .obs-visor { background: #2b2f36; }
+.obs-visor__palabra { font-size: 3.4rem; font-weight: 900; letter-spacing: 0.02em; }
+.obs-rect { display: block; width: 180px; height: 100px; border-radius: var(--radio-sm); }
+
+.obs-bien, .obs-mal { font-size: 1.4rem; font-weight: 800; }
+.obs-bien { color: var(--verde-profundo); }
+.obs-mal { color: var(--naranja-profundo); }
+.obs-bien--grande, .obs-mal--grande { font-size: 4.5rem; }
+
+/* Secuencias */
+.obs-casillas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 52px; }
+.obs-casilla {
+  width: 46px; height: 52px; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--borde); border-radius: var(--radio-sm); background: var(--blanco);
+  font-size: 1.5rem; font-weight: 800;
+}
+.obs-casilla--llena { border-color: var(--azul); }
+.obs-teclado { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.obs-teclado__fila { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.obs-tecla {
+  font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer;
+  min-width: 54px; height: 54px; padding: 0 10px;
+  border: 2px solid var(--borde); border-radius: var(--radio-sm); background: var(--blanco); color: var(--texto);
+}
+.obs-tecla:active { background: var(--tint-azul); border-color: var(--azul); }
+.obs-tecla--borrar { font-size: 1rem; color: var(--texto-suave); }
+.obs-tecla--numero { min-width: 64px; height: 64px; font-size: 1.6rem; }
+
+/* Colores (Stroop) */
+.obs-colores { display: grid; grid-template-columns: repeat(2, minmax(130px, 1fr)); gap: 10px; width: 100%; max-width: 440px; }
+.obs-color {
+  font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; height: 64px;
+  border: 0; border-radius: var(--radio-sm); background: var(--color); color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Cartas */
+.obs-referencias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+.obs-carta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
+  background: var(--blanco); border: 2px solid var(--borde); border-radius: var(--radio-sm);
+}
+.obs-carta--ref { font: inherit; cursor: pointer; aspect-ratio: 3 / 4; padding: 8px; }
+.obs-carta--ref:hover, .obs-carta--ref:focus-visible { border-color: var(--azul); outline: none; }
+.obs-carta--ref:disabled { cursor: default; }
+.obs-carta__figuras { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.obs-carta--grande { width: 150px; aspect-ratio: 3 / 4; padding: 12px; box-shadow: var(--sombra); }
+.obs-figura { width: 30px; height: 30px; }
+.obs-carta--grande .obs-figura { width: 44px; height: 44px; }
+
+/* Código veloz */
+.obs-clave { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: 100%; }
+.obs-clave__par {
+  display: flex; flex-direction: column; align-items: center; padding: 6px 0;
+  background: var(--blanco); border: 2px solid var(--borde); border-radius: var(--radio-sm);
+}
+.obs-clave__simbolo { font-size: 1.6rem; line-height: 1.2; }
+.obs-clave__numero { font-weight: 800; color: var(--azul-oscuro); }
+.obs-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+@media (max-width: 520px) {
+  .obs-visor__grande { font-size: 3.6rem; }
+  .obs-visor__palabra { font-size: 2.4rem; }
+  .obs-clave { grid-template-columns: repeat(4, 1fr); }
+  .obs-tecla { min-width: 44px; height: 48px; font-size: 1.1rem; }
+  .obs-figura { width: 20px; height: 20px; }
+}

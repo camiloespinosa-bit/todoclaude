@@ -1,0 +1,32 @@
+/* Observaciones (página del docente) — usa los tokens de ../assets/css/style.css
+   y los estilos base de ../reservas/reservas.css y panel.css */
+
+.obs-fichas { list-style: none; margin: 0 0 14px; padding: 0; }
+.obs-ficha { padding: 14px 0; border-top: 1px solid var(--borde); }
+.obs-ficha:first-child { border-top: 0; }
+.obs-ficha__cabeza { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.obs-ficha__cabeza strong { color: var(--azul-oscuro); font-size: 1.05rem; }
+.obs-ficha__dato { font-size: 0.85rem; color: var(--texto-suave); }
+.obs-ficha__ok { font-size: 0.8rem; font-weight: 700; color: var(--verde-profundo); }
+.obs-ficha__falta { font-size: 0.8rem; font-weight: 700; color: var(--naranja-profundo); }
+.obs-ficha__prueba { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--tint-naranja); color: var(--naranja-profundo); }
+.obs-ficha__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.obs-sesiones { list-style: none; margin: 10px 0 0; padding: 0; }
+.obs-sesion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; font-size: 0.9rem; }
+.obs-sesion__abierta { font-weight: 700; color: var(--azul); }
+.obs-enlace { margin-top: 10px; padding: 12px; border-radius: var(--radio-sm); background: var(--tint-azul); }
+.obs-enlace p { margin: 0 0 8px; font-size: 0.9rem; }
+
+.obs-check { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 0.9rem; margin-top: 16px; }
+.obs-check input { width: 20px; height: 20px; margin-top: 2px; }
+.obs-acciones-docente { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.obs-aviso-tamizaje { font-size: 0.9rem; padding: 10px 12px; border-radius: var(--radio-sm); background: var(--tint-naranja); }
+.obs-tabla { width: 100%; border-collapse: collapse; margin: 12px 0 16px; }
+.obs-tabla th, .obs-tabla td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--borde); font-size: 0.95rem; }
+.obs-semaforo { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.obs-semaforo::before { content: ""; width: 12px; height: 12px; border-radius: 999px; background: var(--c, var(--borde)); }
+.obs-semaforo--avanzado { --c: #2E7D32; }
+.obs-semaforo--esperado { --c: #7CB342; }
+.obs-semaforo--en_desarrollo { --c: #F57C00; }
+.obs-semaforo--necesita_atencion { --c: #D32F2F; }
