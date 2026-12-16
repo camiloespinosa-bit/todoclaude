@@ -29,7 +29,7 @@
     <section id="v-panel" hidden>
       <nav class="mg-pestanas" aria-label="Secciones">
         <button data-p="agenda" class="activo">Clases</button>
-        <button data-p="cuentas" data-solo-admin hidden>Cuentas y familias</button>
+        <button data-p="cuentas" data-solo-admin hidden>Fichas y cuentas</button>
       </nav>
 
       <div id="p-agenda">
@@ -46,6 +46,42 @@
       </div>
 
       <div id="p-cuentas" hidden>
+        <article class="mg-card">
+          <h2>Nueva ficha de estudiante</h2>
+          <p class="mg-suave">Una ficha por estudiante, para todos los programas. Solo nombre de pila, nunca apellidos.</p>
+          <form id="f-ficha" class="mg-filtros">
+            <input id="f-codigo" placeholder="Código (ej. AD01)" maxlength="8" pattern="[A-Za-z0-9]{2,8}" required />
+            <input id="f-nombre" placeholder="Nombre de pila" maxlength="40" required />
+            <label class="mg-suave">Nació <input type="month" id="f-nacimiento" /></label>
+            <select id="f-programa" required>
+              <option value="adultos">Inglés adultos</option>
+              <option value="fase_cca">Fase CCA</option>
+              <option value="individualizado">Programa individualizado</option>
+              <option value="aviacion">Aviation English</option>
+            </select>
+            <select id="f-fase" required>
+              <option value="experta">Adultos (experta)</option>
+              <option value="critica">Crítica (11 a 15)</option>
+              <option value="logica">Lógica (6 a 10)</option>
+              <option value="ludica">Lúdica (3 a 5)</option>
+              <option value="sensorial">Sensorial (0 a 2)</option>
+              <option value="adulto_vital">Adulto Vital</option>
+            </select>
+            <select id="f-nivel">
+              <option value="">Sin nivel de inglés</option>
+              <option value="rookie">Rookie</option>
+              <option value="rookie_plus">Rookie+</option>
+              <option value="gladiator">Gladiator</option>
+              <option value="gladiator_plus">Gladiator+</option>
+              <option value="avenger">Avenger</option>
+            </select>
+            <select id="f-pi" aria-label="Vínculo con el registro de clase">
+              <option value="">Sin vínculo con el registro de clase</option>
+            </select>
+            <label class="mg-suave"><input type="checkbox" id="f-prueba" /> Es de prueba</label>
+            <button class="mg-boton mg-boton-chico">Crear ficha</button>
+          </form>
+        </article>
         <article class="mg-card">
           <h2>Crear o cambiar una cuenta</h2>
           <p class="mg-suave">La persona tiene que haber entrado una vez con Google en Mi Gimnasio.</p>

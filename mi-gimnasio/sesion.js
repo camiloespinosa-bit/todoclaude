@@ -24,6 +24,9 @@ const MG_ERRORES = {
   CLASE_FUTURA: "La clase todavía no ha pasado.",
   ERRORES_INVALIDOS: "Máximo 5 errores, cada uno con lo que dijo y la forma mejor.",
   VERSION_NO_VIGENTE: "Esa versión de la autorización ya no está vigente.",
+  DATOS_INVALIDOS: "Revisa los datos: código de 2 a 8 letras o números y nombre de pila.",
+  CODIGO_EN_USO: "Ese código ya lo tiene otra ficha.",
+  FECHA_INVALIDA: "Revisa el mes de nacimiento.",
   FUNCION_FALTA: "Falta activar esta parte en Supabase (ver mi-gimnasio/README.md).",
 };
 
