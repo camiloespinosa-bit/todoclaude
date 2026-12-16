@@ -240,6 +240,22 @@ $("f-cuenta").addEventListener("submit", async (ev) => {
   } catch (e) { $("m-cuentas").textContent = e.message; }
 });
 
+$("f-ficha").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const mes = $("f-nacimiento").value;
+  try {
+    await mgRpc("est_guardar", {
+      p_id: null, p_codigo: $("f-codigo").value, p_nombre: $("f-nombre").value,
+      p_nacimiento_mes: mes ? `${mes}-01` : null, p_fase: $("f-fase").value, p_programa: $("f-programa").value,
+      p_nivel: $("f-nivel").value || null, p_pi_estudiante: null, p_es_prueba: $("f-prueba").checked,
+    });
+    $("m-cuentas").textContent = `Ficha ${$("f-codigo").value.toUpperCase()} creada. Ya la puedes unir a sus reservas en Clases.`;
+    ev.target.reset();
+    await cargarFichas();
+    cargarAgenda();
+  } catch (e) { $("m-cuentas").textContent = e.message; }
+});
+
 $("f-vincular").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   try {

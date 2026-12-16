@@ -89,3 +89,4 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .mg-boton-google:hover { background: #f8f9fa; box-shadow: var(--sombra); }
 .mg-boton-google:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .mg-oki { display: block; margin: 0 auto; }
+#p-cuentas .mg-card { margin-bottom: 12px; }
