@@ -1,0 +1,56 @@
+# Panel del docente (`/profe/`)
+
+El ciclo diario de los programas individualizados, sin que los docentes entren al Drive:
+
+1. El profe entra a `gimnasiodelcerebro.co/profe/` con su cuenta de Google y ve solo a sus niños.
+2. Abre la clase del día (los PDF que preparó la tarea programada) y la da.
+3. Al terminar, toma la foto del registro con el botón naranja. La foto llega sola a la carpeta del
+   buzón de ese niño en el Drive, con el nombre `Clase N · Registro · fecha.jpg`.
+4. La tarea programada "Borrador de la clase siguiente" revisa el buzón cada hora, ordena la foto y
+   prepara la clase siguiente en la carpeta Clases del niño.
+5. Cada 15 minutos el panel copia de esa carpeta las dos clases más recientes. El profe las ve sin
+   que nadie tenga que aprobarlas.
+6. El profe puede dejar sugerencias sobre la clase. Administración las lee en **Organizar**.
+
+Nunca se escriben aquí nombres ni datos de los niños: este repositorio es público. Quién es quién y
+qué carpetas tiene cada uno se guarda en Supabase desde la pantalla **Organizar**.
+
+## Piezas
+
+| Archivo | Qué hace |
+|---|---|
+| `profe/index.html`, `profe.js`, `profe.css` | La página. Usa `../mi-gimnasio/sesion.js` para entrar con Google. |
+| `supabase/migrations/027_panel_docente.sql` | Niños por docente, carpetas de Drive por niño, fotos, clases copiadas y sugerencias. Bucket privado `clases`. |
+| `supabase/functions/clases/index.ts` | La única pieza que habla con Google Drive: sube la foto al buzón, copia los PDF y da enlaces temporales (10 min). |
+| `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
+
+## Quién puede qué
+
+| Acción | Administración | Docente asignado | Otro docente | Familia |
+|---|---|---|---|---|
+| Ver al niño, sus clases y fotos | Sí | Sí | No | No |
+| Subir la foto del registro | Sí | Sí | No | No |
+| Dejar sugerencias | Sí | Sí | No | No |
+| Unir carpetas, asignar docentes, leer todas las sugerencias | Sí | No | No | No |
+
+## Cómo se reconoce el número de la clase
+
+Por el nombre del PDF en la carpeta Clases: `Clase 8 · Guía`, `<nombre> · Clase 12 · ...`,
+`... · Sesión 5 · ...`, `Ciclo2_Sesion3_..._Materiales`. Si el nombre trae `Ciclo N`, solo cuenta el
+ciclo más reciente. Un PDF sin número no aparece en el panel.
+
+## Puesta en marcha (una sola vez)
+
+1. Supabase > SQL Editor: correr `027_panel_docente.sql`.
+2. Google Cloud (el mismo proyecto de las reservas): activar **Google Drive API** y sacar en
+   OAuth Playground un refresh token nuevo con el permiso `https://www.googleapis.com/auth/drive`.
+3. Supabase > Edge Functions > Secrets: `GOOGLE_DRIVE_REFRESH_TOKEN` (y `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET`, `TAREAS_CLAVE` si no están ya).
+4. Supabase > Edge Functions: crear la función `clases` con `supabase/functions/clases/index.ts` y
+   desactivar **Verify JWT** (la función revisa la sesión ella misma).
+5. Supabase > Authentication > URL Configuration > Redirect URLs: agregar
+   `https://gimnasiodelcerebro.co/profe/`.
+6. SQL Editor: correr `supabase/setup/panel_docente.sql`.
+7. Entrar a `/profe/` como administración > **Organizar**: pegar los enlaces de las carpetas
+   Buzón y Clases de cada niño y marcar su docente. La cuenta del docente se crea antes en el panel
+   maestro (`/mi-gimnasio/panel.html`).

@@ -1,0 +1,79 @@
+/* Panel del docente. Colores y letra de assets/css/style.css (marca Oki, Poppins). */
+body.pd { margin: 0; background: var(--fondo-claro); font-family: var(--fuente); color: var(--texto); }
+.pd-top { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--borde); }
+.pd-logo { width: 36px; height: 36px; border-radius: 50%; background: var(--tint-azul); }
+.pd-marca { font-weight: 800; color: var(--azul); }
+.pd-espacio { flex: 1; }
+.pd-chip { background: var(--tint-verde); color: var(--verde-profundo); font-weight: 700; font-size: .8rem; padding: 4px 12px; border-radius: 999px; }
+.pd-link { background: none; border: 0; font: inherit; font-weight: 600; color: var(--azul); cursor: pointer; padding: 6px 8px; }
+body.pd .pd-link-claro { color: #fff; opacity: .85; font-size: .85rem; padding: 10px 0 0; }
+.pd-main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+.pd-suave { color: var(--texto-suave); margin: 4px 0; }
+.pd-aviso { color: var(--naranja-profundo); font-weight: 600; min-height: 1.2em; margin: 8px 0; }
+.pd-aviso.ok { color: var(--verde-profundo); }
+
+/* Entrar */
+.pd-entrar { text-align: center; padding: 40px 0; }
+.pd-oki { width: 150px; }
+.pd-entrar h1 { color: var(--azul); margin: 12px 0 4px; }
+.pd-google { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; background: #fff; border: 1px solid var(--borde);
+  border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600; cursor: pointer; box-shadow: var(--sombra); }
+
+/* Mis estudiantes */
+.pd-saludo { color: var(--azul); font-size: 1.8rem; margin: 0; }
+.pd-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+.pd-tarjeta { text-align: left; background: #fff; border: 1px solid var(--borde); border-radius: 18px; padding: 20px; font: inherit; color: inherit;
+  cursor: pointer; box-shadow: var(--sombra); transition: transform .15s var(--ease-out), box-shadow .15s var(--ease-out); }
+.pd-tarjeta:hover { transform: translateY(-2px); box-shadow: var(--sombra-lg); }
+.pd-tarjeta h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.pd-estado { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: .88rem; }
+.pd-estado.lista { background: var(--tint-verde); color: var(--verde-profundo); }
+.pd-estado.espera { background: #FFF8D6; color: #8A6D00; }
+.pd-estado.falta { background: var(--tint-naranja); color: var(--naranja-profundo); }
+.pd-estado.gris { background: var(--fondo-claro); color: var(--texto-suave); }
+.pd-vacio { background: #fff; border-radius: 18px; padding: 28px; text-align: center; box-shadow: var(--sombra); }
+.pd-vacio img { width: 110px; }
+
+/* Un estudiante */
+.pd-volver { background: none; border: 0; font: inherit; font-size: 1.25rem; font-weight: 800; color: var(--azul); cursor: pointer; padding: 0 0 16px; }
+.pd-hero { background: linear-gradient(120deg, var(--azul) 0%, var(--azul-vivo) 55%, var(--turquesa) 100%); color: #fff; border-radius: 22px; padding: 24px; }
+.pd-hero h2 { margin: 0; font-size: 1.6rem; }
+body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
+.pd-archivos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+.pd-archivo { display: flex; align-items: center; gap: 12px; background: #fff; color: var(--texto); border: 0; border-radius: 14px; padding: 14px 16px;
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.pd-archivo span:first-child { font-size: 1.5rem; }
+.pd-archivo small { display: block; font-weight: 400; color: var(--texto-suave); }
+.pd-foto { margin: 20px 0; border: 2px dashed #F5B26B; border-radius: 22px; padding: 24px; text-align: center; background: #fff; }
+.pd-boton-foto { display: inline-block; background: linear-gradient(180deg, #FF9A2E, var(--naranja)); color: #fff; font-weight: 800; font-size: 1.25rem;
+  padding: 18px 36px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 20px rgba(245, 124, 0, .3); }
+.pd-boton-foto.ocupado { opacity: .6; pointer-events: none; }
+.pd-num input { width: 70px; font: inherit; padding: 4px 8px; border: 1px solid var(--borde); border-radius: 8px; text-align: center; }
+.pd-card { background: #fff; border-radius: 20px; padding: 20px 22px; box-shadow: var(--sombra); margin-bottom: 18px; }
+.pd-card h3 { margin: 0 0 8px; color: var(--azul); }
+.pd-ciclo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.pd-ciclo li { display: flex; align-items: center; gap: 12px; }
+.pd-ciclo b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: var(--verde); }
+.pd-ciclo li.ahora b { background: var(--amarillo); color: var(--texto); }
+.pd-ciclo li.luego b { background: var(--fondo-claro); color: var(--texto-suave); }
+.pd-ciclo li.luego { color: var(--texto-suave); }
+.pd-sugerir { display: grid; gap: 10px; margin-top: 8px; }
+.pd-sugerir textarea { font: inherit; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; resize: vertical; }
+.pd-boton { justify-self: start; background: var(--azul); color: #fff; border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+.pd-boton:hover { background: var(--azul-oscuro); }
+.pd-boton-chico { padding: 6px 14px; font-size: .85rem; }
+.pd-sugerencias { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.pd-sugerencias li { background: var(--fondo-claro); border-radius: 12px; padding: 10px 14px; }
+.pd-sugerencias li.nueva { background: var(--tint-naranja); }
+.pd-sugerencias small { color: var(--texto-suave); display: block; }
+
+/* Organizar */
+.pd-admin { display: grid; gap: 14px; margin: 16px 0 24px; }
+.pd-admin .pd-card { margin: 0; }
+.pd-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.pd-campos label { display: grid; gap: 4px; font-size: .85rem; color: var(--texto-suave); }
+.pd-campos input { font: inherit; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px; }
+.pd-docentes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pd-docentes label { border: 1px solid var(--borde); border-radius: 999px; padding: 4px 12px; font-size: .9rem; cursor: pointer; }
+.pd-docentes input { margin-right: 6px; }
+@media (max-width: 600px) { .pd-campos { grid-template-columns: 1fr; } .pd-marca { display: none; } }
