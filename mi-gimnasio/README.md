@@ -2,8 +2,13 @@
 
 Mi Gimnasio es la app donde cada estudiante (o su familia) ve en qué clase va, con qué docente es la
 próxima, las retros del profe, sus errores con la forma correcta y su meta de fluidez. El diseño está
-en el lienzo de la propuesta; aquí está la parte de la base de datos. Las pantallas llegan en un PR
-aparte.
+en el lienzo de la propuesta.
+
+Páginas:
+- `mi-gimnasio/index.html`: la app del estudiante o la familia (Hoy, Ruta, Profe, Errores, Juegos).
+- `mi-gimnasio/panel.html`: el panel maestro del equipo (clases del día, docente, asistencia, cierre
+  de clase y, para administración, cuentas y familias).
+- `mi-gimnasio/sesion.js`: entrar con Google y llamar a la base, compartido por las dos.
 
 Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones/README.md`).
 
@@ -48,13 +53,19 @@ administración.
 1. Correr 022, 023, 024 y 025 en el SQL Editor.
 2. Activar Google en Supabase > Authentication > Providers > Google. Pide un "OAuth client" de Google
    Cloud (ID y secreto). Verifica los pasos actuales en la documentación de Supabase, cambian seguido.
-3. Entrar una vez con Google y volverse administración con el insert que está al inicio de
-   `023_cuentas_familias.sql` (cambiando correo y nombre en el editor, nunca en el repositorio).
-4. Desde ahí, las demás cuentas se crean con `adm_cuenta_guardar` (la persona tiene que haber
+3. En Supabase > Authentication > URL Configuration, agregar a "Redirect URLs":
+   `https://gimnasiodelcerebro.co/mi-gimnasio/index.html` y `https://gimnasiodelcerebro.co/mi-gimnasio/panel.html`.
+   Sin esto, Google no puede devolver a la persona a la página.
+4. Volverse administración: el insert está al inicio de `023_cuentas_familias.sql` como COMENTARIO
+   (líneas con `--`), así que correr la 023 no lo ejecuta. Hay que copiarlo sin los `--`, poner el
+   correo en el editor (nunca en el repositorio) y correrlo aparte. El correo tiene que existir en
+   `auth.users` (`select email from auth.users;`).
+5. Desde ahí, las demás cuentas se crean con `adm_cuenta_guardar` (la persona tiene que haber
    entrado una vez con Google).
 
 ## Pendiente
 
-- Pantallas: app del estudiante y panel maestro (PR siguiente).
+- Firmar la autorización dentro de la app (cuando el abogado apruebe el texto).
+- Juegos con los errores propios de cada estudiante.
 - Pagos con Bold: esperan la confirmación de Bold sobre Bre-B y el webhook.
 - Texto de la autorización de la app, aprobado por el abogado.

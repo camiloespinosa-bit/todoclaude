@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel | Mi Gimnasio</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="mi-gimnasio.css" />
+</head>
+<body class="mg">
+  <main class="mg-panel">
+    <header class="mg-top">
+      <span class="mg-marca">Panel · Mi Gimnasio</span>
+      <span id="p-rol" class="mg-etiqueta" hidden></span>
+      <button id="btn-salir" class="mg-link" hidden>Salir</button>
+    </header>
+
+    <section id="v-entrar" class="mg-centro" hidden>
+      <h1>Panel del equipo</h1>
+      <p class="mg-suave">Entra con tu cuenta de Google de docente o administración.</p>
+      <button id="btn-google" class="mg-boton">Entrar con Google</button>
+      <p id="m-entrar" class="mg-aviso" role="status"></p>
+    </section>
+
+    <section id="v-panel" hidden>
+      <nav class="mg-pestanas" aria-label="Secciones">
+        <button data-p="agenda" class="activo">Clases</button>
+        <button data-p="cuentas" data-solo-admin hidden>Cuentas y familias</button>
+      </nav>
+
+      <div id="p-agenda">
+        <div class="mg-filtros">
+          <button id="dia-ant" class="mg-boton mg-boton-chico mg-boton-borde" aria-label="Día anterior">‹</button>
+          <input type="date" id="dia" />
+          <button id="dia-sig" class="mg-boton mg-boton-chico mg-boton-borde" aria-label="Día siguiente">›</button>
+          <button id="dia-hoy" class="mg-boton mg-boton-chico mg-boton-borde">Hoy</button>
+          <span class="mg-suave" id="nota-rol"></span>
+        </div>
+        <p id="m-agenda" class="mg-aviso" role="status"></p>
+        <div id="lista-sesiones"></div>
+        <p class="mg-suave">Mover y cancelar clases sigue en el <a href="../reservas/panel.html">panel de reservas</a> (solo administración).</p>
+      </div>
+
+      <div id="p-cuentas" hidden>
+        <article class="mg-card">
+          <h2>Crear o cambiar una cuenta</h2>
+          <p class="mg-suave">La persona tiene que haber entrado una vez con Google en Mi Gimnasio.</p>
+          <form id="f-cuenta" class="mg-filtros">
+            <input type="email" id="c-correo" placeholder="correo de Google" required />
+            <select id="c-rol">
+              <option value="familia">Familia o estudiante</option>
+              <option value="docente">Docente</option>
+              <option value="admin">Administración</option>
+            </select>
+            <input id="c-nombre" placeholder="Nombre visible" maxlength="60" />
+            <button class="mg-boton mg-boton-chico">Guardar</button>
+          </form>
+        </article>
+        <article class="mg-card">
+          <h2>Vincular una ficha a una cuenta</h2>
+          <form id="f-vincular" class="mg-filtros">
+            <input type="email" id="v-correo" placeholder="correo de la cuenta" required />
+            <select id="v-ficha" required></select>
+            <select id="v-relacion">
+              <option value="propio">Es la persona (adulto o niño con su cuenta)</option>
+              <option value="acudiente">Papá, mamá o acudiente</option>
+            </select>
+            <button class="mg-boton mg-boton-chico">Vincular</button>
+          </form>
+        </article>
+        <p id="m-cuentas" class="mg-aviso" role="status"></p>
+        <div id="lista-cuentas"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="d-cierre" class="mg-dialogo">
+    <form id="f-cierre" method="dialog">
+      <h2>Cerrar clase <span id="cierre-quien" class="mg-suave"></span></h2>
+      <div class="mg-campo"><label for="k-malla">Sesión del nivel (1 a 20)</label><input type="number" id="k-malla" min="1" max="20" /></div>
+      <div class="mg-campo"><label for="k-tema">Tema</label><input id="k-tema" maxlength="120" /></div>
+      <div class="mg-campo"><label for="k-retro">Retro para el estudiante</label><textarea id="k-retro" rows="3" maxlength="600"></textarea></div>
+      <div class="mg-campo"><label for="k-fluidez">Fluidez medida (minutos:segundos, opcional)</label><input id="k-fluidez" placeholder="4:20" pattern="\d{1,2}:\d{2}" /></div>
+      <div class="mg-campo"><label for="k-reto">Reto para la casa</label><input id="k-reto" maxlength="200" /></div>
+      <div class="mg-campo">
+        <label>Errores (hasta 5): lo que dijo, la forma mejor y por qué</label>
+        <div id="k-errores"></div>
+        <button type="button" id="k-mas" class="mg-boton mg-boton-chico mg-boton-borde">Agregar error</button>
+      </div>
+      <p id="m-cierre" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros">
+        <button type="submit" value="guardar" class="mg-boton">Guardar cierre</button>
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../reservas/config.js"></script>
+  <script src="sesion.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

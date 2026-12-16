@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi Gimnasio | El Gimnasio del Cerebro</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="mi-gimnasio.css" />
+</head>
+<body class="mg">
+  <main class="mg-app">
+    <header class="mg-top">
+      <span class="mg-marca">Mi Gimnasio</span>
+      <button id="btn-perfil" class="mg-link" hidden>Cambiar</button>
+      <button id="btn-salir" class="mg-link" hidden>Salir</button>
+    </header>
+
+    <!-- Entrar -->
+    <section id="v-entrar" class="mg-centro" hidden>
+      <img src="../assets/img/oki/oki-base-saludo.svg" alt="Oki saludando" class="mg-oki" />
+      <h1>Tu clase, tu ruta y tu profe, en un solo lugar</h1>
+      <p class="mg-suave">Entra con la cuenta de Google que registraste en el Gimnasio.</p>
+      <button id="btn-google" class="mg-boton">Entrar con Google</button>
+      <p id="m-entrar" class="mg-aviso" role="status"></p>
+    </section>
+
+    <!-- Cuenta sin activar -->
+    <section id="v-sin-cuenta" class="mg-centro" hidden>
+      <img src="../assets/img/oki/oki-pensando.svg" alt="Oki pensando" class="mg-oki" />
+      <h1>Tu cuenta todavía no está activa</h1>
+      <p class="mg-suave">Mi Gimnasio es para estudiantes con plan activo. Si ya pagaste, escríbenos y la activamos.</p>
+      <a class="mg-boton" href="https://wa.me/573014916120" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    </section>
+
+    <!-- Docentes y administración -->
+    <section id="v-equipo" class="mg-centro" hidden>
+      <img src="../assets/img/oki/oki-senalando.svg" alt="Oki señalando" class="mg-oki" />
+      <h1>Hola, equipo</h1>
+      <p class="mg-suave">Tu cuenta es de docente o administración. Tu lugar es el panel.</p>
+      <a class="mg-boton" href="panel.html">Ir al panel</a>
+    </section>
+
+    <!-- Elegir perfil -->
+    <section id="v-perfiles" hidden>
+      <h1 class="mg-titulo">¿Quién entra?</h1>
+      <div id="lista-perfiles" class="mg-lista"></div>
+    </section>
+
+    <!-- App -->
+    <section id="v-app" hidden>
+      <div class="mg-saludo">
+        <p class="mg-suave" id="a-programa"></p>
+        <h1 id="a-nombre"></h1>
+      </div>
+      <p id="m-app" class="mg-aviso" role="status"></p>
+      <div id="tab-hoy" class="mg-tab"></div>
+      <div id="tab-ruta" class="mg-tab" hidden></div>
+      <div id="tab-profe" class="mg-tab" hidden></div>
+      <div id="tab-errores" class="mg-tab" hidden></div>
+      <div id="tab-juegos" class="mg-tab" hidden></div>
+      <nav class="mg-nav" aria-label="Secciones">
+        <button data-tab="hoy" class="activo">Hoy</button>
+        <button data-tab="ruta">Ruta</button>
+        <button data-tab="profe">Profe</button>
+        <button data-tab="errores">Errores</button>
+        <button data-tab="juegos">Juegos</button>
+      </nav>
+    </section>
+  </main>
+  <script src="../reservas/config.js"></script>
+  <script src="sesion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
