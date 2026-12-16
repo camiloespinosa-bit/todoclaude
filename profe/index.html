@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mis clases | Panel del docente</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="profe.css" />
+</head>
+<body class="pd">
+  <header class="pd-top">
+    <img src="../assets/img/oki/oki-base-saludo.svg" alt="" class="pd-logo" />
+    <span class="pd-marca">El Gimnasio del Cerebro</span>
+    <span id="t-rol" class="pd-chip" hidden>Docente</span>
+    <span class="pd-espacio"></span>
+    <button id="btn-admin" class="pd-link" hidden>Organizar</button>
+    <button id="btn-salir" class="pd-link" hidden>Salir</button>
+  </header>
+
+  <main class="pd-main">
+    <!-- Entrar -->
+    <section id="v-entrar" class="pd-entrar" hidden>
+      <img src="../assets/img/oki/oki-base-saludo.svg" alt="Oki saludando" class="pd-oki" />
+      <h1>Mis clases</h1>
+      <p class="pd-suave">Entra con tu cuenta de Google de docente.</p>
+      <button id="btn-google" class="pd-google"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuar con Google</span></button>
+      <p id="m-entrar" class="pd-aviso" role="status"></p>
+    </section>
+
+    <!-- Mis estudiantes -->
+    <section id="v-lista" hidden>
+      <h1 class="pd-saludo" id="saludo">Hola, profe 👋</h1>
+      <p class="pd-suave" id="hoy"></p>
+      <p id="m-lista" class="pd-aviso" role="status"></p>
+      <div id="tarjetas" class="pd-tarjetas"></div>
+    </section>
+
+    <!-- Un estudiante -->
+    <section id="v-nino" hidden>
+      <button class="pd-volver" id="btn-volver">← <span id="n-nombre">Estudiante</span></button>
+
+      <article class="pd-hero">
+        <h2 id="h-titulo">Clase de hoy</h2>
+        <p id="h-sub"></p>
+        <div id="h-archivos" class="pd-archivos"></div>
+        <button id="btn-buscar" class="pd-link pd-link-claro">Buscar clases nuevas en el Drive</button>
+      </article>
+
+      <div class="pd-foto">
+        <label class="pd-boton-foto">
+          <input type="file" id="in-foto" accept="image/*" capture="environment" hidden />
+          📷 Tomar foto del registro
+        </label>
+        <p class="pd-suave" id="f-nota">Llega sola a la carpeta del buzón. Sin entrar a Drive.</p>
+        <p class="pd-suave pd-num">Es el registro de la clase <input type="number" id="f-numero" min="1" max="999" inputmode="numeric" /></p>
+        <p id="m-foto" class="pd-aviso" role="status"></p>
+      </div>
+
+      <article class="pd-card">
+        <h3 id="c-titulo">El ciclo</h3>
+        <ol id="ciclo" class="pd-ciclo"></ol>
+      </article>
+
+      <article class="pd-card">
+        <h3>¿Algo para mejorar esta clase?</h3>
+        <p class="pd-suave">Lo lee administración para ir afinando cómo se diseñan las clases.</p>
+        <form id="f-sugerencia" class="pd-sugerir">
+          <textarea id="s-texto" rows="3" maxlength="2000" placeholder="Ej.: la actividad 3 fue muy larga; le encantó el juego de memoria." required></textarea>
+          <button class="pd-boton" type="submit">Enviar sugerencia</button>
+        </form>
+        <p id="m-sugerencia" class="pd-aviso" role="status"></p>
+        <ul id="sugerencias" class="pd-sugerencias"></ul>
+      </article>
+    </section>
+
+    <!-- Organizar (solo administración) -->
+    <section id="v-admin" hidden>
+      <button class="pd-volver" id="btn-volver-admin">← Mis estudiantes</button>
+      <h1 class="pd-saludo">Organizar</h1>
+      <p class="pd-suave">Une cada niño con sus carpetas de Drive y con su docente. Pega el enlace de la carpeta tal como sale en el navegador.</p>
+      <p id="m-admin" class="pd-aviso" role="status"></p>
+      <div id="admin-lista" class="pd-admin"></div>
+      <article class="pd-card">
+        <h3>Sugerencias de los docentes</h3>
+        <ul id="admin-sugerencias" class="pd-sugerencias"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="../reservas/config.js"></script>
+  <script src="../mi-gimnasio/sesion.js"></script>
+  <script src="profe.js"></script>
+</body>
+</html>
