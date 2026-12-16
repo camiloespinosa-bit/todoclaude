@@ -44,8 +44,9 @@ ciclo más reciente. Un PDF sin número no aparece en el panel.
 1. Supabase > SQL Editor: correr `027_panel_docente.sql`.
 2. Google Cloud (el mismo proyecto de las reservas): activar **Google Drive API** y sacar en
    OAuth Playground un refresh token nuevo con el permiso `https://www.googleapis.com/auth/drive`.
-3. Supabase > Edge Functions > Secrets: `GOOGLE_DRIVE_REFRESH_TOKEN` (y `GOOGLE_CLIENT_ID`,
-   `GOOGLE_CLIENT_SECRET`, `TAREAS_CLAVE` si no están ya).
+3. Supabase > Edge Functions > Secrets: `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` y
+   `GOOGLE_DRIVE_REFRESH_TOKEN` (del cliente con el que se sacó el permiso de Drive; si es el mismo
+   del calendario, bastan `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`), y `TAREAS_CLAVE` si no está.
 4. Supabase > Edge Functions: crear la función `clases` con `supabase/functions/clases/index.ts` y
    desactivar **Verify JWT** (la función revisa la sesión ella misma).
 5. Supabase > Authentication > URL Configuration > Redirect URLs: agregar
