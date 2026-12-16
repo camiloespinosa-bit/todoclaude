@@ -81,3 +81,11 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .mg-sesion select, .mg-fila select { font: inherit; font-size: .85rem; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .mg-error-fila input, .mg-campo input, .mg-campo textarea { min-width: 0; width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; }
 #k-mas { width: auto; }
+
+/* Botón de Google: blanco con el logo de colores, como pide Google en sus pautas de marca. */
+.mg-boton-google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: min(320px, 100%);
+  background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: var(--radio-sm); padding: 11px 16px;
+  font: inherit; font-weight: 600; cursor: pointer; margin-top: 8px; }
+.mg-boton-google:hover { background: #f8f9fa; box-shadow: var(--sombra); }
+.mg-boton-google:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.mg-oki { display: block; margin: 0 auto; }
