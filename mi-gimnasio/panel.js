@@ -48,6 +48,16 @@ async function cargarFichas() {
   for (const f of fichas) sel.append(new Option(`${f.codigo} · ${f.nombre}`, f.id));
 }
 
+// Estudiantes del registro de clase (programas individualizados), para enlazar su autorización.
+async function cargarPi() {
+  let pi = [];
+  try { pi = (await mgRpc("pi_estudiantes_lista")) ?? []; } catch { pi = []; }
+  const usados = new Set(fichas.map((f) => f.pi_estudiante_id).filter(Boolean));
+  const sel = $("f-pi");
+  sel.replaceChildren(new Option("Sin vínculo con el registro de clase", ""));
+  for (const p of pi) if (!usados.has(p.id)) sel.append(new Option(`Registro: ${p.codigo} · ${p.nombre}`, p.id));
+}
+
 async function cargarDocentes() {
   try { docentes = (await mgRpc("adm_docentes")) ?? []; } catch { docentes = []; }
 }
@@ -247,11 +257,12 @@ $("f-ficha").addEventListener("submit", async (ev) => {
     await mgRpc("est_guardar", {
       p_id: null, p_codigo: $("f-codigo").value, p_nombre: $("f-nombre").value,
       p_nacimiento_mes: mes ? `${mes}-01` : null, p_fase: $("f-fase").value, p_programa: $("f-programa").value,
-      p_nivel: $("f-nivel").value || null, p_pi_estudiante: null, p_es_prueba: $("f-prueba").checked,
+      p_nivel: $("f-nivel").value || null, p_pi_estudiante: $("f-pi").value || null, p_es_prueba: $("f-prueba").checked,
     });
     $("m-cuentas").textContent = `Ficha ${$("f-codigo").value.toUpperCase()} creada. Ya la puedes unir a sus reservas en Clases.`;
     ev.target.reset();
     await cargarFichas();
+    cargarPi();
     cargarAgenda();
   } catch (e) { $("m-cuentas").textContent = e.message; }
 });
@@ -287,7 +298,7 @@ for (const b of document.querySelectorAll(".mg-pestanas button")) {
     for (const o of document.querySelectorAll(".mg-pestanas button")) o.classList.toggle("activo", o === b);
     $("p-agenda").hidden = b.dataset.p !== "agenda";
     $("p-cuentas").hidden = b.dataset.p !== "cuentas";
-    if (b.dataset.p === "cuentas") cargarCuentas();
+    if (b.dataset.p === "cuentas") { cargarCuentas(); cargarPi(); }
   });
 }
 
