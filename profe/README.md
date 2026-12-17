@@ -11,6 +11,12 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
 5. Cada 15 minutos el panel copia de esa carpeta las dos clases más recientes. El profe las ve sin
    que nadie tenga que aprobarlas.
 6. El profe puede dejar sugerencias sobre la clase. Administración las lee en **Organizar**.
+7. La misma tarea deja actividades para la casa (hoja para imprimir, actividad en familia) en la
+   subcarpeta **"Para casa"** de la carpeta Clases del niño, con nombres como
+   `Para casa · Clase 8 · Hoja para imprimir · <tema>.pdf`. La función `clases` las copia cada
+   15 minutos a la pestaña "Para casa" de la app de la familia (migración 033). Llegan sin
+   aprobación (decisión de Camilo, 17 dic 2026); si algún día se quiere aprobar antes:
+   `select adm_casa_aprobar(true)` y publicar con `adm_casa_publicar`.
 
 Nunca se escriben aquí nombres ni datos de los niños: este repositorio es público. Quién es quién y
 qué carpetas tiene cada uno se guarda en Supabase desde la pantalla **Organizar**.
@@ -22,6 +28,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde la pantalla **Organizar
 | `profe/index.html`, `profe.js`, `profe.css` | La página. Usa `../mi-gimnasio/sesion.js` para entrar con Google. |
 | `supabase/migrations/027_panel_docente.sql` | Niños por docente, carpetas de Drive por niño, fotos, clases copiadas y sugerencias. Bucket privado `clases`. |
 | `supabase/functions/clases/index.ts` | La única pieza que habla con Google Drive: sube la foto al buzón, copia los PDF y da enlaces temporales (10 min). |
+| `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
 | `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
 
 ## Quién puede qué

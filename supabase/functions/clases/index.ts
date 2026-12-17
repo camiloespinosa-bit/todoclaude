@@ -9,6 +9,10 @@
 //   para ver el PDF de la clase o la foto.
 // - {"accion": "sincronizar", "estudiante": ...}: busca en la carpeta Clases del niño los PDF nuevos de
 //   las dos últimas clases y los copia al panel. Lo usa el botón "Buscar clase nueva".
+// - {"accion": "abrir", "tipo": "casa", "id": ...}: lo mismo para una actividad de "Para casa"; la
+//   familia del niño también puede (casa_puede_abrir, migración 033).
+// - Al sincronizar también se copian los PDF de la subcarpeta "Para casa" de la carpeta Clases
+//   (las últimas 40) a la pestaña Para casa de la app de la familia.
 // - {"accion": "sincronizar_todo"}: lo mismo para todos los niños y reintenta las fotos que no
 //   llegaron a Drive. La llama la tarea programada de Supabase (supabase/setup/panel_docente.sql) con
 //   la clave de tareas.
@@ -103,6 +107,18 @@ async function puede(req: Request, estudiante: string): Promise<boolean> {
   return r.ok && (await r.json().catch(() => false)) === true;
 }
 
+// ¿Puede abrir esta actividad de Para casa? (casa_puede_abrir, migración 033).
+async function puedeCasa(req: Request, actividad: string): Promise<boolean> {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return false;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/casa_puede_abrir`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_actividad: actividad }),
+  });
+  return r.ok && (await r.json().catch(() => false)) === true;
+}
+
 // ---------- Google Drive ----------
 
 async function tokenDeGoogle(): Promise<string> {
@@ -155,6 +171,17 @@ async function listarPdfs(token: string, carpeta: string): Promise<ArchivoDrive[
   return datos.files ?? [];
 }
 
+// La subcarpeta "Para casa" dentro de la carpeta Clases del niño (la crea la tarea programada).
+async function carpetaParaCasa(token: string, carpetaClases: string): Promise<string | null> {
+  const q = `'${carpetaClases}' in parents and mimeType = 'application/vnd.google-apps.folder' and name = 'Para casa' and trashed = false`;
+  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&pageSize=5` +
+    `&fields=${encodeURIComponent("files(id)")}&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Drive no buscó la carpeta Para casa: ${datos?.error?.message ?? r.status}`);
+  return datos.files?.[0]?.id ?? null;
+}
+
 async function bajarDeDrive(token: string, id: string): Promise<Uint8Array> {
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -174,6 +201,25 @@ export function numeroDeClase(nombre: string): number | null {
 export function cicloDe(nombre: string): number {
   const m = nombre.match(/ciclo[\s_·.-]*(\d{1,2})(?!\d)/i);
   return m ? Number(m[1]) : 1;
+}
+
+// "Para casa · Clase 8 · Hoja para imprimir · Sílabas.pdf" → tipo hoja, título "Hoja para imprimir · Sílabas".
+export function tipoDeCasa(nombre: string): "hoja" | "familia" | "juego" | "guia" {
+  const n = nombre.toLowerCase();
+  if (/hoja|imprimir|ficha de trabajo/.test(n)) return "hoja";
+  if (/familia|en casa juntos|padres/.test(n)) return "familia";
+  if (/juego/.test(n)) return "juego";
+  return "guia";
+}
+
+export function tituloDeCasa(nombre: string): string {
+  const t = nombre.replace(/\.pdf$/i, "")
+    .replace(/^\s*para casa\s*[·_.-]*\s*/i, "")
+    .replace(/^(?:clase|sesi[oó]n)[\s_·.-]*\d{1,3}\s*[·_.-]*\s*/i, "")
+    // El tipo ya se muestra aparte: "Hoja para imprimir · Sílabas" → "Sílabas".
+    .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego)\s*[·:_-]\s*/i, "")
+    .trim();
+  return (t || "Actividad para casa").slice(0, 200);
 }
 
 // ---------- Acciones ----------
@@ -232,9 +278,15 @@ async function foto(req: Request) {
 }
 
 async function abrir(req: Request, cuerpo: Record<string, unknown>) {
-  const tipo = cuerpo.tipo === "foto" ? "pd_fotos" : "pd_clases";
   const id = String(cuerpo.id ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return responder({ error: "DATOS_INVALIDOS" }, 400);
+  if (cuerpo.tipo === "casa") {
+    if (!(await puedeCasa(req, id))) return responder({ error: "NO_AUTORIZADO" }, 403);
+    const fila = (await rest(`casa_actividades?id=eq.${id}&select=ruta`))?.[0];
+    if (!fila) return responder({ error: "NO_AUTORIZADO" }, 403);
+    return responder({ url: await enlaceTemporal(fila.ruta) });
+  }
+  const tipo = cuerpo.tipo === "foto" ? "pd_fotos" : "pd_clases";
   const fila = (await rest(`${tipo}?id=eq.${id}&select=estudiante_id,ruta`))?.[0];
   if (!fila || !(await puede(req, fila.estudiante_id))) return responder({ error: "NO_AUTORIZADO" }, 403);
   return responder({ url: await enlaceTemporal(fila.ruta) });
@@ -276,6 +328,38 @@ async function sincronizarEstudiante(token: string, estudiante: string, carpetaC
   return copiados;
 }
 
+// Copia a la pestaña Para casa los PDF de la subcarpeta "Para casa" (los 40 más nuevos).
+async function sincronizarCasa(token: string, estudiante: string, carpetaClases: string): Promise<number> {
+  const carpeta = await carpetaParaCasa(token, carpetaClases);
+  if (!carpeta) return 0;
+  const pdfs = (await listarPdfs(token, carpeta)).slice(0, 40);
+  const ya = await rest(`casa_actividades?estudiante_id=eq.${estudiante}&select=drive_id,drive_modificado`) as { drive_id: string; drive_modificado: string }[];
+  let copiados = 0;
+  for (const a of pdfs) {
+    const previo = ya.find((x) => x.drive_id === a.id);
+    if (previo && new Date(previo.drive_modificado).getTime() >= new Date(a.modifiedTime).getTime()) continue;
+    if (Number(a.size ?? 0) > MAX_PDF) continue;
+    const ruta = `casa/${estudiante}/${a.id}.pdf`;
+    await guardarEnStorage(ruta, await bajarDeDrive(token, a.id), "application/pdf");
+    // Sin "publicada": al crearla la pone la base (casa_ajustes); al actualizarla se conserva.
+    await rest("casa_actividades?on_conflict=drive_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        estudiante_id: estudiante, numero: numeroDeClase(a.name), tipo: tipoDeCasa(a.name), titulo: tituloDeCasa(a.name),
+        drive_id: a.id, drive_modificado: a.modifiedTime, ruta, copiado_en: previo ? undefined : new Date().toISOString(),
+      }),
+    });
+    copiados++;
+  }
+  // Lo que se borró del Drive (o ya no está entre las 40 más nuevas) sale de la app.
+  const vigentes = pdfs.map((a) => `"${a.id}"`).join(",");
+  await rest(`casa_actividades?estudiante_id=eq.${estudiante}` + (vigentes ? `&drive_id=not.in.(${vigentes})` : ""), {
+    method: "DELETE", headers: { Prefer: "return=minimal" },
+  });
+  return copiados;
+}
+
 async function reintentarFotos(token: string) {
   const desde = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString();
   const pendientes = await rest(`pd_fotos?drive_id=is.null&subida_en=gte.${desde}&select=id,estudiante_id,ruta,nombre_drive&limit=20`) as
@@ -298,8 +382,10 @@ async function sincronizar(req: Request, cuerpo: Record<string, unknown>) {
   if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
   const destino = await carpetas(estudiante);
   if (!destino) return responder({ error: "SIN_CARPETAS" }, 400);
-  const copiados = await sincronizarEstudiante(await tokenDeGoogle(), estudiante, destino.carpeta_clases);
-  return responder({ ok: true, copiados });
+  const token = await tokenDeGoogle();
+  const copiados = await sincronizarEstudiante(token, estudiante, destino.carpeta_clases);
+  const casa = await sincronizarCasa(token, estudiante, destino.carpeta_clases);
+  return responder({ ok: true, copiados, casa });
 }
 
 async function sincronizarTodo(req: Request) {
@@ -311,6 +397,8 @@ async function sincronizarTodo(req: Request) {
   const errores: string[] = [];
   for (const x of todos) {
     try { copiados += await sincronizarEstudiante(token, x.estudiante_id, x.carpeta_clases); }
+    catch (e) { errores.push(String((e as Error).message).slice(0, 120)); }
+    try { copiados += await sincronizarCasa(token, x.estudiante_id, x.carpeta_clases); }
     catch (e) { errores.push(String((e as Error).message).slice(0, 120)); }
   }
   await reintentarFotos(token);
