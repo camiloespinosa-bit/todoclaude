@@ -94,8 +94,6 @@ body.mg.en-app .mg-marca { visibility: hidden; }
 .mg-stat { text-align: center; }
 .mg-stat strong { font-size: 1.35rem; font-weight: 800; }
 
-/* Botón naranja del sitio, plano dentro de la app (sin degradado) */
-body.mg .boton--primario { background: var(--naranja); box-shadow: var(--sombra); }
 
 /* Panel administrativo */
 .mg-panel { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
@@ -296,4 +294,3 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .casa-grupo-cuenta { font-size: .78rem; font-weight: 700; color: var(--naranja-profundo); background: var(--tint-naranja); border-radius: 999px; padding: 3px 10px; }
 .casa-grupo-cuenta.completo { color: var(--verde-profundo); background: var(--tint-verde); }
 .casa-grupo:not([open]) { padding-bottom: 12px; }
-body.mg .boton--primario:hover { box-shadow: var(--sombra-lg); }

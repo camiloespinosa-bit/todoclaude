@@ -122,7 +122,7 @@ ul { padding-left: 1.2em; }
 .boton:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 .boton:active { transform: scale(0.97); }
 
-.boton--primario { background: linear-gradient(135deg, #FF9D45, var(--naranja) 55%, var(--naranja-profundo)); color: var(--blanco); box-shadow: 0 6px 18px rgba(245,124,0,0.28); }
+.boton--primario { background: var(--naranja); color: var(--blanco); box-shadow: var(--sombra); }
 .boton--secundario { background: transparent; border-color: var(--blanco); color: var(--blanco); }
 .boton--claro { background: var(--blanco); color: var(--azul); border-color: var(--blanco); }
 .boton--fantasma { background: transparent; color: var(--azul); border-color: var(--azul); }
@@ -130,7 +130,7 @@ ul { padding-left: 1.2em; }
 
 /* Movimiento decorativo de hover: solo en dispositivos que de verdad tienen hover (evita el "hover fantasma" al tocar en móvil) */
 @media (hover: hover) and (pointer: fine) {
-  .boton--primario:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(245,124,0,0.32); }
+  .boton--primario:hover { transform: translateY(-2px); box-shadow: var(--sombra-lg); }
   .boton--secundario:hover { background: rgba(255,255,255,0.12); }
   .boton--claro:hover { transform: translateY(-2px); box-shadow: var(--sombra-lg); }
   .boton--fantasma:hover { background: var(--tint-azul); }
