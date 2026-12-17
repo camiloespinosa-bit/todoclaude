@@ -337,8 +337,20 @@ async function esDocente(req: Request): Promise<boolean> {
 async function sincronizarVarias(sesiones: string[]) {
   const token = await tokenDeGoogle();
   let meet: string | null = null;
-  // En un bloque cada hora es su propio grupo; se devuelve el enlace de la primera hora.
-  for (const id of sesiones) meet ??= await sincronizarSesion(id, token);
+  let fallo: unknown = null;
+  // Se sincronizan TODAS las sesiones (antes, en clases virtuales, "??=" se saltaba las demás
+  // apenas la primera daba enlace de Meet: al mover una clase, el evento viejo quedaba con el
+  // estudiante). Si una falla, las otras igual se intentan. Se devuelve el enlace de la primera.
+  for (const id of sesiones) {
+    try {
+      const enlace = await sincronizarSesion(id, token);
+      meet ??= enlace;
+    } catch (e) {
+      console.error(e);
+      fallo ??= e;
+    }
+  }
+  if (fallo) throw fallo;
   return meet;
 }
 
