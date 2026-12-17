@@ -1,4 +1,4 @@
-/* Mi Gimnasio y panel maestro. Usa los colores y la letra de assets/css/style.css. */
+/* Mi Gimnasio y panel administrativo. Usa los colores y la letra de assets/css/style.css. */
 body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var(--texto); margin: 0; }
 .mg-app { max-width: 480px; margin: 0 auto; padding: 0 16px 96px; min-height: 100vh; }
 .mg-top { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
@@ -54,7 +54,7 @@ body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var
   color: var(--texto-suave); cursor: pointer; }
 .mg-nav button.activo { color: var(--azul); font-weight: 800; }
 
-/* Panel maestro */
+/* Panel administrativo */
 .mg-panel { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
 .mg-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 16px; }
 .mg-filtros input, .mg-campo input, .mg-campo select, .mg-campo textarea, .mg-filtros select {
@@ -91,7 +91,7 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .mg-oki { display: block; margin: 0 auto; }
 #p-cuentas .mg-card { margin-bottom: 12px; }
 
-/* Registros nuevos (panel maestro) */
+/* Registros nuevos (panel administrativo) */
 .mg-nuevos { margin-bottom: 16px; display: grid; gap: 12px; }
 .mg-nuevos-cab { display: flex; align-items: center; gap: 12px; }
 .mg-nuevos-cab h2 { margin: 0; font-size: 1.2rem; color: var(--azul); }

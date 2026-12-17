@@ -350,7 +350,7 @@ async function abrirAdmin() {
   const caja = $("admin-lista");
   caja.replaceChildren();
   if (datos.estudiantes.length === 0) {
-    caja.append(mgCrear("p", "pd-suave", "No hay fichas activas. Créalas en el panel maestro, pestaña Fichas y cuentas."));
+    caja.append(mgCrear("p", "pd-suave", "No hay fichas activas. Créalas en el panel administrativo, pestaña Fichas y cuentas."));
   }
   for (const e of datos.estudiantes) {
     const card = mgCrear("article", "pd-card");
