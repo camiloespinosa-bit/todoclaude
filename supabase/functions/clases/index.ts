@@ -12,7 +12,7 @@
 // - {"accion": "abrir", "tipo": "casa", "id": ...}: lo mismo para una actividad de "Para casa"; la
 //   familia del niño también puede (casa_puede_abrir, migración 033).
 // - Al sincronizar también se copian los PDF de la subcarpeta "Para casa" de la carpeta Clases
-//   (las últimas 40) a la pestaña Para casa de la app de la familia.
+//   (las últimas 200) a la pestaña Para casa de la app de la familia.
 // - {"accion": "sincronizar_todo"}: lo mismo para todos los niños y reintenta las fotos que no
 //   llegaron a Drive. La llama la tarea programada de Supabase (supabase/setup/panel_docente.sql) con
 //   la clave de tareas.
@@ -161,9 +161,9 @@ async function subirADrive(token: string, carpeta: string, nombre: string, cuerp
 
 type ArchivoDrive = { id: string; name: string; modifiedTime: string; size?: string };
 
-async function listarPdfs(token: string, carpeta: string): Promise<ArchivoDrive[]> {
+async function listarPdfs(token: string, carpeta: string, cuantos = 60): Promise<ArchivoDrive[]> {
   const q = `'${carpeta}' in parents and mimeType = 'application/pdf' and trashed = false`;
-  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=60` +
+  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=${cuantos}` +
     `&fields=${encodeURIComponent("files(id,name,modifiedTime,size)")}&supportsAllDrives=true&includeItemsFromAllDrives=true`;
   const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   const datos = await r.json().catch(() => ({}));
@@ -217,7 +217,7 @@ export function tituloDeCasa(nombre: string): string {
     .replace(/^\s*para casa\s*[·_.-]*\s*/i, "")
     .replace(/^(?:clase|sesi[oó]n)[\s_·.-]*\d{1,3}\s*[·_.-]*\s*/i, "")
     // El tipo ya se muestra aparte: "Hoja para imprimir · Sílabas" → "Sílabas".
-    .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego)\s*[·:_-]\s*/i, "")
+    .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego(?: en casa)?)\s*[·:_-]\s*/i, "")
     .trim();
   return (t || "Actividad para casa").slice(0, 200);
 }
@@ -328,11 +328,11 @@ async function sincronizarEstudiante(token: string, estudiante: string, carpetaC
   return copiados;
 }
 
-// Copia a la pestaña Para casa los PDF de la subcarpeta "Para casa" (los 40 más nuevos).
+// Copia a la pestaña Para casa los PDF de la subcarpeta "Para casa" (los 200 más nuevos).
 async function sincronizarCasa(token: string, estudiante: string, carpetaClases: string): Promise<number> {
   const carpeta = await carpetaParaCasa(token, carpetaClases);
   if (!carpeta) return 0;
-  const pdfs = (await listarPdfs(token, carpeta)).slice(0, 40);
+  const pdfs = (await listarPdfs(token, carpeta, 200));
   const ya = await rest(`casa_actividades?estudiante_id=eq.${estudiante}&select=drive_id,drive_modificado`) as { drive_id: string; drive_modificado: string }[];
   let copiados = 0;
   for (const a of pdfs) {
@@ -352,7 +352,7 @@ async function sincronizarCasa(token: string, estudiante: string, carpetaClases:
     });
     copiados++;
   }
-  // Lo que se borró del Drive (o ya no está entre las 40 más nuevas) sale de la app.
+  // Lo que se borró del Drive (o ya no está entre las 200 más nuevas) sale de la app.
   const vigentes = pdfs.map((a) => `"${a.id}"`).join(",");
   await rest(`casa_actividades?estudiante_id=eq.${estudiante}` + (vigentes ? `&drive_id=not.in.(${vigentes})` : ""), {
     method: "DELETE", headers: { Prefer: "return=minimal" },

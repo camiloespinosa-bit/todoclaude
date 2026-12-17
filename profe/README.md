@@ -14,7 +14,9 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
 7. La misma tarea deja actividades para la casa (hoja para imprimir, actividad en familia) en la
    subcarpeta **"Para casa"** de la carpeta Clases del niño, con nombres como
    `Para casa · Clase 8 · Hoja para imprimir · <tema>.pdf`. La función `clases` las copia cada
-   15 minutos a la pestaña "Para casa" de la app de la familia (migración 033). Llegan sin
+   15 minutos a la pestaña "Para casa" de la app de la familia (migración 033), agrupadas por clase.
+   Un PDF sin número de clase (por ejemplo, un plan de vacaciones) sale arriba como "Plan especial".
+   La tarea completa de a poco las clases anteriores que no tengan Para casa. Llegan sin
    aprobación (decisión de Camilo, 17 dic 2026); si algún día se quiere aprobar antes:
    `select adm_casa_aprobar(true)` y publicar con `adm_casa_publicar`.
 

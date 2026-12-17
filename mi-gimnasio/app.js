@@ -9,6 +9,7 @@ let elegido = null;
 
 function ver(id) {
   for (const v of VISTAS) $(v).hidden = v !== id;
+  document.body.classList.toggle("en-app", id === "v-app");
   $("btn-salir").hidden = id === "v-entrar";
   $("btn-perfil").hidden = !(id === "v-app" && (cuenta?.estudiantes?.length ?? 0) > 1);
 }
@@ -59,6 +60,7 @@ function mostrarPerfiles() {
 
 async function abrir(est) {
   elegido = est;
+  hoy = { r: null, reservas: null, casa: null };
   sessionStorage.setItem("mg-perfil", est.id);
   ver("v-app");
   $("a-nombre").textContent = `Hola, ${est.nombre}`;
@@ -82,33 +84,58 @@ function tarjeta(titulo, clase = "") {
 
 function vacio(texto) { return mgCrear("p", "mg-suave", texto); }
 
+// Hoy: próxima clase, mensaje del profe, lo de Para casa y tres números. clases.js y casa.js
+// avisan con hoyAviso() cuando cargan, y Hoy se vuelve a pintar con lo nuevo.
+let hoy = { r: null, reservas: null, casa: null };
+
+function hoyAviso(datos) {
+  Object.assign(hoy, datos);
+  if (hoy.r) pintarHoy(hoy.r);
+}
+
 function pintarHoy(r) {
+  hoy.r = r;
   const t = $("tab-hoy");
   t.replaceChildren();
+
   const prox = tarjeta("Tu próxima clase", "mg-destacada");
-  if (r.proxima) {
-    prox.append(mgCrear("p", "mg-grande", `${mgFecha(r.proxima.fecha)} · ${mgHora(r.proxima.inicio)}`));
-    prox.append(mgCrear("p", null, [r.proxima.docente ? `Con ${r.proxima.docente}` : null,
-      r.proxima.modalidad === "virtual" ? "Virtual" : "Presencial"].filter(Boolean).join(" · ")));
-    if (r.proxima.enlace_meet) {
+  const sig = r.proxima ?? hoy.reservas?.[0] ?? null;
+  if (sig) {
+    prox.append(mgCrear("p", "mg-grande", `${mgFecha(sig.fecha)} · ${mgHora(sig.inicio)}`));
+    prox.append(mgCrear("p", null, [sig.modalidad === "virtual" ? "Virtual" : "Presencial",
+      sig.docente ? `con ${sig.docente}` : null].filter(Boolean).join(" · ")));
+    if (sig.enlace_meet) {
       const a = mgCrear("a", "mg-boton mg-boton-claro", "Abrir enlace de la clase");
-      a.href = r.proxima.enlace_meet; a.target = "_blank"; a.rel = "noopener";
+      a.href = sig.enlace_meet; a.target = "_blank"; a.rel = "noopener";
       prox.append(a);
     }
+    const ir = mgCrear("a", "hoy-link", "Reprogramar o cancelar");
+    ir.href = "#"; ir.addEventListener("click", (e) => { e.preventDefault(); irA("clases"); });
+    prox.append(ir);
   } else {
-    prox.append(vacio("No tienes clases reservadas. Resérvalas en la pestaña Clases."));
+    prox.append(mgCrear("p", null, "No tienes clases reservadas."));
+    const ir = mgCrear("a", "hoy-link", "Reservar clases");
+    ir.href = "#"; ir.addEventListener("click", (e) => { e.preventDefault(); irA("clases"); });
+    prox.append(ir);
   }
   t.append(prox);
 
   const ultima = r.retros[0];
-  if (ultima?.reto) {
-    const c = tarjeta("Tu reto para esta semana");
-    c.append(mgCrear("p", null, ultima.reto));
+  if (ultima?.retro || ultima?.reto) {
+    const c = mgCrear("article", "mg-card hoy-msg");
+    c.append(mgCrear("p", "hoy-kicker", "Mensaje de tu profe"));
+    if (ultima.retro) c.append(mgCrear("p", "hoy-cita", `“${ultima.retro}”`));
+    if (ultima.reto) c.append(mgCrear("p", "mg-reto", `Reto: ${ultima.reto}`));
+    c.append(mgCrear("p", "mg-meta", [ultima.docente, ultima.fecha ? `después de la clase del ${mgFecha(ultima.fecha)}` : null].filter(Boolean).join(" · ")));
     t.append(c);
   }
 
+  if (hoy.casa) t.append(hoyCasa(hoy.casa));
+
   const stats = mgCrear("div", "mg-stats");
-  stats.append(stat(String(r.clases_vistas), "clases vistas"));
+  stats.append(stat(String(r.clases_vistas), "clases vistas", "azul"));
+  if (hoy.casa?.length) stats.append(stat(String(hoy.casa.filter((a) => a.hecha).length), "hechas en casa", "verde"));
+  if (hoy.reservas) stats.append(stat(String(hoy.reservas.length), "reservadas", "naranja"));
   if (r.meta_fluidez) {
     stats.append(stat(r.ultima_fluidez_seg != null ? mgMinutos(r.ultima_fluidez_seg) : "Sin medir",
       `fluidez · meta ${metaTexto(r.meta_fluidez)}`));
@@ -117,8 +144,44 @@ function pintarHoy(r) {
   t.append(stats);
 }
 
-function stat(valor, etiqueta) {
-  const s = mgCrear("div", "mg-stat");
+// Lo de Para casa de la clase más reciente: cuántas hojas, actividades en familia y juegos faltan.
+function hoyCasa(lista) {
+  const c = mgCrear("article", "mg-card");
+  const cab = mgCrear("div", "hoy-cab");
+  cab.append(mgCrear("h2", null, "Para casa"));
+  c.append(cab);
+  if (!lista.length) {
+    c.append(mgCrear("p", "mg-suave", "Después de cada clase llegan aquí actividades hechas para ti."));
+    return c;
+  }
+  const pendientes = lista.filter((a) => !a.hecha);
+  if (!pendientes.length) {
+    c.append(mgCrear("p", null, "¡Todo hecho! Pronto llegan actividades nuevas."));
+    return c;
+  }
+  const max = Math.max(...pendientes.map((a) => a.numero ?? 0));
+  const deClase = pendientes.filter((a) => (a.numero ?? 0) === max);
+  cab.append(mgCrear("span", "mg-meta", max ? `Clase ${max}` : "Plan especial"));
+  const ul = mgCrear("ul", "hoy-lista");
+  for (const [tipo, uno, varios, color] of [["hoja", "hoja para imprimir", "hojas para imprimir", "naranja"],
+    ["familia", "actividad en familia", "actividades en familia", "azul"], ["juego", "juego en casa", "juegos en casa", "verde"],
+    ["guia", "actividad", "actividades", "azul"]]) {
+    const n = deClase.filter((a) => a.tipo === tipo).length;
+    if (!n) continue;
+    const li = mgCrear("li");
+    li.append(mgCrear("b", `hoy-n ${color}`, String(n)), document.createTextNode(n === 1 ? uno : varios));
+    ul.append(li);
+  }
+  c.append(ul);
+  const b = mgCrear("button", "hoy-empezar", "Empezar");
+  b.type = "button";
+  b.addEventListener("click", () => irA("casa"));
+  c.append(b);
+  return c;
+}
+
+function stat(valor, etiqueta, color = "") {
+  const s = mgCrear("div", "mg-stat " + color);
   s.append(mgCrear("strong", null, valor), mgCrear("span", null, etiqueta));
   return s;
 }
@@ -190,12 +253,21 @@ function pintarErrores(r) {
 $("btn-google").addEventListener("click", mgEntrarConGoogle);
 $("btn-salir").addEventListener("click", () => { sessionStorage.removeItem("mg-perfil"); mgSalir(); });
 $("btn-perfil").addEventListener("click", () => { sessionStorage.removeItem("mg-perfil"); mostrarPerfiles(); });
-for (const b of document.querySelectorAll(".mg-nav button")) {
-  b.addEventListener("click", () => {
-    for (const o of document.querySelectorAll(".mg-nav button")) o.classList.toggle("activo", o === b);
-    for (const tab of ["hoy", "clases", "ruta", "profe", "errores", "casa"]) $(`tab-${tab}`).hidden = tab !== b.dataset.tab;
-    window.scrollTo(0, 0);
-  });
+// Cada pestaña tiene su Oki arriba. En Para casa el encabezado lo pone la propia pestaña.
+const OKI_TAB = { hoy: "oki-base-saludo", clases: "oki-pensando", ruta: "oki-senalando", profe: "oki-empatia", errores: "oki-pensando", casa: "oki-leyendo" };
+
+function irA(tab) {
+  for (const o of document.querySelectorAll(".mg-nav button")) {
+    const si = o.dataset.tab === tab;
+    o.classList.toggle("activo", si);
+    if (si) o.setAttribute("aria-current", "page"); else o.removeAttribute("aria-current");
+  }
+  for (const k of Object.keys(OKI_TAB)) $(`tab-${k}`).hidden = k !== tab;
+  $("a-oki").src = `../assets/img/oki/${OKI_TAB[tab]}.svg`;
+  $("a-saludo").hidden = tab === "casa";
+  window.scrollTo(0, 0);
 }
+
+for (const b of document.querySelectorAll(".mg-nav button")) b.addEventListener("click", () => irA(b.dataset.tab));
 
 iniciar();

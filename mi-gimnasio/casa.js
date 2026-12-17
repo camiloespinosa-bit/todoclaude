@@ -1,14 +1,15 @@
-// Pestaña "Para casa" de la app de familias (migración 033): actividades hechas para cada niño
-// después de cada clase (hojas para imprimir, actividades en familia y, más adelante, juegos).
+// Pestaña "Para casa" de la app de familias (migración 033): actividades hechas para cada niño,
+// agrupadas por clase (Clase 1, Clase 2...), para que la familia vea lo que se ha trabajado (hojas para imprimir, actividades en familia y, más adelante, juegos).
 // Las prepara la tarea programada en la subcarpeta "Para casa" de la carpeta Clases del niño y la
 // función del servidor `clases` las copia aquí. La familia las abre y las marca como hechas.
 // Usa de app.js: $, elegido, tarjeta, vacio. De sesion.js: mgRpc, mgCrear, mgFecha, mgRenovar...
 
+// Íconos de línea en blanco sobre el color de cada tipo (naranja, azul, verde, azul oscuro).
 const CASA_TIPOS = {
-  hoja: ["📄", "Hoja para imprimir", "casa-hoja"],
-  familia: ["👨‍👩‍👧", "En familia", "casa-familia"],
-  juego: ["🧩", "Juego", "casa-juego"],
-  guia: ["⭐", "Actividad", "casa-guia"],
+  hoja: ['<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>', "Hoja para imprimir", "casa-hoja"],
+  familia: ['<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a5 5 0 0 1 10 0M13 20a4 4 0 0 1 8 0"/>', "En familia", "casa-familia"],
+  juego: ['<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M18 13h.01"/>', "Juego en casa", "casa-juego"],
+  guia: ['<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', "Actividad", "casa-guia"],
 };
 
 async function pintarParaCasa() {
@@ -22,6 +23,7 @@ async function pintarParaCasa() {
     return;
   }
   t.replaceChildren();
+  if (typeof hoyAviso === "function") hoyAviso({ casa: lista });
 
   const pendientes = lista.filter((a) => !a.hecha);
   const hechas = lista.filter((a) => a.hecha);
@@ -46,25 +48,39 @@ async function pintarParaCasa() {
 
   if (!lista.length) return;
 
-  if (pendientes.length) {
-    const c = tarjeta("Por hacer");
-    for (const a of pendientes) c.append(casaFila(a));
-    t.append(c);
+  // Un grupo por clase, la más reciente arriba y abierta. Lo que no trae número (por ejemplo, un
+  // plan de vacaciones) va primero, como "Plan especial".
+  const grupos = new Map();
+  for (const a of lista) {
+    const k = a.numero ?? 0;
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(a);
   }
-  if (hechas.length) {
-    const c = tarjeta("Ya hechas");
-    for (const a of hechas) c.append(casaFila(a));
-    t.append(c);
-  }
+  const orden = [...grupos.keys()].sort((x, y) => (x === 0 ? -1 : y === 0 ? 1 : y - x));
+  orden.forEach((k, i) => {
+    const items = grupos.get(k);
+    const listas = items.filter((a) => a.hecha).length;
+    const g = mgCrear("details", "mg-card casa-grupo");
+    if (i === 0 || (k === 0) || (i === 1 && orden[0] === 0)) g.open = true;
+    const sum = mgCrear("summary");
+    sum.append(mgCrear("span", "casa-grupo-titulo", k ? `Clase ${k}` : "Plan especial"));
+    sum.append(mgCrear("span", `casa-grupo-cuenta${listas === items.length ? " completo" : ""}`,
+      listas === items.length ? "✓ Todo hecho" : `${listas} de ${items.length} hechas`));
+    g.append(sum);
+    for (const a of items) g.append(casaFila(a));
+    t.append(g);
+  });
 }
 
 function casaFila(a) {
   const [icono, etiqueta, clase] = CASA_TIPOS[a.tipo] ?? CASA_TIPOS.guia;
   const f = mgCrear("div", `casa-fila ${clase}${a.hecha ? " casa-hecha" : ""}`);
-  f.append(mgCrear("span", "casa-icono", icono));
+  const ico = mgCrear("span", "casa-icono");
+  ico.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icono}</svg>`;  // texto fijo de CASA_TIPOS, nunca datos
+  f.append(ico);
   const info = mgCrear("div", "casa-info");
   info.append(mgCrear("b", null, a.titulo));
-  info.append(mgCrear("small", null, [etiqueta, a.numero ? `clase ${a.numero}` : null, mgFecha(new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date(a.fecha)), false)].filter(Boolean).join(" · ")));
+  info.append(mgCrear("small", null, [etiqueta, mgFecha(new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date(a.fecha)), false)].filter(Boolean).join(" · ")));
   f.append(info);
 
   const acciones = mgCrear("div", "casa-acciones");

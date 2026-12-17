@@ -203,6 +203,7 @@ async function pintarClases() {
   // Un bloque son dos horas seguidas: se muestra una sola vez.
   const vistos = new Set();
   const clases = lista.filter((r) => !r.bloque_id || (!vistos.has(r.bloque_id) && vistos.add(r.bloque_id)));
+  if (typeof hoyAviso === "function") hoyAviso({ reservas: clases });
 
   const c = mgCrear("article", "mg-card cl-lista");
   const cab = mgCrear("div", "cl-lista-cab");

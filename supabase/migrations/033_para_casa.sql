@@ -66,7 +66,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.casa_puede_ver(uuid) from public, anon, authenticated;
 
--- Actividades publicadas de un niño, las más nuevas primero.
+-- Actividades publicadas de un niño, las más nuevas primero (la app las agrupa por clase).
 create or replace function public.fam_para_casa(p_estudiante uuid)
 returns json language plpgsql stable security definer set search_path = public as $$
 begin
@@ -77,7 +77,7 @@ begin
       order by a.copiado_en desc, a.titulo)
     from (select * from casa_actividades
            where estudiante_id = p_estudiante and publicada
-           order by copiado_en desc limit 40) a), '[]'::json);
+           order by copiado_en desc limit 200) a), '[]'::json);
 end $$;
 
 -- Marcar (o desmarcar) una actividad como hecha.
