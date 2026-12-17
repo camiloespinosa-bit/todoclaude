@@ -1,5 +1,5 @@
-// Pestaña "Para casa" de la app de familias (migración 033): actividades hechas para cada niño
-// después de cada clase (hojas para imprimir, actividades en familia y, más adelante, juegos).
+// Pestaña "Para casa" de la app de familias (migración 033): actividades hechas para cada niño,
+// agrupadas por clase (Clase 1, Clase 2...), para que la familia vea lo que se ha trabajado (hojas para imprimir, actividades en familia y, más adelante, juegos).
 // Las prepara la tarea programada en la subcarpeta "Para casa" de la carpeta Clases del niño y la
 // función del servidor `clases` las copia aquí. La familia las abre y las marca como hechas.
 // Usa de app.js: $, elegido, tarjeta, vacio. De sesion.js: mgRpc, mgCrear, mgFecha, mgRenovar...
@@ -46,16 +46,28 @@ async function pintarParaCasa() {
 
   if (!lista.length) return;
 
-  if (pendientes.length) {
-    const c = tarjeta("Por hacer");
-    for (const a of pendientes) c.append(casaFila(a));
-    t.append(c);
+  // Un grupo por clase, la más reciente arriba y abierta. Lo que no trae número (por ejemplo, un
+  // plan de vacaciones) va primero, como "Plan especial".
+  const grupos = new Map();
+  for (const a of lista) {
+    const k = a.numero ?? 0;
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(a);
   }
-  if (hechas.length) {
-    const c = tarjeta("Ya hechas");
-    for (const a of hechas) c.append(casaFila(a));
-    t.append(c);
-  }
+  const orden = [...grupos.keys()].sort((x, y) => (x === 0 ? -1 : y === 0 ? 1 : y - x));
+  orden.forEach((k, i) => {
+    const items = grupos.get(k);
+    const listas = items.filter((a) => a.hecha).length;
+    const g = mgCrear("details", "mg-card casa-grupo");
+    if (i === 0 || (k === 0) || (i === 1 && orden[0] === 0)) g.open = true;
+    const sum = mgCrear("summary");
+    sum.append(mgCrear("span", "casa-grupo-titulo", k ? `Clase ${k}` : "Plan especial"));
+    sum.append(mgCrear("span", `casa-grupo-cuenta${listas === items.length ? " completo" : ""}`,
+      listas === items.length ? "✓ Todo hecho" : `${listas} de ${items.length} hechas`));
+    g.append(sum);
+    for (const a of items) g.append(casaFila(a));
+    t.append(g);
+  });
 }
 
 function casaFila(a) {
@@ -64,7 +76,7 @@ function casaFila(a) {
   f.append(mgCrear("span", "casa-icono", icono));
   const info = mgCrear("div", "casa-info");
   info.append(mgCrear("b", null, a.titulo));
-  info.append(mgCrear("small", null, [etiqueta, a.numero ? `clase ${a.numero}` : null, mgFecha(new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date(a.fecha)), false)].filter(Boolean).join(" · ")));
+  info.append(mgCrear("small", null, [etiqueta, mgFecha(new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date(a.fecha)), false)].filter(Boolean).join(" · ")));
   f.append(info);
 
   const acciones = mgCrear("div", "casa-acciones");

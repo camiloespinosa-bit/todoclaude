@@ -245,3 +245,11 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .casa-check { border: 2px solid var(--verde); background: #fff; color: var(--verde-profundo); }
 .casa-hecha { opacity: .8; }
 .casa-hecha .casa-check { background: var(--verde); color: #fff; }
+.casa-grupo > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; margin-bottom: 4px; }
+.casa-grupo > summary::-webkit-details-marker { display: none; }
+.casa-grupo > summary::before { content: "▸"; color: var(--naranja); font-weight: 800; }
+.casa-grupo[open] > summary::before { content: "▾"; }
+.casa-grupo-titulo { font-weight: 800; font-size: 1.05rem; color: var(--azul); margin-right: auto; }
+.casa-grupo-cuenta { font-size: .78rem; font-weight: 700; color: var(--naranja-profundo); background: var(--tint-naranja); border-radius: 999px; padding: 3px 10px; }
+.casa-grupo-cuenta.completo { color: var(--verde-profundo); background: var(--tint-verde); }
+.casa-grupo:not([open]) { padding-bottom: 12px; }
