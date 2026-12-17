@@ -7,7 +7,7 @@
 const CONFIG = window.CONFIG_RESERVAS ?? {};
 const ZONA = "America/Bogota";
 const DIAS_A_MOSTRAR = 14;
-// Dentro del Panel administrativo (mi-gimnasio/panel.html, pestaña Reservas) esta página se abre
+// Dentro del Panel administrativo (/admin/, pestaña Reservas) esta página se abre
 // con ?embebido=1: usa la misma sesión de Google del panel, no pide correo ni contraseña.
 const EMBEBIDO = new URLSearchParams(location.search).has("embebido");
 const CLAVE_SESION = EMBEBIDO ? "mi-gimnasio-sesion" : "panel-docente-sesion";

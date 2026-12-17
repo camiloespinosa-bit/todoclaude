@@ -4,11 +4,14 @@ Mi Gimnasio es la app donde cada estudiante (o su familia) ve en qué clase va, 
 próxima, las retros del profe, sus errores con la forma correcta y su meta de fluidez. El diseño está
 en el lienzo de la propuesta.
 
+Páginas (direcciones nuevas desde el 17 dic 2026; las viejas `mi-gimnasio/index.html`, `panel.html` y
+`registro.html` solo redirigen a estas). El código (JS y CSS) sigue en esta carpeta `mi-gimnasio/`.
+
 Páginas:
-- `mi-gimnasio/index.html`: la app del estudiante o la familia (Hoy, Ruta, Profe, Errores, Juegos).
-- `mi-gimnasio/panel.html`: el panel administrativo del equipo (clases del día, docente, asistencia, cierre
+- `familias/index.html` (gimnasiodelcerebro.co/familias/): la app del estudiante o la familia (Hoy, Ruta, Profe, Errores, Juegos).
+- `admin/index.html` (gimnasiodelcerebro.co/admin/): el Panel administrativo del equipo (clases del día, docente, asistencia, cierre
   de clase y, para administración, cuentas y familias).
-- `mi-gimnasio/registro.html` (+ `registro.js`, `registro.css`): el enlace que se manda a las familias.
+- `registro-familias/index.html` (gimnasiodelcerebro.co/registro-familias/, con `registro.js` y `registro.css` de esta carpeta): el enlace que se manda a las familias.
   El papá o la mamá entra con Google, deja sus datos, registra a su hijo firmando la autorización y
   llena la historia del desarrollo. La ficha se crea sola y aparece en "Registros nuevos" del panel.
 - `mi-gimnasio/historia.js`: las preguntas de la historia del desarrollo (las usan el registro y el panel).
@@ -48,7 +51,7 @@ administración.
 
 ## Reglas que no se cambian sin hablar con Camilo
 
-- Registro de familias (decisión de Camilo, 16 dic 2026): cualquiera con el enlace `registro.html`
+- Registro de familias (decisión de Camilo, 16 dic 2026): cualquiera con el enlace `/registro-familias/`
   puede registrar a su hijo; queda como cuenta de familia y su ficha llega a "Registros nuevos".
   Administración la revisa al elegirle profe. Registrarse no cambia el rol de una cuenta de
   administración o docente.
@@ -71,8 +74,8 @@ administración.
 2. Activar Google en Supabase > Authentication > Providers > Google. Pide un "OAuth client" de Google
    Cloud (ID y secreto). Verifica los pasos actuales en la documentación de Supabase, cambian seguido.
 3. En Supabase > Authentication > URL Configuration, agregar a "Redirect URLs":
-   `https://gimnasiodelcerebro.co/mi-gimnasio/index.html`, `https://gimnasiodelcerebro.co/mi-gimnasio/panel.html`
-   y `https://gimnasiodelcerebro.co/mi-gimnasio/registro.html`.
+   `https://gimnasiodelcerebro.co/familias/`, `https://gimnasiodelcerebro.co/admin/` y
+   `https://gimnasiodelcerebro.co/registro-familias/`.
    Sin esto, Google no puede devolver a la persona a la página.
 4. Volverse administración: el insert está al inicio de `023_cuentas_familias.sql` como COMENTARIO
    (líneas con `--`), así que correr la 023 no lo ejecuta. Hay que copiarlo sin los `--`, poner el
