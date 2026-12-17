@@ -77,3 +77,10 @@ textarea.rg-inp { min-height: 76px; resize: vertical; }
 .rg-aut .aut-acciones { display: grid; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .rg-btn, .rg-barra span { transition: none; } }
+
+.rg-atras { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 600;
+  font-size: .9rem; color: var(--azul); cursor: pointer; }
+.rg-enlace { background: none; border: 0; padding: 4px 0 0; font: inherit; font-size: .8rem; font-weight: 600;
+  color: var(--azul); text-decoration: underline; cursor: pointer; }
+.rg-corregir { display: flex; gap: 6px; margin-top: 8px; }
+.rg-corregir .rg-inp { padding: 8px 10px; font-size: .9rem; }
