@@ -50,7 +50,7 @@ body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var
 .mg-error .mg-mejor { color: var(--verde); font-weight: 700; }
 .mg-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: #fff;
   border-top: 1px solid var(--borde); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
-.mg-nav button { flex: 1; max-width: 96px; background: none; border: 0; font: inherit; font-size: .85rem; padding: 10px 4px;
+.mg-nav button { flex: 1; max-width: 96px; background: none; border: 0; font: inherit; font-size: .8rem; padding: 10px 2px; white-space: nowrap;
   color: var(--texto-suave); cursor: pointer; }
 .mg-nav button.activo { color: var(--azul); font-weight: 800; }
 
@@ -222,3 +222,26 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cl-listo-nota { background: rgba(255,255,255,.2); border-radius: 10px; padding: 6px 10px; font-size: .85rem; }
 .cl-btn-blanco { margin-top: 10px; border: 0; background: #fff; color: var(--naranja-profundo); border-radius: 999px; padding: 10px 22px;
   font: inherit; font-weight: 800; cursor: pointer; }
+
+/* ---------- Pestaña Para casa (casa.js) ---------- */
+.casa-hero { display: flex; gap: 12px; align-items: center; color: #fff;
+  background: linear-gradient(145deg, #FFB25E, var(--naranja) 55%, var(--naranja-profundo)); box-shadow: 0 10px 26px rgba(245,124,0,.3); }
+.casa-hero img { width: 84px; flex: none; background: #fff; border-radius: 50%; padding: 6px; }
+.casa-hero h2 { margin: 0; color: #fff; font-size: 1.25rem; }
+.casa-hero p { margin: 2px 0 0; font-size: .9rem; }
+.casa-barra { height: 8px; border-radius: 6px; background: rgba(255,255,255,.35); margin-top: 8px; overflow: hidden; }
+.casa-barra i { display: block; height: 100%; background: #fff; border-radius: 6px; }
+.casa-fila { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; align-items: center; padding: 10px; border-radius: 12px; margin-bottom: 8px; }
+.casa-hoja { background: var(--tint-naranja); }
+.casa-familia { background: var(--tint-azul); }
+.casa-juego { background: var(--tint-verde); }
+.casa-guia { background: #F6F2FB; }
+.casa-icono { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; font-size: 1.35rem; }
+.casa-info b { display: block; font-size: .95rem; line-height: 1.25; }
+.casa-info small { color: var(--texto-suave); font-size: .78rem; }
+.casa-acciones { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.casa-abrir, .casa-check { border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.casa-abrir { border: 0; color: #fff; background: linear-gradient(135deg, #FFA040, var(--naranja)); }
+.casa-check { border: 2px solid var(--verde); background: #fff; color: var(--verde-profundo); }
+.casa-hecha { opacity: .8; }
+.casa-hecha .casa-check { background: var(--verde); color: #fff; }

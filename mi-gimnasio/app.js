@@ -67,8 +67,8 @@ async function abrir(est) {
   try {
     const r = await mgRpc("mg_resumen", { p_estudiante: est.id });
     $("m-app").textContent = "";
-    pintarHoy(r); pintarRuta(r); pintarProfe(r); pintarErrores(r); pintarJuegos();
-    pintarClases();
+    pintarHoy(r); pintarRuta(r); pintarProfe(r); pintarErrores(r);
+    pintarClases(); pintarParaCasa();
   } catch (e) {
     $("m-app").textContent = e.message;
   }
@@ -186,17 +186,6 @@ function pintarErrores(r) {
   }
 }
 
-function pintarJuegos() {
-  const t = $("tab-juegos");
-  t.replaceChildren();
-  const c = tarjeta("Juegos de gramática");
-  c.append(vacio("Practica unos minutos al día. Pronto los juegos usarán tus propios errores."));
-  const a = mgCrear("a", "mg-boton", "Ir a los juegos");
-  a.href = "../juegos/";
-  c.append(a);
-  t.append(c);
-}
-
 // ---------- Eventos ----------
 $("btn-google").addEventListener("click", mgEntrarConGoogle);
 $("btn-salir").addEventListener("click", () => { sessionStorage.removeItem("mg-perfil"); mgSalir(); });
@@ -204,7 +193,7 @@ $("btn-perfil").addEventListener("click", () => { sessionStorage.removeItem("mg-
 for (const b of document.querySelectorAll(".mg-nav button")) {
   b.addEventListener("click", () => {
     for (const o of document.querySelectorAll(".mg-nav button")) o.classList.toggle("activo", o === b);
-    for (const tab of ["hoy", "clases", "ruta", "profe", "errores", "juegos"]) $(`tab-${tab}`).hidden = tab !== b.dataset.tab;
+    for (const tab of ["hoy", "clases", "ruta", "profe", "errores", "casa"]) $(`tab-${tab}`).hidden = tab !== b.dataset.tab;
     window.scrollTo(0, 0);
   });
 }

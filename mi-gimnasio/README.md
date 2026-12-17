@@ -30,6 +30,7 @@ Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones
 | `supabase/migrations/030_admin_reservas.sql` | Administración entra a las reservas (función `reservar`) con su cuenta de Google, desde la pestaña "Reservas y horarios". |
 | `supabase/migrations/029_corregir_nombre.sql` | Corregir el nombre de pila de un niño registrado (la familia o administración). La firma guardada no cambia. |
 | `supabase/migrations/031_reservas_familias.sql` | Las familias registradas reservan las clases de sus hijos desde la pestaña "Clases" de /familias/, sin formulario (`fam_reservar`, que llama la función del servidor `reservar` con la acción `familia_reservar`), y ven sus próximas clases (`fam_mis_reservas`). |
+| `supabase/migrations/033_para_casa.sql` | Pestaña "Para casa" (`mi-gimnasio/casa.js`, reemplaza "Juegos"): actividades hechas para cada niño después de cada clase, que la familia abre y marca como hechas. Ver `profe/README.md`. |
 | `supabase/migrations/032_familias_cancelan.sql` | La familia cancela o reprograma una clase de sus hijos desde la app hasta 4 horas antes (`fam_cancelar`, `fam_mover`; acciones `familia_cancelar` y `familia_mover` de la función `reservar`). Requiere 031. |
 
 Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
