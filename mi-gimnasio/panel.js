@@ -32,6 +32,7 @@ async function iniciar() {
   $("dia").value = mgHoy();
   await Promise.all([cargarFichas(), rol === "admin" ? cargarDocentes() : null]);
   cargarAgenda();
+  if (rol === "admin") cargarNuevos();
 }
 
 function verEntrar(mensaje = "", conSesion = false) {
@@ -278,6 +279,118 @@ $("f-vincular").addEventListener("submit", async (ev) => {
 });
 
 // ---------- Eventos ----------
+// ---------- Registros nuevos (familias que se registraron con el enlace, migración 028) ----------
+const FASES = { sensorial: "Fase Sensorial", ludica: "Fase Lúdica", logica: "Fase Lógica", critica: "Fase Crítica", experta: "Fase Experta" };
+let registroProfe = null;
+
+function edad(mes) {
+  const [a, m] = mgHoy().split("-").map(Number);
+  const [na, nm] = mes.split("-").map(Number);
+  const meses = (a - na) * 12 + (m - nm);
+  return meses >= 12 ? `${Math.floor(meses / 12)} años` : `${meses} meses`;
+}
+
+async function cargarNuevos() {
+  $("enlace-registro").textContent = new URL("registro.html", location.href).href;
+  let lista = [];
+  try { lista = (await mgRpc("adm_registros_nuevos")) ?? []; }
+  catch (e) { $("p-nuevos").hidden = false; $("m-nuevos").textContent = e.message; return; }
+  $("p-nuevos").hidden = false;
+  $("n-nuevos").textContent = String(lista.length);
+  $("n-nuevos").classList.toggle("cero", !lista.length);
+  const caja = $("lista-nuevos");
+  caja.replaceChildren();
+  if (!lista.length) caja.append(mgCrear("p", "mg-suave", "No hay registros nuevos. Manda el enlace de abajo a las familias por WhatsApp."));
+  const total = MG_HISTORIA.length;
+  for (const r of lista) {
+    const fila = mgCrear("div", "mg-nuevo");
+    const info = mgCrear("div", "mg-nuevo-info");
+    info.append(mgCrear("strong", null, `${r.nombre} · ${edad(r.nacimiento_mes)}`));
+    const a = r.acudiente;
+    info.append(mgCrear("p", "mg-meta", [FASES[r.fase], a ? `${a.parentesco.toLowerCase()} ${a.nombre}` : null, a?.celular,
+      `código ${r.codigo}`].filter(Boolean).join(" · ")));
+    const tags = mgCrear("p", "mg-tags");
+    tags.append(mgCrear("span", "mg-etiqueta " + (r.autorizado ? "ok" : "falta"), r.autorizado ? "Autorización firmada" : "Falta autorización"));
+    const n = r.secciones?.length ?? 0;
+    tags.append(mgCrear("span", "mg-etiqueta " + (!r.datos_sensibles ? "" : n >= total ? "ok" : "falta"),
+      !r.datos_sensibles ? "Historia no autorizada" : n >= total ? "Historia completa" : `Historia ${n} de ${total}`));
+    if (a?.whatsapp) tags.append(mgCrear("span", "mg-etiqueta", "Acepta WhatsApp"));
+    info.append(tags);
+    const botones = mgCrear("div", "mg-nuevo-botones");
+    const elegir = mgCrear("button", "mg-boton mg-boton-chico", "Elegir profe");
+    elegir.addEventListener("click", () => abrirProfe(r));
+    botones.append(elegir);
+    if (r.datos_sensibles) {
+      const verH = mgCrear("button", "mg-boton mg-boton-chico mg-boton-borde", "Ver historia");
+      verH.addEventListener("click", () => verHistoria(r));
+      botones.append(verH);
+    }
+    fila.append(info, botones);
+    caja.append(fila);
+  }
+}
+
+$("btn-copiar-enlace").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("enlace-registro").textContent); $("m-nuevos").textContent = "Enlace copiado."; }
+  catch { $("m-nuevos").textContent = "No se pudo copiar. Selecciona el enlace y cópialo a mano."; }
+});
+
+function abrirProfe(r) {
+  registroProfe = r;
+  $("pf-nombre").textContent = r.nombre;
+  $("m-profe").textContent = docentes.length ? "" : "No hay docentes activos. Crea la cuenta del profe en Fichas y cuentas.";
+  const sel = $("pf-docente");
+  sel.replaceChildren(new Option("Elige el profe", ""));
+  for (const d of docentes) sel.append(new Option(d.nombre || "Sin nombre", d.user_id));
+  $("d-profe").showModal();
+}
+
+$("f-profe").addEventListener("submit", async (ev) => {
+  if (ev.submitter?.value !== "guardar") return;
+  ev.preventDefault();
+  const docente = $("pf-docente").value;
+  if (!docente) { $("m-profe").textContent = "Elige un profe."; return; }
+  ev.submitter.disabled = true;
+  try {
+    await mgRpc("adm_pd_asignar", { p_docente: docente, p_estudiante: registroProfe.id, p_asignar: true });
+    await mgRpc("adm_registro_revisado", { p_estudiante: registroProfe.id });
+    $("d-profe").close();
+    $("m-nuevos").textContent = `${registroProfe.nombre} ya está en el panel de su profe.`;
+    cargarNuevos();
+    cargarFichas();
+  } catch (e) { $("m-profe").textContent = e.message; }
+  finally { ev.submitter.disabled = false; }
+});
+
+async function verHistoria(r) {
+  $("hv-titulo").textContent = `Historia del desarrollo de ${r.nombre}`;
+  $("hv-nota").textContent = "Datos sensibles de salud. Solo para planear sus clases; no se comparten.";
+  const cuerpo = $("hv-cuerpo");
+  cuerpo.replaceChildren(mgCrear("p", "mg-suave", "Cargando..."));
+  $("d-historia").showModal();
+  let h = null;
+  try { h = await mgRpc("historia_ver", { p_estudiante: r.id }); }
+  catch (e) { cuerpo.replaceChildren(mgCrear("p", "mg-aviso", e.message)); return; }
+  const resp = h?.respuestas ?? {};
+  cuerpo.replaceChildren();
+  for (const s of MG_HISTORIA) {
+    const bloque = mgCrear("section");
+    const lista = h?.secciones?.includes(s.id);
+    bloque.append(mgCrear("h3", null, `${s.titulo}${lista ? "" : " (sin terminar)"}`));
+    const d = resp[s.id] ?? {};
+    let alguna = false;
+    for (const p of s.preguntas) {
+      if (!d[p.id]) continue;
+      alguna = true;
+      const fila = mgCrear("p");
+      fila.append(mgCrear("span", "mg-meta", p.q + " "), mgCrear("strong", null, d[p.id] + (d[`${p.id}_cual`] ? `: ${d[`${p.id}_cual`]}` : "")));
+      bloque.append(fila);
+    }
+    if (!alguna) bloque.append(mgCrear("p", "mg-suave", "Sin respuestas todavía."));
+    cuerpo.append(bloque);
+  }
+}
+
 function alertar(m) { $("m-agenda").textContent = m; }
 
 function moverDia(n) {

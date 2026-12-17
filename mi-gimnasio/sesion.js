@@ -27,6 +27,11 @@ const MG_ERRORES = {
   DATOS_INVALIDOS: "Revisa los datos: código de 2 a 8 letras o números y nombre de pila.",
   CODIGO_EN_USO: "Ese código ya lo tiene otra ficha.",
   FECHA_INVALIDA: "Revisa el mes de nacimiento.",
+  FALTAN_TUS_DATOS: "Primero guarda tus datos.",
+  DEMASIADOS_HIJOS: "Ya tienes muchos registros. Escríbenos por WhatsApp para agregar más.",
+  VERSION_INVALIDA: "La autorización cambió de versión. Recarga la página.",
+  SIN_DATOS_SENSIBLES: "Para guardar la historia del desarrollo hace falta el Sí en la información de salud y desarrollo.",
+  SIN_CODIGOS: "No se pudo crear el código. Inténtalo otra vez.",
   FUNCION_FALTA: "Falta activar esta parte en Supabase (ver mi-gimnasio/README.md).",
 };
 
