@@ -67,9 +67,12 @@
 
     <!-- App -->
     <section id="v-app" hidden>
-      <div class="mg-saludo">
-        <p class="mg-suave" id="a-programa"></p>
-        <h1 id="a-nombre"></h1>
+      <div class="mg-saludo" id="a-saludo">
+        <img id="a-oki" src="../assets/img/oki/oki-base-saludo.svg" alt="" />
+        <div>
+          <h1 id="a-nombre"></h1>
+          <p id="a-programa"></p>
+        </div>
       </div>
       <p id="m-app" class="mg-aviso" role="status"></p>
       <div id="tab-hoy" class="mg-tab"></div>
@@ -79,12 +82,12 @@
       <div id="tab-errores" class="mg-tab" hidden></div>
       <div id="tab-casa" class="mg-tab" hidden></div>
       <nav class="mg-nav" aria-label="Secciones">
-        <button data-tab="hoy" class="activo">Hoy</button>
-        <button data-tab="clases">Clases</button>
-        <button data-tab="ruta">Ruta</button>
-        <button data-tab="profe">Profe</button>
-        <button data-tab="errores">Errores</button>
-        <button data-tab="casa">Para casa</button>
+        <button data-tab="hoy" class="activo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Hoy</span></button>
+        <button data-tab="clases"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Clases</span></button>
+        <button data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><span>Ruta</span></button>
+        <button data-tab="profe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Profe</span></button>
+        <button data-tab="errores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Errores</span></button>
+        <button data-tab="casa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg><span>Para casa</span></button>
       </nav>
     </section>
   </main>

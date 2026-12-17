@@ -1,4 +1,14 @@
 /* Mi Gimnasio y panel administrativo. Usa los colores y la letra de assets/css/style.css. */
+/* Regla de Cami (17 dic): solo la paleta oficial del skill cca-marca, colores planos, sin degradados
+   ni tonos inventados, sin rojo decorativo y amarillo solo sobre azul. Aquí los tonos "profundos" y
+   los grises del sitio se cambian por colores oficiales. */
+body.mg {
+  --azul-deep: #1D3F54; --gris: #6B7C88; --linea: #D9E1E7;
+  --texto: var(--azul-deep); --texto-suave: var(--gris); --borde: var(--linea);
+  --naranja-profundo: var(--azul-deep); --verde-profundo: var(--azul-deep);
+  --turquesa-profundo: var(--azul); --azul-vivo: var(--azul-oscuro);
+  --sombra: 0 2px 8px rgba(20, 83, 137, 0.08);
+}
 body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var(--texto); margin: 0; }
 .mg-app { max-width: 480px; margin: 0 auto; padding: 0 16px 96px; min-height: 100vh; }
 .mg-top { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
@@ -24,14 +34,16 @@ body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var
 .mg-perfil-texto small { color: var(--texto-suave); }
 .mg-inicial { width: 42px; height: 42px; border-radius: 50%; background: var(--tint-azul); color: var(--azul);
   display: grid; place-items: center; font-weight: 800; flex: none; }
-.mg-saludo h1 { margin: 0 0 8px; font-size: 1.5rem; }
-.mg-saludo p { margin: 0; }
 .mg-tab { display: grid; gap: 12px; }
 .mg-card { background: #fff; border-radius: var(--radio); padding: 16px; box-shadow: var(--sombra); }
 .mg-card h2 { font-size: 1rem; margin: 0 0 8px; }
-.mg-card p { margin: 4px 0; }
-.mg-destacada { background: var(--tint-oscuro); color: #fff; }
-.mg-destacada .mg-suave { color: #cfe0ea; }
+.mg-card p { margin: 4px 0; color: var(--texto); }
+.mg-card p.mg-suave, .mg-card p.mg-meta, .mg-card p.cl-ayuda { color: var(--gris); }
+.mg-destacada p, .casa-hero p, .cl-listo p, .cl-mover p { color: #fff; }
+.mg-destacada { background: var(--azul); color: #fff; }
+.mg-destacada h2 { color: var(--amarillo); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 4px; }
+.mg-destacada a:not(.mg-boton) { color: #fff; font-weight: 700; font-size: .85rem; }
+.mg-destacada .mg-suave { color: #fff; }
 .mg-grande { font-size: 1.25rem; font-weight: 800; }
 .mg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .mg-stat { background: #fff; border-radius: var(--radio-sm); padding: 12px; box-shadow: var(--sombra); display: grid; }
@@ -46,13 +58,44 @@ body.mg { background: var(--fondo-claro); font-family: var(--fuente); color: var
 .mg-celda.actual { background: var(--naranja); color: #fff; }
 .mg-meta { color: var(--texto-suave); font-size: .8rem; }
 .mg-reto { background: var(--tint-naranja); border-radius: 8px; padding: 8px; }
-.mg-error .mg-dijo { text-decoration: line-through; color: #b23b3b; }
+.mg-error .mg-dijo { text-decoration: line-through; color: var(--gris); }
 .mg-error .mg-mejor { color: var(--verde); font-weight: 700; }
 .mg-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: #fff;
-  border-top: 1px solid var(--borde); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
-.mg-nav button { flex: 1; max-width: 96px; background: none; border: 0; font: inherit; font-size: .8rem; padding: 10px 2px; white-space: nowrap;
-  color: var(--texto-suave); cursor: pointer; }
-.mg-nav button.activo { color: var(--azul); font-weight: 800; }
+  border-top: 1px solid var(--borde); padding: 6px 2px calc(8px + env(safe-area-inset-bottom)); }
+.mg-nav button { flex: 1; max-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0;
+  font: inherit; font-size: .68rem; font-weight: 500; padding: 4px 0; white-space: nowrap; color: var(--gris); cursor: pointer; }
+.mg-nav svg { width: 24px; height: 24px; padding: 2px 10px; box-sizing: content-box; border-radius: 12px; stroke: currentColor; fill: none;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mg-nav button.activo { color: var(--azul); font-weight: 700; }
+.mg-nav button.activo svg { background: var(--tint-azul); }
+
+/* Encabezado de la app con Oki (diseño del 12 dic) */
+body.mg.en-app .mg-top { padding: 8px 0 0; }
+body.mg.en-app .mg-marca { visibility: hidden; }
+.mg-saludo { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.mg-saludo[hidden] { display: none; }
+.mg-saludo img { width: 64px; height: auto; flex: none; }
+.mg-saludo h1 { margin: 0; font-size: 1.4rem; font-weight: 800; color: var(--azul-oscuro); line-height: 1.15; }
+.mg-saludo p { margin: 2px 0 0; color: var(--gris); font-size: .85rem; }
+
+/* Pestaña Hoy */
+.hoy-link { display: inline-block; margin-top: 8px; color: #fff; font-weight: 700; font-size: .85rem; }
+.mg-card .hoy-kicker { margin: 0 0 4px !important; color: var(--naranja); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hoy-cita { font-size: .95rem; line-height: 1.45; }
+.hoy-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.hoy-cab h2 { color: var(--azul-oscuro); font-size: 1.05rem; }
+.hoy-lista { list-style: none; padding: 0; margin: 4px 0 12px; display: grid; gap: 4px; font-size: .92rem; }
+.hoy-n { display: inline-block; width: 22px; font-weight: 800; }
+.hoy-n.naranja, .mg-stat.naranja strong { color: var(--naranja); }
+.hoy-n.azul, .mg-stat.azul strong { color: var(--azul); }
+.hoy-n.verde, .mg-stat.verde strong { color: var(--verde); }
+.hoy-empezar { width: 100%; border: 0; border-radius: 12px; background: var(--naranja); color: #fff; font: inherit; font-weight: 700;
+  font-size: 1rem; padding: 12px; cursor: pointer; }
+.mg-stat { text-align: center; }
+.mg-stat strong { font-size: 1.35rem; font-weight: 800; }
+
+/* Botón naranja del sitio, plano dentro de la app (sin degradado) */
+body.mg .boton--primario { background: var(--naranja); box-shadow: var(--sombra); }
 
 /* Panel administrativo */
 .mg-panel { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
@@ -161,11 +204,11 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
   border: 2px solid var(--tint-azul); background: var(--tint-azul); font: inherit; color: var(--azul); cursor: pointer; line-height: 1.1; }
 .cl-hora strong { font-size: .95rem; }
 .cl-hora small { font-size: .66rem; }
-.cl-hora.on { background: linear-gradient(135deg, #FF9D45, var(--naranja)); border-color: var(--naranja); color: #fff; }
-.cl-hora.no { background: #f4f5f7; border-color: #f4f5f7; color: #a3acb6; cursor: not-allowed; }
+.cl-hora.on { background: var(--naranja); border-color: var(--naranja); color: #fff; }
+.cl-hora.no { background: var(--fondo-claro); border-color: var(--fondo-claro); color: var(--gris); opacity: .6; cursor: not-allowed; }
 
 /* Resumen antes de reservar */
-.cl-resumen { border: 2px solid var(--verde); background: linear-gradient(180deg, var(--tint-verde), #fff 60%); }
+.cl-resumen { border: 2px solid var(--verde); background: var(--tint-verde); }
 .cl-resumen h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--verde-profundo); }
 .cl-plan { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 6px; }
 .cl-plan li { display: flex; gap: 10px; align-items: flex-start; }
@@ -178,16 +221,16 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cl-resumen .boton { margin-top: 10px; }
 
 /* Reprogramar */
-.cl-mover { display: grid; gap: 2px; background: linear-gradient(135deg, var(--azul), var(--turquesa)); color: #fff; }
+.cl-mover { display: grid; gap: 2px; background: var(--azul); color: #fff; }
 .cl-mover strong { font-size: 1.2rem; }
 .cl-mover small { opacity: .9; }
 
 /* Lista de próximas clases */
 .cl-lista { padding-top: 0; overflow: hidden; }
 .cl-lista-cab { display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 4px; padding: 14px 16px;
-  background: linear-gradient(135deg, var(--azul), var(--turquesa)); color: #fff; }
+  background: var(--azul-oscuro); color: #fff; }
 .cl-lista-cab h2 { margin: 0; font-size: 1.05rem; color: #fff; }
-.cl-contador { background: var(--naranja); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 800; }
+.cl-contador { background: var(--amarillo); color: var(--azul-deep); border-radius: 999px; padding: 2px 12px; font-weight: 800; }
 .cl-clase { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
 .cl-clase-fecha { width: 54px; flex: none; align-self: flex-start; display: grid; justify-items: center; padding: 6px 0; border-radius: 12px;
   background: var(--tint-naranja); color: var(--naranja-profundo); line-height: 1.1; }
@@ -206,42 +249,42 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cl-btn { border: 2px solid var(--borde); background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .82rem; font-weight: 700;
   color: var(--texto); cursor: pointer; }
 .cl-btn-azul { border-color: var(--azul); color: var(--azul); }
-.cl-btn-rojo { border-color: #E9A9A0; color: #B3261E; }
-.cl-btn-rojo.lleno { background: #B3261E; border-color: #B3261E; color: #fff; }
-.cl-pregunta { font-size: .85rem; font-weight: 700; color: #B3261E; }
+.cl-btn-rojo { border-color: var(--linea); color: var(--gris); }
+.cl-btn-rojo.lleno { background: var(--azul-oscuro); border-color: var(--azul-oscuro); color: #fff; }
+.cl-pregunta { font-size: .85rem; font-weight: 700; color: var(--azul-oscuro); }
 .cl-tarde { font-size: .8rem; color: var(--texto-suave); }
 .cl-vacio { display: grid; justify-items: center; text-align: center; padding: 12px 0; }
 .cl-vacio img { width: 90px; }
 
 /* ¡Listo! en naranja con Oki */
 .cl-listo { display: grid; justify-items: center; text-align: center; gap: 4px; color: #fff;
-  background: linear-gradient(145deg, #FFB25E, var(--naranja) 55%, var(--naranja-profundo)); box-shadow: 0 10px 26px rgba(245,124,0,.3); }
+  background: var(--naranja); box-shadow: var(--sombra); }
 .cl-listo img { width: 120px; background: #fff; border-radius: 50%; padding: 8px; }
 .cl-listo h2 { margin: 6px 0 0; font-size: 1.4rem; color: #fff; }
 .cl-listo p { margin: 0; }
-.cl-listo-nota { background: rgba(255,255,255,.2); border-radius: 10px; padding: 6px 10px; font-size: .85rem; }
-.cl-btn-blanco { margin-top: 10px; border: 0; background: #fff; color: var(--naranja-profundo); border-radius: 999px; padding: 10px 22px;
+.cl-listo-nota { background: var(--azul); border-radius: 10px; padding: 6px 10px; font-size: .85rem; }
+.cl-btn-blanco { margin-top: 10px; border: 0; background: #fff; color: var(--naranja); border-radius: 999px; padding: 10px 22px;
   font: inherit; font-weight: 800; cursor: pointer; }
 
 /* ---------- Pestaña Para casa (casa.js) ---------- */
 .casa-hero { display: flex; gap: 12px; align-items: center; color: #fff;
-  background: linear-gradient(145deg, #FFB25E, var(--naranja) 55%, var(--naranja-profundo)); box-shadow: 0 10px 26px rgba(245,124,0,.3); }
+  background: var(--naranja); box-shadow: var(--sombra); }
 .casa-hero img { width: 84px; flex: none; background: #fff; border-radius: 50%; padding: 6px; }
 .casa-hero h2 { margin: 0; color: #fff; font-size: 1.25rem; }
 .casa-hero p { margin: 2px 0 0; font-size: .9rem; }
-.casa-barra { height: 8px; border-radius: 6px; background: rgba(255,255,255,.35); margin-top: 8px; overflow: hidden; }
+.casa-barra { height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .35); margin-top: 8px; overflow: hidden; }
 .casa-barra i { display: block; height: 100%; background: #fff; border-radius: 6px; }
-.casa-fila { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; align-items: center; padding: 10px; border-radius: 12px; margin-bottom: 8px; }
-.casa-hoja { background: var(--tint-naranja); }
-.casa-familia { background: var(--tint-azul); }
-.casa-juego { background: var(--tint-verde); }
-.casa-guia { background: #F6F2FB; }
-.casa-icono { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; font-size: 1.35rem; }
+.casa-fila { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linea); background: #fff; }
+.casa-icono { width: 44px; height: 44px; border-radius: 12px; background: var(--azul); display: grid; place-items: center; }
+.casa-icono svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.casa-hoja .casa-icono { background: var(--naranja); }
+.casa-juego .casa-icono { background: var(--verde); }
+.casa-guia .casa-icono { background: var(--azul-oscuro); }
 .casa-info b { display: block; font-size: .95rem; line-height: 1.25; }
 .casa-info small { color: var(--texto-suave); font-size: .78rem; }
 .casa-acciones { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .casa-abrir, .casa-check { border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
-.casa-abrir { border: 0; color: #fff; background: linear-gradient(135deg, #FFA040, var(--naranja)); }
+.casa-abrir { border: 0; color: #fff; background: var(--azul); }
 .casa-check { border: 2px solid var(--verde); background: #fff; color: var(--verde-profundo); }
 .casa-hecha { opacity: .8; }
 .casa-hecha .casa-check { background: var(--verde); color: #fff; }
@@ -249,7 +292,8 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .casa-grupo > summary::-webkit-details-marker { display: none; }
 .casa-grupo > summary::before { content: "▸"; color: var(--naranja); font-weight: 800; }
 .casa-grupo[open] > summary::before { content: "▾"; }
-.casa-grupo-titulo { font-weight: 800; font-size: 1.05rem; color: var(--azul); margin-right: auto; }
+.casa-grupo-titulo { font-weight: 800; font-size: 1.05rem; color: var(--azul-oscuro); margin-right: auto; }
 .casa-grupo-cuenta { font-size: .78rem; font-weight: 700; color: var(--naranja-profundo); background: var(--tint-naranja); border-radius: 999px; padding: 3px 10px; }
 .casa-grupo-cuenta.completo { color: var(--verde-profundo); background: var(--tint-verde); }
 .casa-grupo:not([open]) { padding-bottom: 12px; }
+body.mg .boton--primario:hover { box-shadow: var(--sombra-lg); }

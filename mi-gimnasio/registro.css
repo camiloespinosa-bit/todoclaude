@@ -11,18 +11,18 @@
 .rg-mini { margin: 0; font-size: .78rem; color: var(--texto-suave); }
 .rg-li { margin: 3px 0; font-size: .9rem; }
 .rg-caja { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 14px; box-sizing: border-box; }
-.rg-fase { background: var(--tint-verde); border-color: #C5E1A5; }
+.rg-fase { background: var(--tint-verde); border-color: var(--verde); }
 .rg-fase b { color: var(--verde-profundo); }
 
 .rg-barra { display: flex; gap: 6px; margin-top: 4px; }
-.rg-barra span { flex: 1; height: 6px; border-radius: 3px; background: #DCE3EA; transition: background .3s var(--ease-out); }
+.rg-barra span { flex: 1; height: 6px; border-radius: 3px; background: var(--linea); transition: background .3s var(--ease-out); }
 .rg-barra span.on { background: var(--verde); }
 #paso-n { margin-top: 6px; }
 .rg-mensaje { margin: 6px 0; color: var(--naranja-profundo); font-weight: 600; min-height: 0; }
 .rg-mensaje:empty { display: none; }
 
 .rg-lab { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; }
-.rg-inp { font: inherit; font-weight: 400; font-size: 1rem; background: #fff; border: 1px solid #CBD5E1; border-radius: 12px;
+.rg-inp { font: inherit; font-weight: 400; font-size: 1rem; background: #fff; border: 1px solid var(--linea); border-radius: 12px;
   padding: 12px 14px; color: var(--texto); width: 100%; box-sizing: border-box; }
 .rg-inp:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px var(--tint-azul); }
 textarea.rg-inp { min-height: 76px; resize: vertical; }
@@ -32,7 +32,7 @@ textarea.rg-inp { min-height: 76px; resize: vertical; }
 .rg-sino { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--borde); border-radius: 12px;
   padding: 10px 12px; font-size: .88rem; }
 .rg-sino > span { flex: 1; }
-.rg-chip { font: inherit; font-size: .82rem; font-weight: 600; border: 1px solid #CBD5E1; background: #fff; color: var(--texto-suave);
+.rg-chip { font: inherit; font-size: .82rem; font-weight: 600; border: 1px solid var(--linea); background: #fff; color: var(--texto-suave);
   border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .rg-chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
 
@@ -42,7 +42,7 @@ textarea.rg-inp { min-height: 76px; resize: vertical; }
 .rg-btn:hover { background: var(--azul-vivo); }
 .rg-btn:active { transform: scale(.98); }
 .rg-btn:disabled { opacity: .6; cursor: wait; }
-.rg-btn-borde { background: #fff; color: var(--azul); border: 1px solid #CBD5E1; }
+.rg-btn-borde { background: #fff; color: var(--azul); border: 1px solid var(--linea); }
 .rg-btn-borde:hover { background: var(--tint-azul); }
 .rg-btn-chico { min-height: 36px; font-size: .82rem; border-radius: 10px; padding: 0 14px; }
 .rg-empuje { flex: 1; min-height: 8px; }
@@ -52,7 +52,7 @@ textarea.rg-inp { min-height: 76px; resize: vertical; }
   padding: 12px; font: inherit; font-size: .92rem; text-align: left; cursor: pointer; color: var(--texto); }
 .rg-sec:hover { border-color: var(--azul); }
 .rg-sec > span:nth-child(2) { flex: 1; }
-.rg-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #CBD5E1; display: grid; place-items: center;
+.rg-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center;
   font-size: .75rem; color: #fff; box-sizing: border-box; flex: none; }
 .rg-dot.ok { background: var(--verde); border-color: var(--verde); }
 
@@ -73,7 +73,7 @@ textarea.rg-inp { min-height: 76px; resize: vertical; }
 .rg-aut .aut-documento h1, .rg-aut h1 { font-size: 1.35rem; color: var(--tint-oscuro); }
 .rg-aut .campos { display: grid; gap: 12px; }
 .rg-aut .campos label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .85rem; }
-.rg-aut .campos input, .rg-aut .campos select { font: inherit; font-weight: 400; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 12px; background: #fff; }
+.rg-aut .campos input, .rg-aut .campos select { font: inherit; font-weight: 400; padding: 11px 12px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; }
 .rg-aut .aut-acciones { display: grid; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .rg-btn, .rg-barra span { transition: none; } }

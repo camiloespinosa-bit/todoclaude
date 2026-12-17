@@ -4,11 +4,12 @@
 // función del servidor `clases` las copia aquí. La familia las abre y las marca como hechas.
 // Usa de app.js: $, elegido, tarjeta, vacio. De sesion.js: mgRpc, mgCrear, mgFecha, mgRenovar...
 
+// Íconos de línea en blanco sobre el color de cada tipo (naranja, azul, verde, azul oscuro).
 const CASA_TIPOS = {
-  hoja: ["📄", "Hoja para imprimir", "casa-hoja"],
-  familia: ["👨‍👩‍👧", "En familia", "casa-familia"],
-  juego: ["🧩", "Juego", "casa-juego"],
-  guia: ["⭐", "Actividad", "casa-guia"],
+  hoja: ['<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>', "Hoja para imprimir", "casa-hoja"],
+  familia: ['<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a5 5 0 0 1 10 0M13 20a4 4 0 0 1 8 0"/>', "En familia", "casa-familia"],
+  juego: ['<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M18 13h.01"/>', "Juego en casa", "casa-juego"],
+  guia: ['<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', "Actividad", "casa-guia"],
 };
 
 async function pintarParaCasa() {
@@ -22,6 +23,7 @@ async function pintarParaCasa() {
     return;
   }
   t.replaceChildren();
+  if (typeof hoyAviso === "function") hoyAviso({ casa: lista });
 
   const pendientes = lista.filter((a) => !a.hecha);
   const hechas = lista.filter((a) => a.hecha);
@@ -73,7 +75,9 @@ async function pintarParaCasa() {
 function casaFila(a) {
   const [icono, etiqueta, clase] = CASA_TIPOS[a.tipo] ?? CASA_TIPOS.guia;
   const f = mgCrear("div", `casa-fila ${clase}${a.hecha ? " casa-hecha" : ""}`);
-  f.append(mgCrear("span", "casa-icono", icono));
+  const ico = mgCrear("span", "casa-icono");
+  ico.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icono}</svg>`;  // texto fijo de CASA_TIPOS, nunca datos
+  f.append(ico);
   const info = mgCrear("div", "casa-info");
   info.append(mgCrear("b", null, a.titulo));
   info.append(mgCrear("small", null, [etiqueta, mgFecha(new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date(a.fecha)), false)].filter(Boolean).join(" · ")));
