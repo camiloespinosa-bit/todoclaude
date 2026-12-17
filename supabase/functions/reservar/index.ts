@@ -2,6 +2,7 @@
 // - Sin "accion": recibe la reserva desde la página, la guarda con las reglas de la base de
 //   datos y la sincroniza con Google Calendar.
 // - Con "accion" (agenda, cancelar, mover, sincronizar, cerrados, cerrar, abrir, aviso): las usa el panel del docente.
+// - Con accion "familia_reservar": una familia registrada reserva desde su app (/familias/).
 // - Con accion "recordatorios": la llama cada 15 minutos la tarea programada de Supabase
 //   (pg_cron) para enviar los recordatorios de WhatsApp.
 // - Con accion "limpiar_calendario": la llama una vez al día la tarea programada de Supabase
@@ -316,14 +317,20 @@ function codigoDeError(e: unknown) {
   return "ERROR";
 }
 
+// Id del usuario que inició sesión en Supabase Auth (o null).
+async function usuarioDe(req: Request): Promise<string | null> {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` } });
+  if (!r.ok) return null;
+  const usuario = await r.json();
+  return usuario?.id ?? null;
+}
+
 // Confirma que quien llama inició sesión en Supabase Auth y es docente.
 async function esDocente(req: Request): Promise<boolean> {
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return false;
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` } });
-  if (!r.ok) return false;
-  const usuario = await r.json();
-  return usuario?.id ? (await rpc("es_docente", { p_user: usuario.id })) === true : false;
+  const id = await usuarioDe(req);
+  return id ? (await rpc("es_docente", { p_user: id })) === true : false;
 }
 
 async function sincronizarVarias(sesiones: string[]) {
@@ -394,6 +401,60 @@ async function reservar(datos: Record<string, unknown>) {
     calendario = false;
   }
   await confirmarPorWhatsApp({ ...datos, fecha: primera.fecha, inicio: primera.inicio }, sesiones, meet);
+  return responder({ ok: true, calendario, meet, resultados });
+}
+
+// Una familia registrada reserva las clases de su hijo desde su app (/familias/). Sin formulario:
+// fam_reservar (migración 031) toma los datos del registro, revisa que la ficha sea suya y marca
+// la ficha en la reserva. Las reglas de cupo, fase, modalidad y 24 horas son las de siempre.
+async function familiaReservar(req: Request, datos: Record<string, unknown>) {
+  const usuario = await usuarioDe(req);
+  if (!usuario) return responder({ error: "NO_AUTORIZADO" }, 401);
+  const items: { fecha: unknown; inicio: unknown }[] = Array.isArray(datos.items) ? datos.items : [];
+  if (!items.length || items.length > MAX_CLASES) return responder({ error: "DEMASIADAS_CLASES" }, 409);
+  const serie = items.length > 1 ? crypto.randomUUID() : null;
+
+  const sesiones: string[] = [];
+  const resultados: { fecha: unknown; inicio: unknown; ok: boolean; error?: string }[] = [];
+  let contacto: Record<string, unknown> | null = null;
+  for (const item of items) {
+    try {
+      const r = await rpc("fam_reservar", {
+        p_user: usuario,
+        p_estudiante: datos.estudiante,
+        p_tipo: datos.tipo,
+        p_modalidad: datos.modalidad,
+        p_fecha: item.fecha,
+        p_inicio: item.inicio,
+        p_serie: serie,
+      });
+      sesiones.push(...r.sesiones);
+      contacto ??= r;
+      resultados.push({ fecha: item.fecha, inicio: item.inicio, ok: true });
+    } catch (e) {
+      const codigo = codigoDeError(e);
+      // Si la ficha no es suya, no se sigue intentando con las demás fechas.
+      if (codigo === "NO_AUTORIZADO") return responder({ error: codigo }, 401);
+      resultados.push({ fecha: item.fecha, inicio: item.inicio, ok: false, error: codigo });
+    }
+  }
+  const primera = resultados.find((r) => r.ok);
+  if (!primera || !contacto) {
+    const codigo = resultados[0]?.error ?? "ERROR";
+    return responder({ error: codigo, resultados }, codigo === "ERROR" ? 500 : 409);
+  }
+
+  let meet: string | null = null;
+  let calendario = true;
+  try {
+    meet = await sincronizarVarias(sesiones);
+  } catch (e) {
+    console.error(e);
+    calendario = false;
+  }
+  await confirmarPorWhatsApp({
+    ...contacto, tipo: datos.tipo, modalidad: datos.modalidad, fecha: primera.fecha, inicio: primera.inicio,
+  }, sesiones, meet);
   return responder({ ok: true, calendario, meet, resultados });
 }
 
@@ -536,5 +597,6 @@ Deno.serve(async (req) => {
 
   if (datos.accion === "recordatorios") return recordatorios(req);
   if (datos.accion === "limpiar_calendario") return limpiarCalendario(req);
+  if (datos.accion === "familia_reservar") return familiaReservar(req, datos);
   return datos.accion ? panel(req, datos) : reservar(datos);
 });

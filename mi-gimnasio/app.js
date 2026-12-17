@@ -68,6 +68,7 @@ async function abrir(est) {
     const r = await mgRpc("mg_resumen", { p_estudiante: est.id });
     $("m-app").textContent = "";
     pintarHoy(r); pintarRuta(r); pintarProfe(r); pintarErrores(r); pintarJuegos();
+    pintarClases();
   } catch (e) {
     $("m-app").textContent = e.message;
   }
@@ -95,7 +96,7 @@ function pintarHoy(r) {
       prox.append(a);
     }
   } else {
-    prox.append(vacio("No tienes clases reservadas. Escríbenos para programar."));
+    prox.append(vacio("No tienes clases reservadas. Resérvalas en la pestaña Clases."));
   }
   t.append(prox);
 
@@ -203,7 +204,7 @@ $("btn-perfil").addEventListener("click", () => { sessionStorage.removeItem("mg-
 for (const b of document.querySelectorAll(".mg-nav button")) {
   b.addEventListener("click", () => {
     for (const o of document.querySelectorAll(".mg-nav button")) o.classList.toggle("activo", o === b);
-    for (const tab of ["hoy", "ruta", "profe", "errores", "juegos"]) $(`tab-${tab}`).hidden = tab !== b.dataset.tab;
+    for (const tab of ["hoy", "clases", "ruta", "profe", "errores", "juegos"]) $(`tab-${tab}`).hidden = tab !== b.dataset.tab;
     window.scrollTo(0, 0);
   });
 }
