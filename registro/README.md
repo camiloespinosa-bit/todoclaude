@@ -1,4 +1,15 @@
-# Registro de clase (programas individualizados)
+# Programas individualizados: tablas `pi_*` (la página de registro ya no existe)
+
+**17 de diciembre de 2026:** se quitó la página `gimnasiodelcerebro.co/registro/`, por decisión de Camilo.
+Sus dos funciones ya tienen reemplazo:
+- El registro de la clase ahora es la foto de la hoja impresa en el panel del docente (`/profe/`, ver `profe/README.md`).
+- La autorización la firma el papá cuando se registra (migración 028, ver `mi-gimnasio/README.md`).
+
+Las tablas y funciones `pi_*` (migraciones 018 y 019) **siguen en uso**: el registro de familias crea la fila en
+`pi_estudiantes` y la firma en `pi_autorizaciones`. Los registros que se guardaron con la página vieja siguen en
+`pi_registros`. Lo de abajo es la documentación original de la página, que se deja como referencia de esas tablas.
+
+---
 
 Página: **gimnasiodelcerebro.co/registro/** (no aparece en buscadores).
 
