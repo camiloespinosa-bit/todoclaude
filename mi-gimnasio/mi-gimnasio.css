@@ -112,19 +112,113 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 /* Pestaña Reservas y horarios */
 .mg-marco { width: 100%; min-height: 600px; border: 0; border-radius: var(--radio); background: var(--fondo-claro); display: block; }
 
-/* Pestaña Clases (reservas de familias, clases.js) */
-.mg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
-.mg-chip { border: 1.5px solid var(--borde); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .88rem;
+/* Pestaña Clases (reservas de familias, clases.js): colores de la marca, casillas en cuadrícula. */
+.cl-ancho { width: 100%; margin: 0; justify-content: center; }
+.cl-ancho:disabled { opacity: .5; box-shadow: none; }
+.cl-atras { justify-self: start; padding-left: 0; }
+.cl-sub { margin: 10px 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+.cl-sub-dia { text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--azul); margin-top: 0; }
+.cl-ayuda { margin: 10px 0 0; font-size: .82rem; color: var(--texto-suave); }
+
+/* Pasos numerados con colores */
+.cl-paso { border-top: 4px solid var(--borde); }
+.cl-paso:has(.cl-num-naranja) { border-top-color: var(--naranja); }
+.cl-paso:has(.cl-num-verde) { border-top-color: var(--verde); }
+.cl-paso:has(.cl-num-turquesa) { border-top-color: var(--turquesa); }
+.cl-paso-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cl-paso-cab h2 { margin: 0; font-size: 1.05rem; }
+.cl-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .9rem; flex: none; }
+.cl-num-naranja { background: var(--naranja); }
+.cl-num-verde { background: var(--verde); }
+.cl-num-turquesa { background: var(--turquesa); }
+
+/* Opciones */
+.cl-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.cl-chip { border: 2px solid var(--borde); border-radius: 12px; padding: 10px 8px; font: inherit; font-size: .9rem; font-weight: 600;
   background: #fff; color: var(--texto); cursor: pointer; }
-.mg-chip.on { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
-.mg-chip:disabled { opacity: .45; cursor: not-allowed; }
-.mg-clase { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--borde); }
-.mg-clase-fecha { width: 52px; flex: none; text-align: center; background: var(--tint-azul); border-radius: 12px; padding: 6px 0;
-  color: var(--azul); line-height: 1.1; display: grid; }
-.mg-clase-fecha strong { font-size: 1.15rem; font-weight: 800; }
-.mg-clase-fecha small { font-size: .7rem; font-weight: 600; }
-.mg-clase-info { flex: 1; }
-.mg-plan { padding-left: 18px; margin: 6px 0; }
-.mg-plan li { margin: 3px 0; }
-.mg-plan li.no { color: var(--naranja); }
-.mg-tab > .mg-boton { width: 100%; text-align: center; margin: 0; }
+.cl-chip.on { background: var(--tint-naranja); border-color: var(--naranja); color: var(--naranja-profundo); }
+
+/* Días de la semana (L M M J V S) */
+.cl-semana { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.cl-letra { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--borde); background: #fff; font: inherit; font-weight: 800;
+  color: var(--azul); cursor: pointer; }
+.cl-letra.on { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+/* Calendario de días sueltos */
+.cl-dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cl-dia { position: relative; display: grid; justify-items: center; gap: 0; padding: 8px 2px; border-radius: 12px; border: 2px solid var(--borde);
+  background: #fff; font: inherit; color: var(--texto); cursor: pointer; line-height: 1.15; }
+.cl-dia small { font-size: .7rem; color: var(--texto-suave); text-transform: capitalize; }
+.cl-dia strong { font-size: 1.25rem; font-weight: 800; color: var(--azul); }
+.cl-dia.sab { background: var(--tint-verde); }
+.cl-dia.on { background: var(--verde); border-color: var(--verde); }
+.cl-dia.on small, .cl-dia.on strong { color: #fff; }
+.cl-punto { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--naranja); }
+
+/* Horas en cuadrícula */
+.cl-horas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cl-hora { display: grid; justify-items: center; align-content: center; min-height: 52px; padding: 6px 2px; border-radius: 12px;
+  border: 2px solid var(--tint-azul); background: var(--tint-azul); font: inherit; color: var(--azul); cursor: pointer; line-height: 1.1; }
+.cl-hora strong { font-size: .95rem; }
+.cl-hora small { font-size: .66rem; }
+.cl-hora.on { background: linear-gradient(135deg, #FF9D45, var(--naranja)); border-color: var(--naranja); color: #fff; }
+.cl-hora.no { background: #f4f5f7; border-color: #f4f5f7; color: #a3acb6; cursor: not-allowed; }
+
+/* Resumen antes de reservar */
+.cl-resumen { border: 2px solid var(--verde); background: linear-gradient(180deg, var(--tint-verde), #fff 60%); }
+.cl-resumen h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--verde-profundo); }
+.cl-plan { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 6px; }
+.cl-plan li { display: flex; gap: 10px; align-items: flex-start; }
+.cl-plan li span:last-child { display: grid; }
+.cl-plan small { color: var(--naranja-profundo); }
+.cl-plan-icono { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; flex: none;
+  background: var(--verde); color: #fff; }
+.cl-plan li.no .cl-plan-icono { background: var(--tint-naranja); color: var(--naranja-profundo); }
+.cl-plan li.no strong { color: var(--texto-suave); text-decoration: line-through; }
+.cl-resumen .boton { margin-top: 10px; }
+
+/* Reprogramar */
+.cl-mover { display: grid; gap: 2px; background: linear-gradient(135deg, var(--azul), var(--turquesa)); color: #fff; }
+.cl-mover strong { font-size: 1.2rem; }
+.cl-mover small { opacity: .9; }
+
+/* Lista de próximas clases */
+.cl-lista { padding-top: 0; overflow: hidden; }
+.cl-lista-cab { display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 4px; padding: 14px 16px;
+  background: linear-gradient(135deg, var(--azul), var(--turquesa)); color: #fff; }
+.cl-lista-cab h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+.cl-contador { background: var(--naranja); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 800; }
+.cl-clase { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.cl-clase-fecha { width: 54px; flex: none; align-self: flex-start; display: grid; justify-items: center; padding: 6px 0; border-radius: 12px;
+  background: var(--tint-naranja); color: var(--naranja-profundo); line-height: 1.1; }
+.cl-clase-fecha.virtual { background: var(--tint-azul); color: var(--azul); }
+.cl-clase-fecha strong { font-size: 1.3rem; font-weight: 800; }
+.cl-clase-fecha small { font-size: .68rem; font-weight: 700; text-transform: uppercase; }
+.cl-clase-info { flex: 1; display: grid; gap: 4px; }
+.cl-clase-info > strong { font-size: 1.05rem; }
+.cl-etiquetas { display: flex; flex-wrap: wrap; gap: 4px; }
+.cl-etq { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.cl-etq.verde { background: var(--tint-verde); color: var(--verde-profundo); }
+.cl-etq.turquesa { background: var(--tint-azul); color: var(--turquesa-profundo); }
+.cl-etq.azul { background: var(--tint-azul); color: var(--azul); }
+.cl-enlace { font-size: .85rem; font-weight: 600; }
+.cl-acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.cl-btn { border: 2px solid var(--borde); background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .82rem; font-weight: 700;
+  color: var(--texto); cursor: pointer; }
+.cl-btn-azul { border-color: var(--azul); color: var(--azul); }
+.cl-btn-rojo { border-color: #E9A9A0; color: #B3261E; }
+.cl-btn-rojo.lleno { background: #B3261E; border-color: #B3261E; color: #fff; }
+.cl-pregunta { font-size: .85rem; font-weight: 700; color: #B3261E; }
+.cl-tarde { font-size: .8rem; color: var(--texto-suave); }
+.cl-vacio { display: grid; justify-items: center; text-align: center; padding: 12px 0; }
+.cl-vacio img { width: 90px; }
+
+/* ¡Listo! en naranja con Oki */
+.cl-listo { display: grid; justify-items: center; text-align: center; gap: 4px; color: #fff;
+  background: linear-gradient(145deg, #FFB25E, var(--naranja) 55%, var(--naranja-profundo)); box-shadow: 0 10px 26px rgba(245,124,0,.3); }
+.cl-listo img { width: 120px; background: #fff; border-radius: 50%; padding: 8px; }
+.cl-listo h2 { margin: 6px 0 0; font-size: 1.4rem; color: #fff; }
+.cl-listo p { margin: 0; }
+.cl-listo-nota { background: rgba(255,255,255,.2); border-radius: 10px; padding: 6px 10px; font-size: .85rem; }
+.cl-btn-blanco { margin-top: 10px; border: 0; background: #fff; color: var(--naranja-profundo); border-radius: 999px; padding: 10px 22px;
+  font: inherit; font-weight: 800; cursor: pointer; }

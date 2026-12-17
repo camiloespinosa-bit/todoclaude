@@ -2,7 +2,8 @@
 // - Sin "accion": recibe la reserva desde la página, la guarda con las reglas de la base de
 //   datos y la sincroniza con Google Calendar.
 // - Con "accion" (agenda, cancelar, mover, sincronizar, cerrados, cerrar, abrir, aviso): las usa el panel del docente.
-// - Con accion "familia_reservar": una familia registrada reserva desde su app (/familias/).
+// - Con accion "familia_reservar", "familia_cancelar" o "familia_mover": una familia registrada
+//   reserva, cancela o reprograma desde su app (/familias/).
 // - Con accion "recordatorios": la llama cada 15 minutos la tarea programada de Supabase
 //   (pg_cron) para enviar los recordatorios de WhatsApp.
 // - Con accion "limpiar_calendario": la llama una vez al día la tarea programada de Supabase
@@ -458,6 +459,30 @@ async function familiaReservar(req: Request, datos: Record<string, unknown>) {
   return responder({ ok: true, calendario, meet, resultados });
 }
 
+// La familia cancela o reprograma una clase de su hijo desde su app (migración 032). Solo sus
+// fichas y hasta el límite de tiempo antes de la clase (fam_limite_cambio); la base de datos lo revisa.
+async function familiaCambiar(req: Request, datos: Record<string, unknown>) {
+  const usuario = await usuarioDe(req);
+  if (!usuario) return responder({ error: "NO_AUTORIZADO" }, 401);
+  let sesiones: string[] = [];
+  try {
+    const r = datos.accion === "familia_cancelar"
+      ? await rpc("fam_cancelar", { p_user: usuario, p_reserva: datos.reserva })
+      : await rpc("fam_mover", { p_user: usuario, p_reserva: datos.reserva, p_fecha: datos.fecha, p_inicio: datos.inicio });
+    sesiones = r.sesiones ?? [];
+  } catch (e) {
+    const codigo = codigoDeError(e);
+    return responder({ error: codigo }, codigo === "NO_AUTORIZADO" ? 401 : codigo === "ERROR" ? 500 : 409);
+  }
+  try {
+    await sincronizarVarias(sesiones);
+    return responder({ ok: true, calendario: true });
+  } catch (e) {
+    console.error(e);
+    return responder({ ok: true, calendario: false });
+  }
+}
+
 function sumarDias(fecha: string, dias: number) {
   const d = new Date(`${fecha}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dias);
@@ -598,5 +623,6 @@ Deno.serve(async (req) => {
   if (datos.accion === "recordatorios") return recordatorios(req);
   if (datos.accion === "limpiar_calendario") return limpiarCalendario(req);
   if (datos.accion === "familia_reservar") return familiaReservar(req, datos);
+  if (datos.accion === "familia_cancelar" || datos.accion === "familia_mover") return familiaCambiar(req, datos);
   return datos.accion ? panel(req, datos) : reservar(datos);
 });
