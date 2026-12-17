@@ -217,7 +217,7 @@ export function tituloDeCasa(nombre: string): string {
     .replace(/^\s*para casa\s*[·_.-]*\s*/i, "")
     .replace(/^(?:clase|sesi[oó]n)[\s_·.-]*\d{1,3}\s*[·_.-]*\s*/i, "")
     // El tipo ya se muestra aparte: "Hoja para imprimir · Sílabas" → "Sílabas".
-    .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego)\s*[·:_-]\s*/i, "")
+    .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego(?: en casa)?)\s*[·:_-]\s*/i, "")
     .trim();
   return (t || "Actividad para casa").slice(0, 200);
 }
