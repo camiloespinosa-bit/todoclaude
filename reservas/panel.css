@@ -141,3 +141,18 @@
 .embebido .encabezado, .embebido #btn-salir { display: none !important; }
 .embebido body { background: transparent; }
 .embebido #contenido { padding-top: 8px; }
+
+/* Cerrar días: campos que no se salen del recuadro en el celular, y días sueltos. */
+.panel-cerrar .campos > * { min-width: 0; }
+.panel-cerrar .campos input:not([type=radio]):not([type=checkbox]), .panel-cerrar .campos select { width: 100%; max-width: 100%; box-sizing: border-box; }
+.panel-otros { display: grid; gap: 8px; }
+.panel-otros__titulo { margin: 0; font-weight: 600; font-size: .9rem; }
+.panel-otros__titulo span { display: block; font-weight: 400; color: var(--texto-suave); font-size: .85rem; }
+.panel-otros__fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.panel-otros__fila input { flex: 1 1 160px; width: auto; }
+.panel-otros__fila .boton { margin: 0; }
+.panel-otros__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.panel-otros__lista:empty { display: none; }
+.panel-otros__dia { display: inline-flex; align-items: center; gap: 4px; background: var(--tint-azul); color: var(--azul);
+  border-radius: 999px; padding: 4px 6px 4px 12px; font-weight: 600; font-size: .85rem; }
+.panel-otros__quitar { border: 0; background: none; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
