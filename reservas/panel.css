@@ -136,3 +136,8 @@
 .panel-alcance label { flex-direction: row; align-items: center; gap: 6px; font-weight: 600; }
 .panel-cerrar select { font: inherit; font-weight: 400; padding: 11px 12px; border: 2px solid var(--borde); border-radius: var(--radio-sm); background: var(--blanco); }
 .dia--bloqueo .dia-cerrado { color: var(--naranja-profundo); }
+
+/* Dentro del Panel administrativo (?embebido=1): sin encabezado propio, sin márgenes de página. */
+.embebido .encabezado, .embebido #btn-salir { display: none !important; }
+.embebido body { background: transparent; }
+.embebido #contenido { padding-top: 8px; }

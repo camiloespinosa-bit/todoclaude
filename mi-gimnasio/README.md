@@ -24,6 +24,7 @@ Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones
 | `supabase/migrations/024_docente_asistencia.sql` | Docente por sesión, asistencia por reserva, vínculo reserva → ficha y la agenda del panel administrativo. |
 | `supabase/migrations/025_cierre_clase.sql` | Cierre de clase (tema, retro, fluidez, reto y hasta 5 errores) y el resumen que lee la app. |
 | `supabase/migrations/028_registro_familias.sql` | Registro de familias desde el enlace: datos del acudiente, ficha automática, firma de la autorización pi-2026-12-v1 e historia del desarrollo. Requiere 027. |
+| `supabase/migrations/030_admin_reservas.sql` | Administración entra a las reservas (función `reservar`) con su cuenta de Google, desde la pestaña "Reservas y horarios". |
 | `supabase/migrations/029_corregir_nombre.sql` | Corregir el nombre de pila de un niño registrado (la familia o administración). La firma guardada no cambia. |
 
 Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
@@ -39,7 +40,10 @@ Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
 | Marcar asistencia y cerrar clase | Sí | Solo sus sesiones | No |
 | Ver la app de un estudiante | Sí | Sí | Solo sus fichas, y si es menor, con autorización |
 
-Mover y cancelar clases sigue en el panel de reservas de siempre; en el panel administrativo serán solo de
+La pestaña "Reservas y horarios" del Panel administrativo es el panel de reservas de siempre
+(`reservas/panel.html?embebido=1`) dentro del panel, con la misma sesión de Google. La dirección
+`/reservas/panel.html` sigue funcionando con correo y contraseña para los docentes que la usan.
+Mover y cancelar clases sigue en ese panel de reservas; en el panel administrativo serán solo de
 administración.
 
 ## Reglas que no se cambian sin hablar con Camilo

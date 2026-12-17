@@ -48,6 +48,7 @@
 
       <nav class="mg-pestanas" aria-label="Secciones">
         <button data-p="agenda" class="activo">Clases</button>
+        <button data-p="reservas" data-solo-admin hidden>Reservas y horarios</button>
         <button data-p="cuentas" data-solo-admin hidden>Fichas y cuentas</button>
       </nav>
 
@@ -62,6 +63,11 @@
         <p id="m-agenda" class="mg-aviso" role="status"></p>
         <div id="lista-sesiones"></div>
         <p class="mg-suave">Mover y cancelar clases sigue en el <a href="../reservas/panel.html">panel de reservas</a> (solo administración).</p>
+      </div>
+
+      <!-- El panel de reservas de siempre (/reservas/panel.html), dentro de este panel y con la misma sesión. -->
+      <div id="p-reservas" hidden>
+        <iframe id="marco-reservas" class="mg-marco" title="Reservas y horarios"></iframe>
       </div>
 
       <div id="p-cuentas" hidden>

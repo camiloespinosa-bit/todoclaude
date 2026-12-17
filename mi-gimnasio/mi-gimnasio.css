@@ -108,3 +108,6 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .mg-historia { max-height: 60vh; overflow: auto; display: grid; gap: 10px; margin-bottom: 12px; }
 .mg-historia h3 { font-size: .95rem; color: var(--tint-oscuro); margin: 0 0 4px; }
 .mg-historia p { margin: 2px 0; font-size: .9rem; }
+
+/* Pestaña Reservas y horarios */
+.mg-marco { width: 100%; min-height: 600px; border: 0; border-radius: var(--radio); background: var(--fondo-claro); display: block; }
