@@ -1,4 +1,4 @@
-// Panel maestro de Mi Gimnasio. Un solo panel con roles (decisión de Camilo, 15 dic 2026):
+// Panel administrativo de Mi Gimnasio. Un solo panel con roles (decisión de Camilo, 15 dic 2026):
 // - Administración: todas las clases, asigna docente, une reservas con fichas, crea cuentas.
 // - Docente: solo sus clases, marca asistencia y cierra clase; no ve teléfonos ni correos.
 // La base de datos aplica estos permisos (migraciones 023 a 025); la página solo esconde botones.

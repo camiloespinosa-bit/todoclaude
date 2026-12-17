@@ -10,7 +10,7 @@
 --
 -- Permisos (decisión de Camilo, 15 dic 2026):
 -- - Administración asigna docentes y vincula reservas con fichas. Mover y cancelar siguen como antes
---   (panel de reservas, función `reservar`), y en el panel maestro serán solo de administración.
+--   (panel de reservas, función `reservar`), y en el panel administrativo serán solo de administración.
 -- - El docente marca asistencia solo en sus propias sesiones, el mismo día o después.
 -- - El docente no ve teléfono ni correo de las reservas; administración sí.
 --
@@ -40,7 +40,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.da_sesion(uuid) from public, anon, authenticated;
 
--- ---------- Agenda del panel maestro ----------
+-- ---------- Agenda del panel administrativo ----------
 
 -- Se redefine en 025 con el cierre de clase real. Aquí existe para que esta migración funcione sola.
 -- Solo se crea si no existe, para no pisar la de 025 si se vuelve a correr este archivo.

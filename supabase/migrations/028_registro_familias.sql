@@ -3,7 +3,7 @@
 -- Qué trae este archivo:
 -- 1. El papá o la mamá entra con Google en mi-gimnasio/registro.html, deja sus datos, registra a su
 --    hijo firmando la autorización y llena la historia del desarrollo. La ficha del niño se crea sola
---    y le aparece a administración en "Registros nuevos" del panel maestro.
+--    y le aparece a administración en "Registros nuevos" del panel administrativo.
 -- 2. `familia_datos`: nombre, parentesco y celular de quien registra (para escribirle).
 -- 3. `est_historia`: la historia del desarrollo (embarazo, primeros años, colegio, salud, familia,
 --    idiomas, fortalezas). Son datos de salud de menores: solo se guardan si la familia dijo Sí a

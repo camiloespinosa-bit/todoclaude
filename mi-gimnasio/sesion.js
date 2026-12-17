@@ -1,4 +1,4 @@
-// Sesión con Google (Supabase Auth) y llamadas a la base de datos, para Mi Gimnasio y el panel maestro.
+// Sesión con Google (Supabase Auth) y llamadas a la base de datos, para Mi Gimnasio y el panel administrativo.
 //
 // Cómo funciona:
 // - "Entrar con Google" manda a Supabase, que manda a Google y vuelve a esta misma página con la
