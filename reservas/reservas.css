@@ -237,3 +237,7 @@ body.reservas { background: var(--fondo-claro); }
 /* Aviso para familias registradas: reservan desde /familias/ (migración 031). */
 .enlace-familias { margin: -4px 0 10px; font-size: .9rem; color: var(--texto-suave); }
 .enlace-familias a { font-weight: 600; }
+
+/* Administración o docente con sesión de Google: sin la regla de 24 horas (reservas.js). */
+.aviso-equipo { background: var(--tint-azul); border-left: 5px solid var(--azul); color: var(--azul-oscuro); font-weight: 600;
+  border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }

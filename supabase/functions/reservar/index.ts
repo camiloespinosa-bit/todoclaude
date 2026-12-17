@@ -342,7 +342,10 @@ async function sincronizarVarias(sesiones: string[]) {
   return meet;
 }
 
-async function reservar(datos: Record<string, unknown>) {
+async function reservar(datos: Record<string, unknown>, req: Request) {
+  // Administración y docentes (con su sesión de Google) pueden reservar sin las 24 horas de
+  // anticipación, por ejemplo para dentro de 10 minutos (migración 034). El público no.
+  const equipo = await esDocente(req);
   // Campo trampa: las personas no lo ven; si viene lleno, es un robot.
   if (datos.sitio_web) return responder({ ok: true, calendario: false });
   // Prueba de la autorización de datos (Ley 1581): la página envía la versión de la
@@ -365,7 +368,7 @@ async function reservar(datos: Record<string, unknown>) {
   const resultados: { fecha: unknown; inicio: unknown; ok: boolean; error?: string }[] = [];
   for (const item of items) {
     try {
-      const r = await rpc("reservar", {
+      const r = await rpc(equipo ? "reservar_equipo" : "reservar", {
         p_tipo: datos.tipo,
         p_modalidad: datos.modalidad,
         p_fecha: item.fecha,
@@ -515,7 +518,7 @@ async function mover(datos: Record<string, unknown>) {
   const resultados: { desde?: { fecha: string; inicio: number }; fecha: string; inicio: number; ok: boolean; error?: string }[] = [];
   for (const c of clases) {
     try {
-      const r = await rpc("mover_reserva", { p_reserva: c.id, p_fecha: c.fecha, p_inicio: c.inicio });
+      const r = await rpc("mover_reserva_equipo", { p_reserva: c.id, p_fecha: c.fecha, p_inicio: c.inicio });
       for (const id of r.sesiones ?? []) sesiones.add(id);
       resultados.push({ desde: r.desde, fecha: c.fecha, inicio: c.inicio, ok: true });
     } catch (e) {
@@ -624,5 +627,5 @@ Deno.serve(async (req) => {
   if (datos.accion === "limpiar_calendario") return limpiarCalendario(req);
   if (datos.accion === "familia_reservar") return familiaReservar(req, datos);
   if (datos.accion === "familia_cancelar" || datos.accion === "familia_mover") return familiaCambiar(req, datos);
-  return datos.accion ? panel(req, datos) : reservar(datos);
+  return datos.accion ? panel(req, datos) : reservar(datos, req);
 });

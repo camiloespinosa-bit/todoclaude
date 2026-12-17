@@ -653,12 +653,7 @@ async function horasParaMover(fecha, tipo, modalidad, fase) {
   for (const { inicio, fin } of franjas) {
     for (let m = Math.ceil(inicio / paso) * paso; m + minutos <= fin; m += paso) {
       if (m <= ahora) continue;
-      // Como en la página: con 24 horas de anticipación (la base de datos también lo revisa).
-      const manana = sumarDias(hoyEnBogota(), 1);
-      if (fecha < manana || (fecha === manana && m < minutosAhoraEnBogota())) {
-        opciones.push({ minutos: m, disponible: false, detalle: "menos de 24 h" });
-        continue;
-      }
+      // El equipo puede mover clases para hoy mismo, sin las 24 horas (migración 034).
       if (tipo === "prueba") {
         const libre = !grupos.has(m - (m % 60)) && !pruebas.has(m);
         opciones.push({ minutos: m, disponible: libre, detalle: libre ? "libre" : "ocupada" });
