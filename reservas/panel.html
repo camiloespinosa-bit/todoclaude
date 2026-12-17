@@ -83,6 +83,14 @@
           <label data-solo-dias>Hasta (opcional)
             <input type="date" name="hasta" />
           </label>
+          <div class="campos__ancho panel-otros">
+            <p class="panel-otros__titulo">¿Más días sueltos? <span>Se cierran con lo mismo que elegiste arriba.</span></p>
+            <div class="panel-otros__fila">
+              <input type="date" id="otro-dia" aria-label="Otro día" />
+              <button type="button" class="boton boton--fantasma boton--chico" id="btn-otro-dia">+ Agregar día</button>
+            </div>
+            <ul class="panel-otros__lista" id="lista-otros"></ul>
+          </div>
           <label data-solo-horas hidden>De
             <select name="inicio"></select>
           </label>

@@ -909,6 +909,38 @@ for (const [nombre, elegida] of [["inicio", 480], ["fin", 720]]) {
 
 const soloHoras = () => formCerrar.elements.alcance.value === "horas";
 
+// Días sueltos además de "Desde" (y del rango Desde–Hasta): se cierran o bloquean igual.
+const otrosDias = new Set();
+const campoOtro = document.getElementById("otro-dia");
+const listaOtros = document.getElementById("lista-otros");
+
+function pintarOtros() {
+  listaOtros.replaceChildren();
+  for (const fecha of [...otrosDias].sort()) {
+    const li = crear("li", "panel-otros__dia");
+    li.append(crear("span", "", formatear(fecha, { weekday: "short", day: "numeric", month: "short" })));
+    const quitar = crear("button", "panel-otros__quitar", "×");
+    quitar.type = "button";
+    quitar.setAttribute("aria-label", "Quitar este día");
+    quitar.addEventListener("click", () => { otrosDias.delete(fecha); pintarOtros(); });
+    li.append(quitar);
+    listaOtros.append(li);
+  }
+}
+
+function agregarOtro() {
+  const fecha = campoOtro.value;
+  // Sin fecha, el botón abre el calendario; al elegir un día se agrega solo.
+  if (!fecha) { try { campoOtro.showPicker(); } catch { campoOtro.focus(); } return; }
+  if (fecha < hoyEnBogota()) { mensajeCerrar.textContent = "Ese día ya pasó."; return; }
+  otrosDias.add(fecha);
+  campoOtro.value = "";
+  mensajeCerrar.textContent = "";
+  pintarOtros();
+}
+document.getElementById("btn-otro-dia").addEventListener("click", agregarOtro);
+campoOtro.addEventListener("change", agregarOtro);
+
 function pintarAlcance() {
   const horas = soloHoras();
   for (const el of formCerrar.querySelectorAll("[data-solo-horas]")) el.hidden = !horas;
@@ -927,34 +959,74 @@ formCerrar.addEventListener("submit", async (e) => {
     mensajeCerrar.textContent = "La hora final tiene que ser después de la inicial.";
     return;
   }
-  const cuerpo = horas
-    ? { accion: "cerrar", desde: datos.desde, inicio, fin, motivo: datos.motivo.trim() }
-    : { accion: "cerrar", desde: datos.desde, hasta: datos.hasta || datos.desde, motivo: datos.motivo.trim() };
+  const motivo = datos.motivo.trim();
+  // Un pedido por cada cosa: el rango (o el día) de arriba y cada día suelto agregado.
+  const pedidos = [];
+  const base = horas
+    ? { accion: "cerrar", desde: datos.desde, inicio, fin, motivo }
+    : { accion: "cerrar", desde: datos.desde, hasta: datos.hasta || datos.desde, motivo };
+  pedidos.push(base);
+  for (const fecha of [...otrosDias].sort()) {
+    if (fecha === datos.desde) continue;
+    if (!horas && datos.hasta && fecha >= datos.desde && fecha <= datos.hasta) continue;
+    pedidos.push(horas ? { ...base, desde: fecha } : { ...base, desde: fecha, hasta: fecha });
+  }
+
   const boton = formCerrar.querySelector('button[type="submit"]');
   boton.disabled = true;
   mensajeCerrar.textContent = "Un momento…";
+  const total = { dias: 0, bloqueos: 0, canceladas: 0, calendario: true, fallos: [] };
+  const sumar = (p, r) => {
+    if (horas) total.bloqueos++; else total.dias += r.dias ?? 0;
+    total.canceladas += r.canceladas ?? 0;
+    if (r.calendario === false) total.calendario = false;
+  };
   try {
-    let r = await llamarPanel(cuerpo);
-    if (!r.cerrado && r.reservas_activas) {
-      const n = r.reservas_activas;
+    // Primero sin cancelar nada; si alguno tiene reservas, se pregunta una sola vez.
+    const conReservas = [];
+    for (const p of pedidos) {
+      try {
+        const r = await llamarPanel(p);
+        if (!r.cerrado && r.reservas_activas) conReservas.push([p, r.reservas_activas]);
+        else sumar(p, r);
+      } catch (error) {
+        if (error.message === "NO_AUTORIZADO") throw error;
+        total.fallos.push([p, MENSAJES_ERROR[error.message] ?? "no se pudo"]);
+      }
+    }
+    if (conReservas.length) {
+      const n = conReservas.reduce((a, [, k]) => a + k, 0);
       const donde = horas ? "esas horas" : "esas fechas";
       const accion = horas ? "¿Bloquear las horas" : "¿Cerrar los días";
       const seguir = confirm(`En ${donde} hay ${n} ${n === 1 ? "reserva" : "reservas"}. ${accion} y cancelar${n === 1 ? "la" : "las"}? Google les avisará por correo.`);
-      if (!seguir) {
-        mensajeCerrar.textContent = horas ? "No se bloqueó nada." : "No se cerró ningún día.";
-        return;
+      for (const [p] of conReservas) {
+        if (!seguir) { total.fallos.push([p, "tiene reservas y no se tocó"]); continue; }
+        try { sumar(p, await llamarPanel({ ...p, cancelar: true })); }
+        catch (error) {
+          if (error.message === "NO_AUTORIZADO") throw error;
+          total.fallos.push([p, MENSAJES_ERROR[error.message] ?? "no se pudo"]);
+        }
       }
-      r = await llamarPanel({ ...cuerpo, cancelar: true });
     }
-    let texto = horas
-      ? `Se bloqueó el ${fechaLarga(datos.desde)} de ${textoRango({ inicio, fin })}.`.replace("..", ".")
-      : `${r.dias === 1 ? "Se cerró 1 día" : `Se cerraron ${r.dias} días`}.`;
-    if (r.canceladas) texto += ` ${r.canceladas === 1 ? "Se canceló 1 reserva" : `Se cancelaron ${r.canceladas} reservas`}.`;
-    if (r.calendario === false) texto += ' Pero Google Calendar no respondió: revisa los Logs de la función.';
-    formCerrar.reset();
-    pintarAlcance();
+    const partes = [];
+    if (horas && total.bloqueos) {
+      partes.push(total.bloqueos === 1
+        ? `Se bloqueó 1 día de ${textoRango({ inicio, fin })}.`
+        : `Se bloquearon ${total.bloqueos} días de ${textoRango({ inicio, fin })}.`);
+    }
+    if (!horas && total.dias) partes.push(total.dias === 1 ? "Se cerró 1 día." : `Se cerraron ${total.dias} días.`);
+    if (total.canceladas) partes.push(total.canceladas === 1 ? "Se canceló 1 reserva." : `Se cancelaron ${total.canceladas} reservas.`);
+    for (const [p, motivoFallo] of total.fallos) partes.push(`${fechaLarga(p.desde)}: ${motivoFallo}.`.replace("..", "."));
+    if (!total.calendario) partes.push("Pero Google Calendar no respondió: revisa los Logs de la función.");
+    if (!partes.length) partes.push(horas ? "No se bloqueó nada." : "No se cerró ningún día.");
+    if (!total.fallos.length) {
+      formCerrar.reset();
+      otrosDias.clear();
+      pintarOtros();
+      pintarAlcance();
+    }
     await refrescar();
-    mensajeCerrar.textContent = texto;
+    mensajeCerrar.textContent = partes.join(" ");
   } catch (error) {
     if (error.message !== "NO_AUTORIZADO") mensajeCerrar.textContent = MENSAJES_ERROR[error.message] ?? "No se pudo completar. Intenta de nuevo.";
   } finally {
