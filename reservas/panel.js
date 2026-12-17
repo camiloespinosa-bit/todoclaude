@@ -110,7 +110,11 @@ async function llamarPanel(cuerpo, reintento = true) {
     throw new Error("NO_AUTORIZADO");
   }
   const datos = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(datos?.error ?? `HTTP_${r.status}`);
+  if (!r.ok) {
+    const error = new Error(datos?.error ?? `HTTP_${r.status}`);
+    error.detalle = datos?.detalle ?? null;
+    throw error;
+  }
   return datos;
 }
 
@@ -829,7 +833,16 @@ async function ejecutar(boton, cuerpo, exito) {
     await refrescar();
     mensajePanel.textContent = texto;
   } catch (error) {
-    if (error.message !== "NO_AUTORIZADO") mensajePanel.textContent = MENSAJES_ERROR[error.message] ?? "No se pudo completar. Intenta de nuevo.";
+    if (error.message !== "NO_AUTORIZADO") {
+      const texto = error.detalle
+        ? `Google Calendar no aceptó el cambio: ${error.detalle}`
+        : MENSAJES_ERROR[error.message] ?? "No se pudo completar. Intenta de nuevo.";
+      mensajePanel.textContent = texto;
+      // El mensaje de arriba no se ve si el botón está abajo en la página: se repite junto al botón.
+      boton.nextElementSibling?.classList.contains("panel-junto") && boton.nextElementSibling.remove();
+      const junto = crear("span", "panel-alerta panel-junto", texto);
+      boton.after(junto);
+    }
     boton.disabled = false;
   }
 }

@@ -598,8 +598,14 @@ async function panel(req: Request, datos: Record<string, unknown>) {
     }
     if (datos.accion === "mover") return mover(datos);
     if (datos.accion === "sincronizar") {
-      const meet = await sincronizarVarias([String(datos.sesion)]);
-      return responder({ ok: true, calendario: true, meet });
+      try {
+        const meet = await sincronizarVarias([String(datos.sesion)]);
+        return responder({ ok: true, calendario: true, meet });
+      } catch (e) {
+        // Lo que dijo Google se muestra en el panel, junto al botón, para saber qué arreglar.
+        console.error(e);
+        return responder({ error: "GOOGLE", detalle: String((e as Error).message ?? e).slice(0, 300) }, 502);
+      }
     }
     if (datos.accion === "aviso") {
       await rpc("marcar_aviso", { p_reserva: datos.reserva, p_tipo: datos.tipo });
