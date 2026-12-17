@@ -414,6 +414,22 @@ async function verHistoria(r) {
   }
 }
 
+// ---------- Reservas y horarios ----------
+// Es el panel de reservas de siempre (/reservas/panel.html?embebido=1): misma lógica de calendario,
+// cancelar, mover, avisos y cerrar días. Entra con la sesión de Google de este panel.
+function abrirReservas() {
+  const marco = $("marco-reservas");
+  if (marco.src) return;
+  marco.addEventListener("load", () => {
+    const doc = marco.contentDocument;
+    if (!doc) return;
+    const ajustar = () => { marco.style.height = `${doc.documentElement.scrollHeight + 20}px`; };
+    new ResizeObserver(ajustar).observe(doc.body);
+    ajustar();
+  });
+  marco.src = "../reservas/panel.html?embebido=1";
+}
+
 function alertar(m) { $("m-agenda").textContent = m; }
 
 function moverDia(n) {
@@ -434,6 +450,8 @@ for (const b of document.querySelectorAll(".mg-pestanas button")) {
     for (const o of document.querySelectorAll(".mg-pestanas button")) o.classList.toggle("activo", o === b);
     $("p-agenda").hidden = b.dataset.p !== "agenda";
     $("p-cuentas").hidden = b.dataset.p !== "cuentas";
+    $("p-reservas").hidden = b.dataset.p !== "reservas";
+    if (b.dataset.p === "reservas") abrirReservas();
     if (b.dataset.p === "cuentas") { cargarCuentas(); cargarPi(); }
   });
 }

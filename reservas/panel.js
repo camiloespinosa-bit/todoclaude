@@ -7,7 +7,11 @@
 const CONFIG = window.CONFIG_RESERVAS ?? {};
 const ZONA = "America/Bogota";
 const DIAS_A_MOSTRAR = 14;
-const CLAVE_SESION = "panel-docente-sesion";
+// Dentro del Panel administrativo (mi-gimnasio/panel.html, pestaña Reservas) esta página se abre
+// con ?embebido=1: usa la misma sesión de Google del panel, no pide correo ni contraseña.
+const EMBEBIDO = new URLSearchParams(location.search).has("embebido");
+const CLAVE_SESION = EMBEBIDO ? "mi-gimnasio-sesion" : "panel-docente-sesion";
+if (EMBEBIDO) document.documentElement.classList.add("embebido");
 
 // ---------- Utilidades ----------
 function hoyEnBogota() {
@@ -57,6 +61,7 @@ function leerSesion() {
 }
 
 function guardarSesion(sesion) {
+  if (EMBEBIDO && !sesion) { sesionActual = null; return; } // la sesión es del Panel administrativo: no se borra desde aquí
   try {
     if (sesion) localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
     else localStorage.removeItem(CLAVE_SESION);
@@ -78,6 +83,9 @@ async function pedirToken(tipo, cuerpo) {
 }
 
 async function renovarSesion() {
+  // Si otra página del sitio ya renovó la sesión, se usa esa (renovar dos veces con la misma llave la invalida).
+  const guardada = leerSesion();
+  if (guardada?.access_token && guardada.access_token !== sesionActual?.access_token) { sesionActual = guardada; return true; }
   if (!sesionActual?.refresh_token) return false;
   try {
     guardarSesion(await pedirToken("refresh_token", { refresh_token: sesionActual.refresh_token }));
@@ -144,6 +152,10 @@ let bloqueos = []; // horas bloqueadas en los días que muestra la agenda
 const contPendientes = document.getElementById("avisos-pendientes");
 
 function mostrarEntrar(mensaje = "") {
+  if (EMBEBIDO) {
+    document.getElementById("form-entrar").hidden = true;
+    mensaje = "Tu sesión terminó o tu cuenta no tiene acceso a las reservas. Recarga el Panel administrativo.";
+  }
   seccionAgenda.hidden = true;
   btnSalir.hidden = true;
   seccionEntrar.hidden = false;

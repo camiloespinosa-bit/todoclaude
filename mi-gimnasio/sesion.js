@@ -65,6 +65,10 @@ function mgSalir() {
 }
 
 async function mgRenovar() {
+  // Si otra página del sitio (por ejemplo la pestaña Reservas) ya renovó la sesión, se usa esa:
+  // renovar dos veces con la misma llave hace que Supabase la invalide.
+  const guardada = mgLeer();
+  if (guardada?.access_token && guardada.access_token !== mgSesion?.access_token) { mgSesion = guardada; return true; }
   if (!mgSesion?.refresh_token) return false;
   const r = await fetch(`${MG_CONFIG.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
