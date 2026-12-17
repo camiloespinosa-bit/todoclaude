@@ -325,9 +325,32 @@ async function cargarNuevos() {
       verH.addEventListener("click", () => verHistoria(r));
       botones.append(verH);
     }
+    const corregir = mgCrear("button", "mg-boton mg-boton-chico mg-boton-borde", "Corregir nombre");
+    corregir.addEventListener("click", () => corregirNombre(r, info, corregir));
+    botones.append(corregir);
     fila.append(info, botones);
     caja.append(fila);
   }
+}
+
+// Corregir el nombre de pila (migración 029). La firma guardada no cambia.
+function corregirNombre(r, info, boton) {
+  boton.disabled = true;
+  const form = mgCrear("form", "mg-filtros");
+  const campo = mgCrear("input");
+  campo.value = r.nombre; campo.maxLength = 40; campo.setAttribute("aria-label", "Nombre de pila");
+  form.append(campo, mgCrear("button", "mg-boton mg-boton-chico", "Guardar"));
+  info.append(form);
+  campo.focus();
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      await mgRpc("fam_hijo_nombre", { p_estudiante: r.id, p_nombre: campo.value.trim() });
+      $("m-nuevos").textContent = "Nombre corregido.";
+      cargarNuevos();
+      cargarFichas();
+    } catch (e) { $("m-nuevos").textContent = e.message; }
+  });
 }
 
 $("btn-copiar-enlace").addEventListener("click", async () => {

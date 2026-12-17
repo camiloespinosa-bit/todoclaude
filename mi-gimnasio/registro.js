@@ -33,9 +33,26 @@ function ver(id) {
     $("paso-n").textContent = `Paso ${n} de 5`;
   }
   $("btn-salir").hidden = id === "v-entrar";
+  vistaActual = id;
+  $("btn-atras").hidden = !destinoAtras(id);
   aviso("");
   window.scrollTo(0, 0);
 }
+
+// Botón "Atrás" arriba: vuelve al paso anterior sin perder lo escrito.
+let vistaActual = null;
+function destinoAtras(id) {
+  const conHijos = (estado?.hijos?.length ?? 0) > 0;
+  return {
+    "v-datos": conHijos ? mostrarFamilia : null,
+    "v-hijo": conHijos ? () => { nuevo = null; mostrarFamilia(); } : pasoDatos,
+    "v-aut": pasoHijo,
+    "v-no": () => ver("v-aut"),
+    "v-seccion": mostrarHistoria,
+    "v-historia": conHijos ? mostrarFamilia : null,
+  }[id] ?? null;
+}
+$("btn-atras").addEventListener("click", () => destinoAtras(vistaActual)?.());
 
 function aviso(texto) { $("mensaje").textContent = texto; }
 
@@ -439,6 +456,10 @@ function mostrarFamilia() {
     if (h.datos_sensibles) tags.append(mgCrear("span", "rg-tag" + (n >= SECCIONES.length ? "" : " n"),
       n >= SECCIONES.length ? "Historia completa" : `Historia ${n} de ${SECCIONES.length}`));
     info.append(tags);
+    const corregir = mgCrear("button", "rg-enlace", "Corregir nombre");
+    corregir.type = "button";
+    corregir.addEventListener("click", () => corregirNombre(h, info, corregir));
+    info.append(corregir);
     fila.append(info);
     if (h.datos_sensibles) {
       const b = mgCrear("button", "rg-btn rg-btn-chico" + (n >= SECCIONES.length ? " rg-btn-borde" : ""), n >= SECCIONES.length ? "Ver" : "Completar");
@@ -449,6 +470,29 @@ function mostrarFamilia() {
     lista.append(fila);
   }
   ver("v-familia");
+}
+
+// Corregir el nombre de pila si la familia se equivocó (migración 029). La firma guardada no cambia.
+function corregirNombre(h, info, boton) {
+  boton.hidden = true;
+  const form = mgCrear("form", "rg-corregir");
+  const campo = mgCrear("input", "rg-inp");
+  campo.value = h.nombre; campo.maxLength = 40; campo.setAttribute("aria-label", "Nombre de pila");
+  const guardar = mgCrear("button", "rg-btn rg-btn-chico", "Guardar");
+  form.append(campo, guardar);
+  info.append(form);
+  campo.focus();
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nombre = campo.value.trim();
+    if (!nombre || nombre.split(/\s+/).length > 2) { campo.classList.add("rg-falta"); aviso("Escribe solo su nombre de pila."); return; }
+    ocupado(guardar, async () => {
+      await mgRpc("fam_hijo_nombre", { p_estudiante: h.id, p_nombre: nombre });
+      estado = await mgRpc("fam_estado");
+      mostrarFamilia();
+      aviso("");
+    });
+  });
 }
 
 $("btn-fa-otro").addEventListener("click", () => { nuevo = null; pasoHijo(); });

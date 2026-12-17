@@ -24,6 +24,7 @@ Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones
 | `supabase/migrations/024_docente_asistencia.sql` | Docente por sesión, asistencia por reserva, vínculo reserva → ficha y la agenda del panel maestro. |
 | `supabase/migrations/025_cierre_clase.sql` | Cierre de clase (tema, retro, fluidez, reto y hasta 5 errores) y el resumen que lee la app. |
 | `supabase/migrations/028_registro_familias.sql` | Registro de familias desde el enlace: datos del acudiente, ficha automática, firma de la autorización pi-2026-12-v1 e historia del desarrollo. Requiere 027. |
+| `supabase/migrations/029_corregir_nombre.sql` | Corregir el nombre de pila de un niño registrado (la familia o administración). La firma guardada no cambia. |
 
 Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
 
