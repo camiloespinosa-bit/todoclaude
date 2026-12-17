@@ -111,3 +111,20 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 
 /* Pestaña Reservas y horarios */
 .mg-marco { width: 100%; min-height: 600px; border: 0; border-radius: var(--radio); background: var(--fondo-claro); display: block; }
+
+/* Pestaña Clases (reservas de familias, clases.js) */
+.mg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.mg-chip { border: 1.5px solid var(--borde); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .88rem;
+  background: #fff; color: var(--texto); cursor: pointer; }
+.mg-chip.on { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
+.mg-chip:disabled { opacity: .45; cursor: not-allowed; }
+.mg-clase { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--borde); }
+.mg-clase-fecha { width: 52px; flex: none; text-align: center; background: var(--tint-azul); border-radius: 12px; padding: 6px 0;
+  color: var(--azul); line-height: 1.1; display: grid; }
+.mg-clase-fecha strong { font-size: 1.15rem; font-weight: 800; }
+.mg-clase-fecha small { font-size: .7rem; font-weight: 600; }
+.mg-clase-info { flex: 1; }
+.mg-plan { padding-left: 18px; margin: 6px 0; }
+.mg-plan li { margin: 3px 0; }
+.mg-plan li.no { color: var(--naranja); }
+.mg-tab > .mg-boton { width: 100%; text-align: center; margin: 0; }
