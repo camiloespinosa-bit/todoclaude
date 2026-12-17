@@ -291,7 +291,7 @@ function edad(mes) {
 }
 
 async function cargarNuevos() {
-  $("enlace-registro").textContent = new URL("registro.html", location.href).href;
+  $("enlace-registro").textContent = new URL("../registro-familias/", location.href).href;
   let lista = [];
   try { lista = (await mgRpc("adm_registros_nuevos")) ?? []; }
   catch (e) { $("p-nuevos").hidden = false; $("m-nuevos").textContent = e.message; return; }

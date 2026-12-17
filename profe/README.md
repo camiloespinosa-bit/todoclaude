@@ -54,4 +54,4 @@ ciclo más reciente. Un PDF sin número no aparece en el panel.
 6. SQL Editor: correr `supabase/setup/panel_docente.sql`.
 7. Entrar a `/profe/` como administración > **Organizar**: pegar los enlaces de las carpetas
    Buzón y Clases de cada niño y marcar su docente. La cuenta del docente se crea antes en el panel
-   administrativo (`/mi-gimnasio/panel.html`).
+   administrativo (`/admin/`).

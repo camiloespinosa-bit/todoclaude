@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel administrativo | El Gimnasio del Cerebro</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../mi-gimnasio/mi-gimnasio.css" />
+</head>
+<body class="mg">
+  <main class="mg-panel">
+    <header class="mg-top">
+      <span class="mg-marca">Panel administrativo</span>
+      <span id="p-rol" class="mg-etiqueta" hidden></span>
+      <button id="btn-salir" class="mg-link" hidden>Salir</button>
+    </header>
+
+    <section id="v-entrar" class="mg-centro" hidden>
+      <h1>Panel del equipo</h1>
+      <p class="mg-suave">Entra con tu cuenta de Google de docente o administración.</p>
+      <button id="btn-google" class="mg-boton-google"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuar con Google</span></button>
+      <p id="m-entrar" class="mg-aviso" role="status"></p>
+    </section>
+
+    <section id="v-panel" hidden>
+      <!-- Registros nuevos: niños que sus familias registraron desde el enlace (registro.html). Solo administración. -->
+      <div id="p-nuevos" class="mg-card mg-nuevos" data-solo-admin hidden>
+        <div class="mg-nuevos-cab">
+          <img src="../assets/img/oki/oki-base-saludo.svg" alt="" width="46" height="46" />
+          <div>
+            <h2>Registros nuevos</h2>
+            <p class="mg-suave">Llegan solos cuando una familia se registra con el enlace</p>
+          </div>
+          <span id="n-nuevos" class="mg-contador">0</span>
+        </div>
+        <div id="lista-nuevos" class="mg-lista"></div>
+        <div class="mg-enlace">
+          <span class="mg-suave">Enlace para las familias:</span>
+          <code id="enlace-registro"></code>
+          <button type="button" id="btn-copiar-enlace" class="mg-boton mg-boton-chico mg-boton-borde">Copiar</button>
+        </div>
+        <p id="m-nuevos" class="mg-aviso" role="status"></p>
+      </div>
+
+      <nav class="mg-pestanas" aria-label="Secciones">
+        <button data-p="agenda" class="activo">Clases</button>
+        <button data-p="reservas" data-solo-admin hidden>Reservas y horarios</button>
+        <button data-p="cuentas" data-solo-admin hidden>Fichas y cuentas</button>
+      </nav>
+
+      <div id="p-agenda">
+        <div class="mg-filtros">
+          <button id="dia-ant" class="mg-boton mg-boton-chico mg-boton-borde" aria-label="Día anterior">‹</button>
+          <input type="date" id="dia" />
+          <button id="dia-sig" class="mg-boton mg-boton-chico mg-boton-borde" aria-label="Día siguiente">›</button>
+          <button id="dia-hoy" class="mg-boton mg-boton-chico mg-boton-borde">Hoy</button>
+          <span class="mg-suave" id="nota-rol"></span>
+        </div>
+        <p id="m-agenda" class="mg-aviso" role="status"></p>
+        <div id="lista-sesiones"></div>
+        <p class="mg-suave">Mover y cancelar clases sigue en el <a href="../reservas/panel.html">panel de reservas</a> (solo administración).</p>
+      </div>
+
+      <!-- El panel de reservas de siempre (/reservas/panel.html), dentro de este panel y con la misma sesión. -->
+      <div id="p-reservas" hidden>
+        <iframe id="marco-reservas" class="mg-marco" title="Reservas y horarios"></iframe>
+      </div>
+
+      <div id="p-cuentas" hidden>
+        <article class="mg-card">
+          <h2>Nueva ficha de estudiante</h2>
+          <p class="mg-suave">Una ficha por estudiante, para todos los programas. Solo nombre de pila, nunca apellidos.</p>
+          <form id="f-ficha" class="mg-filtros">
+            <input id="f-codigo" placeholder="Código (ej. AD01)" maxlength="8" pattern="[A-Za-z0-9]{2,8}" required />
+            <input id="f-nombre" placeholder="Nombre de pila" maxlength="40" required />
+            <label class="mg-suave">Nació <input type="month" id="f-nacimiento" /></label>
+            <select id="f-programa" required>
+              <option value="adultos">Inglés adultos</option>
+              <option value="fase_cca">Fase CCA</option>
+              <option value="individualizado">Programa individualizado</option>
+              <option value="aviacion">Aviation English</option>
+            </select>
+            <select id="f-fase" required>
+              <option value="experta">Adultos (experta)</option>
+              <option value="critica">Crítica (11 a 15)</option>
+              <option value="logica">Lógica (6 a 10)</option>
+              <option value="ludica">Lúdica (3 a 5)</option>
+              <option value="sensorial">Sensorial (0 a 2)</option>
+              <option value="adulto_vital">Adulto Vital</option>
+            </select>
+            <select id="f-nivel">
+              <option value="">Sin nivel de inglés</option>
+              <option value="rookie">Rookie</option>
+              <option value="rookie_plus">Rookie+</option>
+              <option value="gladiator">Gladiator</option>
+              <option value="gladiator_plus">Gladiator+</option>
+              <option value="avenger">Avenger</option>
+            </select>
+            <select id="f-pi" aria-label="Vínculo con el registro de clase">
+              <option value="">Sin vínculo con el registro de clase</option>
+            </select>
+            <label class="mg-suave"><input type="checkbox" id="f-prueba" /> Es de prueba</label>
+            <button class="mg-boton mg-boton-chico">Crear ficha</button>
+          </form>
+        </article>
+        <article class="mg-card">
+          <h2>Crear o cambiar una cuenta</h2>
+          <p class="mg-suave">La persona tiene que haber entrado una vez con Google en Mi Gimnasio.</p>
+          <form id="f-cuenta" class="mg-filtros">
+            <input type="email" id="c-correo" placeholder="correo de Google" required />
+            <select id="c-rol">
+              <option value="familia">Familia o estudiante</option>
+              <option value="docente">Docente</option>
+              <option value="admin">Administración</option>
+            </select>
+            <input id="c-nombre" placeholder="Nombre visible" maxlength="60" />
+            <button class="mg-boton mg-boton-chico">Guardar</button>
+          </form>
+        </article>
+        <article class="mg-card">
+          <h2>Vincular una ficha a una cuenta</h2>
+          <form id="f-vincular" class="mg-filtros">
+            <input type="email" id="v-correo" placeholder="correo de la cuenta" required />
+            <select id="v-ficha" required></select>
+            <select id="v-relacion">
+              <option value="propio">Es la persona (adulto o niño con su cuenta)</option>
+              <option value="acudiente">Papá, mamá o acudiente</option>
+            </select>
+            <button class="mg-boton mg-boton-chico">Vincular</button>
+          </form>
+        </article>
+        <p id="m-cuentas" class="mg-aviso" role="status"></p>
+        <div id="lista-cuentas"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="d-cierre" class="mg-dialogo">
+    <form id="f-cierre" method="dialog">
+      <h2>Cerrar clase <span id="cierre-quien" class="mg-suave"></span></h2>
+      <div class="mg-campo"><label for="k-malla">Sesión del nivel (1 a 20)</label><input type="number" id="k-malla" min="1" max="20" /></div>
+      <div class="mg-campo"><label for="k-tema">Tema</label><input id="k-tema" maxlength="120" /></div>
+      <div class="mg-campo"><label for="k-retro">Retro para el estudiante</label><textarea id="k-retro" rows="3" maxlength="600"></textarea></div>
+      <div class="mg-campo"><label for="k-fluidez">Fluidez medida (minutos:segundos, opcional)</label><input id="k-fluidez" placeholder="4:20" pattern="\d{1,2}:\d{2}" /></div>
+      <div class="mg-campo"><label for="k-reto">Reto para la casa</label><input id="k-reto" maxlength="200" /></div>
+      <div class="mg-campo">
+        <label>Errores (hasta 5): lo que dijo, la forma mejor y por qué</label>
+        <div id="k-errores"></div>
+        <button type="button" id="k-mas" class="mg-boton mg-boton-chico mg-boton-borde">Agregar error</button>
+      </div>
+      <p id="m-cierre" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros">
+        <button type="submit" value="guardar" class="mg-boton">Guardar cierre</button>
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="d-historia" class="mg-dialogo">
+    <h2 id="hv-titulo"></h2>
+    <p id="hv-nota" class="mg-suave"></p>
+    <div id="hv-cuerpo" class="mg-historia"></div>
+    <form method="dialog"><button class="mg-boton">Cerrar</button></form>
+  </dialog>
+
+  <dialog id="d-profe" class="mg-dialogo">
+    <form id="f-profe" method="dialog">
+      <h2>Elegir profe para <span id="pf-nombre"></span></h2>
+      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista.</p>
+      <div class="mg-campo"><label for="pf-docente">Profe</label><select id="pf-docente" required></select></div>
+      <p id="m-profe" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros">
+        <button type="submit" value="guardar" class="mg-boton">Asignar</button>
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../reservas/config.js"></script>
+  <script src="../mi-gimnasio/sesion.js"></script>
+  <script src="../mi-gimnasio/historia.js"></script>
+  <script src="../mi-gimnasio/panel.js"></script>
+</body>
+</html>
