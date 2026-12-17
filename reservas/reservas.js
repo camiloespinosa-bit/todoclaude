@@ -94,7 +94,9 @@ const NOMBRE_MODALIDAD = { presencial: "presencial", virtual: "virtual" };
 // Cada opción: { minutos, disponible, detalle }.
 // Las clases se reservan con 24 horas de anticipación, presenciales y virtuales (la base de
 // datos también lo revisa).
+// Administración y docentes no tienen esa regla (migración 034): ver revisarEquipo().
 function antesDe24Horas(fecha, minutos) {
+  if (TOKEN_EQUIPO) return false;
   const { fecha: hoy, minutos: ahora } = hoyEnBogota();
   const manana = sumarDias(hoy, 1);
   return fecha < manana || (fecha === manana && minutos < ahora);
@@ -148,10 +150,11 @@ function horasDisponibles(fecha, tipo, modalidad, fase, { grupos, pruebas }) {
 // ---------- Datos reales (Supabase) ----------
 let franjasPorFecha = new Map(); // fecha -> [[inicio, fin], ...]
 
-async function llamar(ruta, cuerpo) {
+async function llamar(ruta, cuerpo, token = null) {
   const cabeceras = { apikey: CONFIG.supabaseAnonKey, "Content-Type": "application/json" };
   // Las llaves antiguas (JWT, empiezan por "eyJ") también van en Authorization.
   if (CONFIG.supabaseAnonKey.startsWith("eyJ")) cabeceras.Authorization = `Bearer ${CONFIG.supabaseAnonKey}`;
+  if (token) cabeceras.Authorization = `Bearer ${token}`;
   const r = await fetch(`${CONFIG.supabaseUrl}${ruta}`, { method: "POST", headers: cabeceras, body: JSON.stringify(cuerpo) });
   const datos = await r.json().catch(() => null);
   if (!r.ok) throw new Error(datos?.error ?? datos?.message ?? `HTTP_${r.status}`);
@@ -692,7 +695,7 @@ async function guardarReserva(datos, clases) {
     acepta_whatsapp: datos.whatsapp === "on",
     politica_version: datos.autoriza_datos === "on" ? POLITICA_VERSION : "",
     sitio_web: datos.sitio_web,
-  });
+  }, TOKEN_EQUIPO);
 }
 
 function llenarLista(ul, textos) {
@@ -773,9 +776,51 @@ form.addEventListener("submit", async (e) => {
 
 document.getElementById("btn-otra").addEventListener("click", () => location.reload());
 
+// Si en este navegador Cami (administración) o un docente entró al Panel administrativo con
+// Google, esta página lo reconoce y deja reservar para hoy mismo, sin las 24 horas. El servidor
+// vuelve a revisar que la cuenta sea del equipo antes de saltarse la regla.
+let TOKEN_EQUIPO = null;
+const CLAVE_SESION = "mi-gimnasio-sesion";
+
+async function revisarEquipo() {
+  let sesion = null;
+  try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) ?? "null"); } catch { /* nada */ }
+  if (!sesion?.access_token) return;
+  const rol = async (token) => {
+    const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/mi_cuenta`, {
+      method: "POST",
+      headers: { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: "{}",
+    }).catch(() => null);
+    return r?.ok ? (await r.json())?.rol ?? null : r?.status === 401 ? "vencida" : null;
+  };
+  let r = await rol(sesion.access_token);
+  if (r === "vencida" && sesion.refresh_token) {
+    // La sesión dura una hora: se renueva igual que en la app y el panel.
+    const n = await fetch(`${CONFIG.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { apikey: CONFIG.supabaseAnonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: sesion.refresh_token }),
+    }).catch(() => null);
+    if (n?.ok) {
+      const d = await n.json();
+      sesion = { access_token: d.access_token, refresh_token: d.refresh_token };
+      try { localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion)); } catch { /* nada */ }
+      r = await rol(sesion.access_token);
+    }
+  }
+  if (r !== "admin" && r !== "docente") return;
+  TOKEN_EQUIPO = sesion.access_token;
+  const aviso = document.createElement("p");
+  aviso.className = "aviso-equipo";
+  aviso.textContent = "Modo equipo: puedes reservar para hoy mismo, sin las 24 horas de anticipación.";
+  document.getElementById("form-reserva").before(aviso);
+}
+
 (async function iniciar() {
   if (CONECTADO) {
     document.querySelector(".aviso-prototipo")?.remove();
+    await revisarEquipo().catch(() => {});
     const { fecha: hoy } = hoyEnBogota();
     try {
       // Hasta 4 semanas después del último día que se puede elegir, para repetir clases.
