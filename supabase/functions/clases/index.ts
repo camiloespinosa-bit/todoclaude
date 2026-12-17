@@ -329,6 +329,7 @@ Deno.serve(async (req) => {
     return responder({ error: "ACCION" }, 400);
   } catch (e) {
     console.error(e);
-    return responder({ error: "SERVIDOR" }, 500);
+    // El motivo (sin claves: viene de Google, Drive o la base) ayuda a saber qué falta configurar.
+    return responder({ error: "SERVIDOR", detalle: String((e as Error)?.message ?? e).slice(0, 200) }, 500);
   }
 });

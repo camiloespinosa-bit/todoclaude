@@ -58,6 +58,8 @@ async function clases(cuerpo, reintento = true) {
   if (!r?.ok) {
     const e = new Error(PD_ERRORES[datos?.error] ?? (r?.status === 404
       ? "Falta activar la función del servidor (ver profe/README.md)."
+      : datos?.detalle ? `No se pudo: ${datos.detalle}`
+      : r ? `No se pudo (error ${r.status}). Inténtalo otra vez.`
       : "No se pudo. Revisa la conexión e inténtalo otra vez."));
     e.codigo = datos?.error;
     throw e;
