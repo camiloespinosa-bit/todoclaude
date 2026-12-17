@@ -30,6 +30,7 @@ Todo cuelga de la ficha única `estudiantes` (migración 022, ver `observaciones
 | `supabase/migrations/030_admin_reservas.sql` | Administración entra a las reservas (función `reservar`) con su cuenta de Google, desde la pestaña "Reservas y horarios". |
 | `supabase/migrations/029_corregir_nombre.sql` | Corregir el nombre de pila de un niño registrado (la familia o administración). La firma guardada no cambia. |
 | `supabase/migrations/031_reservas_familias.sql` | Las familias registradas reservan las clases de sus hijos desde la pestaña "Clases" de /familias/, sin formulario (`fam_reservar`, que llama la función del servidor `reservar` con la acción `familia_reservar`), y ven sus próximas clases (`fam_mis_reservas`). |
+| `supabase/migrations/032_familias_cancelan.sql` | La familia cancela o reprograma una clase de sus hijos desde la app hasta 4 horas antes (`fam_cancelar`, `fam_mover`; acciones `familia_cancelar` y `familia_mover` de la función `reservar`). Requiere 031. |
 
 Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
 
@@ -43,7 +44,7 @@ Se corren en orden en Supabase > SQL Editor. Se pueden correr varias veces.
 | Ver teléfono y correo de las reservas | Sí | No | No |
 | Marcar asistencia y cerrar clase | Sí | Solo sus sesiones | No |
 | Ver la app de un estudiante | Sí | Sí | Solo sus fichas, y si es menor, con autorización |
-| Reservar clases (clase o bloque) desde la app | No (usa el panel) | No | Solo sus fichas, con autorización. Cancelar o mover: lo pide por WhatsApp |
+| Reservar clases (clase o bloque) desde la app | No (usa el panel) | No | Solo sus fichas, con autorización. Cancelar o reprogramar: hasta 4 horas antes |
 
 La pestaña "Reservas y horarios" del Panel administrativo es el panel de reservas de siempre
 (`reservas/panel.html?embebido=1`) dentro del panel, con la misma sesión de Google. La dirección
@@ -92,6 +93,9 @@ administración.
   en `/familias/` > Clases: el nombre del niño, el celular y el correo salen del registro, y la fase
   del grupo sale de la ficha. Las reglas de siempre (grupos de 5, fase, modalidad, 24 horas,
   festivos) las revisa `reservar` en la base de datos.
+- Cancelar y reprogramar (regla de Camilo, 17 dic 2026): la familia lo hace desde la app hasta
+  4 horas antes de la clase. Si no cancela 4 horas antes, la clase se da por vista. El límite vive
+  en `fam_limite_cambio()` (032). Reprogramar usa las mismas reglas que reservar.
 - Sin límite de clases por ahora (decisión de Camilo); cuando llegue el pago con Bold se pondrá el
   cupo del plan.
 - Las reservas hechas antes por la página pública no tienen ficha: no salen en la pestaña Clases
