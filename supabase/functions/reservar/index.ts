@@ -160,11 +160,14 @@ async function sincronizarSesion(id: string, token: string): Promise<string | nu
 
   let resultado;
   if (crear.status === 409) {
-    // El evento ya existe (alguien más ya reservó en este grupo): se actualizan los invitados.
+    // El evento ya existe: alguien más ya reservó en este grupo, o es una clase que antes se
+    // quedó sin estudiantes y se borró (Google guarda el id del evento borrado como "cancelado").
+    // Se actualizan los invitados y se vuelve a poner "confirmado": sin eso, el evento seguía
+    // borrado, no aparecía en el calendario y al estudiante no le llegaba el correo.
     const actualizar = await fetch(`${base}/${idEvento}?sendUpdates=all`, {
       method: "PATCH",
       headers: cabeceras,
-      body: JSON.stringify({ summary: evento.summary, description: evento.description, attendees: evento.attendees }),
+      body: JSON.stringify({ ...evento, status: "confirmed" }),
     });
     resultado = await actualizar.json();
     if (!actualizar.ok) throw new Error(`Google no actualizó el evento: ${resultado.error?.message ?? actualizar.status}`);
