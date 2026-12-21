@@ -5,6 +5,9 @@
 // - Foto del registro (formulario con "estudiante", "numero" y "foto"): la guarda en el bucket privado
 //   `clases` y la sube al instante a la carpeta del niño en el buzón de Drive. Si Drive falla, la foto
 //   queda guardada y se reintenta en la siguiente sincronización.
+// - Nota de voz (formulario con "estudiante", "numero", "duracion" y "nota"): igual que la foto, llega
+//   al buzón; además se transcribe (OPENAI_API_KEY) y el texto queda en el buzón como .txt al lado del
+//   audio, para que la tarea programada lo lea. Migración 035. Si algo falla, se reintenta.
 // - {"accion": "abrir", "tipo": "clase" | "foto", "id": ...}: devuelve un enlace temporal (10 minutos)
 //   para ver el PDF de la clase o la foto.
 // - {"accion": "sincronizar", "estudiante": ...}: busca en la carpeta Clases del niño los PDF nuevos de
@@ -25,6 +28,8 @@
 //   con el que se sacó la autorización de Drive de la cuenta dueña del buzón. Si faltan el ID o el secreto,
 //   se usan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET (los de la función `reservar`).
 //   TAREAS_CLAVE (la misma de la función `reservar`)
+//   OPENAI_API_KEY: para transcribir las notas de voz. Sin ella, las notas llegan igual al buzón y se
+//   transcriben cuando se agregue (las sincronizaciones las reintentan durante 7 días).
 // SUPABASE_URL y la llave secreta los pone Supabase automáticamente.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -42,6 +47,8 @@ const BUCKET = "clases";
 const ZONA = "America/Bogota";
 const MAX_FOTO = 15 * 1024 * 1024;     // 15 MB
 const MAX_PDF = 40 * 1024 * 1024;      // 40 MB
+const MAX_NOTA = 20 * 1024 * 1024;     // 20 MB (5 minutos de voz pesan unos 3 MB)
+const MODELO_VOZ = "gpt-4o-mini-transcribe";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -155,7 +162,7 @@ async function subirADrive(token: string, carpeta: string, nombre: string, cuerp
     body: todo,
   });
   const datos = await r.json().catch(() => ({}));
-  if (!r.ok || !datos.id) throw new Error(`Drive no recibió la foto: ${datos?.error?.message ?? r.status}`);
+  if (!r.ok || !datos.id) throw new Error(`Drive no recibió el archivo: ${datos?.error?.message ?? r.status}`);
   return datos.id;
 }
 
@@ -236,8 +243,7 @@ async function carpetas(estudiante: string): Promise<{ carpeta_buzon: string; ca
   return filas?.[0] ?? null;
 }
 
-async function foto(req: Request) {
-  const form = await req.formData().catch(() => null);
+async function foto(req: Request, form: FormData | null) {
   const estudiante = String(form?.get("estudiante") ?? "");
   const numeroTexto = String(form?.get("numero") ?? "");
   const archivo = form?.get("foto");
@@ -275,6 +281,120 @@ async function foto(req: Request) {
     body: JSON.stringify({ id, estudiante_id: estudiante, numero, ruta, nombre_drive: nombre, drive_id: driveId, drive_error: error, subida_por: usuario?.id ?? null }),
   });
   return responder({ ok: true, en_drive: driveId !== null });
+}
+
+// ---------- Notas de voz (migración 035) ----------
+
+type Nota = { id: string; estudiante_id: string; numero: number | null; ruta: string | null; tipo: string;
+  nombre_drive: string; drive_id: string | null; transcripcion: string | null; texto_drive_id: string | null; intentos: number };
+
+function extensionDeAudio(tipo: string) {
+  return tipo.includes("mp4") || tipo.includes("m4a") || tipo.includes("aac") ? "m4a"
+    : tipo.includes("ogg") ? "ogg" : tipo.includes("mpeg") || tipo.includes("mp3") ? "mp3" : tipo.includes("wav") ? "wav" : "webm";
+}
+
+async function transcribir(cuerpo: Uint8Array, tipo: string): Promise<string> {
+  const clave = Deno.env.get("OPENAI_API_KEY");
+  if (!clave) throw new Error("Falta la clave de transcripción (OPENAI_API_KEY)");
+  const form = new FormData();
+  form.append("file", new Blob([cuerpo as BlobPart], { type: tipo }), `nota.${extensionDeAudio(tipo)}`);
+  form.append("model", MODELO_VOZ);
+  form.append("language", "es");
+  form.append("prompt", "Nota de voz de un docente sobre la clase de un niño en un programa individualizado del Gimnasio del Cerebro.");
+  const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST", headers: { Authorization: `Bearer ${clave}` }, body: form,
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok || typeof datos.text !== "string") throw new Error(`La transcripción falló: ${datos?.error?.message ?? r.status}`);
+  return datos.text.trim();
+}
+
+// Hace lo que le falte a una nota: audio al buzón, transcripción, texto al buzón y, al final, borrar el
+// audio del bucket. Guarda el avance paso a paso, así un fallo no repite lo que ya salió bien.
+async function completarNota(token: string, n: Nota, audio?: Uint8Array) {
+  const guardar = (cambios: Record<string, unknown>) =>
+    rest(`pd_notas?id=eq.${n.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambios) });
+  try {
+    const destino = await carpetas(n.estudiante_id);
+    if (!destino) throw new Error("SIN_CARPETAS");
+    const leerAudio = async () => audio ?? (audio = n.ruta ? await leerDeStorage(n.ruta) : undefined);
+    if (!n.drive_id) {
+      const a = await leerAudio();
+      if (!a) throw new Error("El audio ya no está guardado");
+      n.drive_id = await subirADrive(token, destino.carpeta_buzon, `${n.nombre_drive}.${extensionDeAudio(n.tipo)}`, a, n.tipo);
+      await guardar({ drive_id: n.drive_id });
+    }
+    if (n.transcripcion === null) {
+      const a = await leerAudio();
+      if (!a) throw new Error("El audio ya no está guardado");
+      n.transcripcion = await transcribir(a, n.tipo);
+      await guardar({ transcripcion: n.transcripcion });
+    }
+    if (!n.texto_drive_id) {
+      const encabezado = `${n.nombre_drive.replace(" · Nota de voz · ", " · Nota de voz del profe · ")}\n` +
+        `(Transcripción automática: puede tener errores de palabras.)\n\n`;
+      const texto = new TextEncoder().encode(encabezado + (n.transcripcion || "(La nota no tiene voz que se pueda transcribir.)") + "\n");
+      const nombre = `${n.nombre_drive.replace(" · Nota de voz · ", " · Nota de voz (texto) · ")}.txt`;
+      n.texto_drive_id = await subirADrive(token, destino.carpeta_buzon, nombre, texto, "text/plain");
+      await guardar({ texto_drive_id: n.texto_drive_id });
+    }
+    if (n.ruta) {
+      await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${n.ruta}`, {
+        method: "DELETE", headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+      });
+      await guardar({ ruta: null, error: null });
+    } else {
+      await guardar({ error: null });
+    }
+  } catch (e) {
+    console.error(e);
+    await guardar({ error: String((e as Error).message).slice(0, 300), intentos: n.intentos + 1 });
+  }
+}
+
+async function notaDeVoz(req: Request, form: FormData | null) {
+  const estudiante = String(form?.get("estudiante") ?? "");
+  const numeroTexto = String(form?.get("numero") ?? "");
+  const duracion = Math.round(Number(form?.get("duracion") ?? 0));
+  const archivo = form?.get("nota");
+  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const tipo = archivo instanceof File ? archivo.type.split(";")[0] : "";
+  if (!(archivo instanceof File) || archivo.size === 0 || archivo.size > MAX_NOTA || !/^(audio|video)\/[a-z0-9.+-]+$/.test(tipo)) {
+    return responder({ error: "NOTA_INVALIDA" }, 400);
+  }
+  const numero = /^\d{1,3}$/.test(numeroTexto) && Number(numeroTexto) >= 1 ? Number(numeroTexto) : null;
+  if (!(await carpetas(estudiante))) return responder({ error: "SIN_CARPETAS" }, 400);
+
+  // Algunos teléfonos marcan la voz como video/mp4 o video/webm: es audio igual.
+  const tipoAudio = tipo.replace(/^video\//, "audio/");
+  const cuerpo = new Uint8Array(await archivo.arrayBuffer());
+  const id = crypto.randomUUID();
+  const ruta = `notas/${estudiante}/${id}.${extensionDeAudio(tipoAudio)}`;
+  const nombre = `${numero ? `Clase ${numero} · ` : ""}Nota de voz · ${fechaHoraBogota()}`;
+  await guardarEnStorage(ruta, cuerpo, tipoAudio);
+  const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("Authorization") ?? "" },
+  }).then((r) => r.json()).catch(() => null);
+  await rest("pd_notas", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ id, estudiante_id: estudiante, numero, duracion_seg: duracion >= 0 && duracion <= 900 ? duracion : null,
+      ruta, tipo: tipoAudio, nombre_drive: nombre, subida_por: usuario?.id ?? null }),
+  });
+  const nota: Nota = { id, estudiante_id: estudiante, numero, ruta, tipo: tipoAudio, nombre_drive: nombre,
+    drive_id: null, transcripcion: null, texto_drive_id: null, intentos: 0 };
+  let token: string | null = null;
+  try { token = await tokenDeGoogle(); } catch (e) { console.error(e); }
+  if (token) await completarNota(token, nota, cuerpo);
+  else await rest(`pd_notas?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ error: "Google no entregó el permiso de Drive", intentos: 1 }) });
+  return responder({ ok: true, en_drive: nota.drive_id !== null, transcrita: nota.transcripcion !== null, transcripcion: nota.transcripcion });
+}
+
+async function reintentarNotas(token: string) {
+  const desde = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const pendientes = await rest(`pd_notas?or=(drive_id.is.null,transcripcion.is.null,texto_drive_id.is.null)` +
+    `&subida_en=gte.${desde}&intentos=lt.40&select=id,estudiante_id,numero,ruta,tipo,nombre_drive,drive_id,transcripcion,texto_drive_id,intentos&limit=10`) as Nota[];
+  for (const n of pendientes) await completarNota(token, n);
 }
 
 async function abrir(req: Request, cuerpo: Record<string, unknown>) {
@@ -402,6 +522,7 @@ async function sincronizarTodo(req: Request) {
     catch (e) { errores.push(String((e as Error).message).slice(0, 120)); }
   }
   await reintentarFotos(token);
+  await reintentarNotas(token);
   return responder({ ok: true, copiados, errores });
 }
 
@@ -409,7 +530,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ error: "METODO" }, 405);
   try {
-    if ((req.headers.get("content-type") ?? "").includes("multipart/form-data")) return await foto(req);
+    if ((req.headers.get("content-type") ?? "").includes("multipart/form-data")) {
+      const form = await req.formData().catch(() => null);
+      return form?.has("nota") ? await notaDeVoz(req, form) : await foto(req, form);
+    }
     const cuerpo = await req.json().catch(() => ({}));
     if (cuerpo.accion === "abrir") return await abrir(req, cuerpo);
     if (cuerpo.accion === "sincronizar") return await sincronizar(req, cuerpo);
