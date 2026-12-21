@@ -405,8 +405,12 @@ function agregarFotos(ev) {
   if (!actual || !archivos.length) return;
   reporte.estudiante = actual.id;
   for (const a of archivos) reporte.fotos.push({ archivo: a, url: URL.createObjectURL(a) });
-  aviso("m-foto", "");
+  const n = reporte.enviadas + reporte.fotos.length;
+  aviso("m-foto", archivos.length > 1
+    ? `✓ ${archivos.length} fotos agregadas. Si falta alguna hoja, toca "+ Otra hoja". Cuando estén todas, toca Enviar reporte.`
+    : `✓ Hoja ${n} agregada. Si hay más hojas, toca "+ Otra hoja". Cuando estén todas, toca Enviar reporte.`, true);
   pintarReporte();
+  $("reporte").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function pintarReporte() {
@@ -432,6 +436,14 @@ function pintarReporte() {
     fig.append(img, mgCrear("figcaption", "", `Hoja ${i + 1}`), quitar);
     caja.append(fig);
   });
+  // Casilla grande para la siguiente hoja: abre la cámara otra vez.
+  if (reporte.fotos.length) {
+    const otra = mgCrear("button", "pd-rep-otra");
+    otra.type = "button";
+    otra.append(mgCrear("b", "", "+"), mgCrear("span", "", "Otra hoja"));
+    otra.onclick = () => $("in-foto").click();
+    caja.append(otra);
+  }
   const nota = $("rep-nota");
   nota.hidden = !reporte.nota;
   nota.replaceChildren();

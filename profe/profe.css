@@ -117,3 +117,6 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-rep-nota[hidden] { display: none; }
 .pd-boton-grande { font-size: 1.1rem; padding: 14px 28px; }
 .pd-boton:disabled { opacity: .6; pointer-events: none; }
+.pd-rep-otra { width: 88px; height: 112px; border: 2px dashed var(--naranja); border-radius: 10px; background: #fff; color: var(--naranja);
+  font: inherit; font-weight: 700; display: grid; place-content: center; gap: 2px; cursor: pointer; }
+.pd-rep-otra b { font-size: 2rem; line-height: 1; }
