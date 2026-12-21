@@ -46,11 +46,14 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-archivo > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .pd-archivo small { display: block; font-weight: 400; color: var(--texto-suave); }
 .pd-foto { margin: 20px 0; border: 2px dashed #F5B26B; border-radius: 22px; padding: 24px; text-align: center; background: #fff; }
-.pd-boton-foto { display: inline-block; background: linear-gradient(180deg, #FF9A2E, var(--naranja)); color: #fff; font-weight: 800; font-size: 1.25rem;
+.pd-boton-foto { display: block; margin: 0 auto; width: min(100%, 340px); box-sizing: border-box; background: linear-gradient(180deg, #FF9A2E, var(--naranja)); color: #fff; font-weight: 800; font-size: 1.25rem;
   padding: 18px 36px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 20px rgba(245, 124, 0, .3); }
-.pd-boton-foto.ocupado { opacity: .6; pointer-events: none; }
-.pd-boton-voz { display: inline-block; margin: 12px 0 0 10px; background: #fff; color: var(--azul); border: 2px solid var(--azul); font: inherit;
-  font-weight: 800; font-size: 1.1rem; padding: 15px 28px; border-radius: 999px; cursor: pointer; }
+/* Los tres botones del reporte, uno debajo del otro y del mismo ancho */
+.pd-boton-galeria { display: block; margin: 12px auto 0; width: min(100%, 340px); box-sizing: border-box; background: #fff; color: var(--naranja);
+  border: 2px solid var(--naranja); font-weight: 800; font-size: 1.1rem; padding: 15px 20px; border-radius: 999px; cursor: pointer; }
+.pd-boton-galeria.ocupado, .pd-boton-foto.ocupado { opacity: .6; pointer-events: none; }
+.pd-boton-voz { display: block; margin: 12px auto 0; width: min(100%, 340px); background: #fff; color: var(--azul); border: 2px solid var(--azul); font: inherit;
+  font-weight: 800; font-size: 1.1rem; padding: 15px 20px; border-radius: 999px; cursor: pointer; box-sizing: border-box; }
 .pd-boton-voz:disabled { opacity: .6; pointer-events: none; }
 .pd-voz { margin: 14px auto 0; max-width: 440px; display: grid; gap: 10px; justify-items: center; }
 .pd-voz audio { width: 100%; }
@@ -103,7 +106,6 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 /* Reporte de la clase: varias fotos y la nota de voz, enviados juntos */
 .pd-rep-titulo { margin: 0 0 4px; color: var(--azul); }
 .pd-rep-ayuda { margin: 0 auto 14px; max-width: 460px; }
-.pd-galeria { display: block; margin: 8px auto 0; font-size: .95rem; text-decoration: underline; }
 .pd-reporte { margin: 16px auto 0; max-width: 520px; padding: 14px; border-radius: 16px; background: #FFF4E5; display: grid; gap: 10px; justify-items: center; }
 .pd-reporte[hidden] { display: none; }
 .pd-rep-cuenta { margin: 0; font-weight: 700; }
@@ -117,3 +119,6 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-rep-nota[hidden] { display: none; }
 .pd-boton-grande { font-size: 1.1rem; padding: 14px 28px; }
 .pd-boton:disabled { opacity: .6; pointer-events: none; }
+.pd-rep-otra { width: 88px; height: 112px; border: 2px dashed var(--naranja); border-radius: 10px; background: #fff; color: var(--naranja);
+  font: inherit; font-weight: 700; display: grid; place-content: center; gap: 2px; cursor: pointer; }
+.pd-rep-otra b { font-size: 2rem; line-height: 1; }
