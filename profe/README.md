@@ -27,6 +27,22 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
    La tarea completa de a poco las clases anteriores que no tengan Para casa. Llegan sin
    aprobación (decisión de Camilo, 17 dic 2026); si algún día se quiere aprobar antes:
    `select adm_casa_aprobar(true)` y publicar con `adm_casa_publicar`.
+8. Refuerzo clase por clase (migración 036, pedido por Camilo el 21 dic 2026). La hoja de registro
+   trae cada objetivo de la clase con tres casillas (Lo logró / En proceso / Aún no). La tarea lee la
+   foto y deja en "Para casa" un archivo de texto por clase, `Para casa · Clase 7 · Objetivos.txt`:
+
+       logrado | Leer sílabas con m
+       proceso | Leer sílabas con p
+       aun_no | Escribir su nombre sin modelo
+       actividad | Sílabas pa, pe, pi, po, pu | Leer sílabas con p
+
+   Las actividades se hacen solo para lo que quedó en proceso o aún no; la línea `actividad` dice qué
+   objetivo refuerza cada PDF (por su tema corto). La función `clases` lo copia a `casa_objetivos` y
+   a `casa_actividades.objetivo`. La familia ve en Para casa "En clase trabajamos", "Refuerza: …" y
+   la vista **Recorrido** (cada objetivo: clase → casa → clase siguiente). El profe corrige en
+   `/profe/` lo que el agente leyó mal (tarjeta "Lo que leyó el agente"): lo que corrige el profe no se
+   vuelve a pisar y la función lo escribe de vuelta en el archivo (`# Corregido por el profe ...`)
+   para que la tarea lo tenga en cuenta al preparar la clase siguiente.
 
 Nunca se escriben aquí nombres ni datos de los niños: este repositorio es público. Quién es quién y
 qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo (`/admin/`), pestaña
@@ -42,6 +58,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 | `supabase/functions/clases/index.ts` | La única pieza que habla con Google Drive: sube la foto al buzón, copia los PDF y da enlaces temporales (10 min). |
 | `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
 | `supabase/migrations/035_notas_de_voz.sql` | Notas de voz del profe (`pd_notas`) con su transcripción; `pd_estudiante` ahora también las entrega. |
+| `supabase/migrations/036_para_casa_objetivos.sql` | Objetivos de cada clase y cómo quedaron (`casa_objetivos`), qué refuerza cada actividad, y la corrección del profe. |
 | `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
 
 ## Quién puede qué

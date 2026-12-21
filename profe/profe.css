@@ -86,3 +86,15 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 /* Organizar */
 @media (max-width: 600px) { .pd-marca { display: none; } }
 .pd-boton-voz[hidden], .pd-voz[hidden], .pd-voz [hidden] { display: none; }
+
+/* Objetivos de la clase (lo que leyó el agente; migración 036) */
+.pd-obj { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--borde); }
+.pd-obj-texto { flex: 1 1 220px; font-weight: 600; }
+.pd-obj-texto small { display: block; font-weight: 400; color: var(--texto-suave); font-size: .78rem; }
+.pd-obj-estados { display: flex; gap: 6px; flex-wrap: wrap; }
+.pd-obj-estado { border: 1px solid var(--borde); background: #fff; color: var(--texto-suave); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.pd-obj-estado[aria-pressed="true"] { color: #fff; border-color: transparent; }
+.pd-obj-estado.logrado[aria-pressed="true"] { background: var(--verde); }
+.pd-obj-estado.proceso[aria-pressed="true"] { background: var(--naranja); }
+.pd-obj-estado.aun_no[aria-pressed="true"] { background: var(--azul); }
+.pd-obj-clase { margin: 14px 0 0; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
