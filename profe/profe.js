@@ -171,6 +171,64 @@ async function abrirNino(id) {
     return aviso("m-foto", e.message);
   }
   pintarNino();
+  cargarObjetivos(id);
+}
+
+// ---------- Objetivos de cada clase (migración 036) ----------
+// La tarea lee en la foto cómo quedó cada objetivo; aquí el profe lo corrige si leyó mal.
+
+const PD_ESTADOS = [["logrado", "Lo logró"], ["proceso", "En proceso"], ["aun_no", "Aún no"]];
+
+async function cargarObjetivos(id) {
+  $("obj-card").hidden = true;
+  aviso("m-obj", "");
+  let lista;
+  try {
+    lista = await mgRpc("pd_casa_objetivos", { p_estudiante: id });
+  } catch {
+    return; // Sin la migración 036 o sin permiso: la tarjeta no aparece.
+  }
+  if (!lista.length || actual?.id !== id) return;
+  // Las dos clases más recientes con objetivos.
+  const numeros = [...new Set(lista.map((o) => o.numero))].sort((a, b) => b - a).slice(0, 2);
+  $("obj-titulo").textContent = `Clase ${numeros[0]} · lo que leyó el agente`;
+  const caja = $("obj-lista");
+  caja.replaceChildren();
+  numeros.forEach((n, i) => {
+    if (i) caja.append(mgCrear("p", "pd-obj-clase", `Clase ${n}`));
+    for (const o of lista.filter((x) => x.numero === n)) caja.append(filaObjetivo(o));
+  });
+  $("obj-card").hidden = false;
+}
+
+function filaObjetivo(o) {
+  const f = mgCrear("div", "pd-obj");
+  const texto = mgCrear("span", "pd-obj-texto", o.objetivo);
+  if (o.fuente === "profe") texto.append(mgCrear("small", "", "Corregido por el profe"));
+  const botones = mgCrear("div", "pd-obj-estados");
+  botones.setAttribute("role", "group");
+  for (const [valor, etiqueta] of PD_ESTADOS) {
+    const b = mgCrear("button", `pd-obj-estado ${valor}`, etiqueta);
+    b.type = "button";
+    b.setAttribute("aria-pressed", o.estado === valor ? "true" : "false");
+    b.onclick = async () => {
+      if (o.estado === valor) return;
+      for (const x of botones.children) x.disabled = true;
+      try {
+        await mgRpc("pd_casa_objetivo_estado", { p_objetivo: o.id, p_estado: valor });
+        o.estado = valor;
+        o.fuente = "profe";
+        f.replaceWith(filaObjetivo(o));
+        aviso("m-obj", "Listo. La familia ya lo ve así.", true);
+      } catch (e) {
+        for (const x of botones.children) x.disabled = false;
+        aviso("m-obj", e.message);
+      }
+    };
+    botones.append(b);
+  }
+  f.append(texto, botones);
+  return f;
 }
 
 function pintarNino() {

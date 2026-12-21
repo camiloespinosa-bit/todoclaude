@@ -310,3 +310,38 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cp-sugerencias li { padding: 10px 12px; border-radius: 10px; background: #f6f8fb; }
 .cp-sugerencias li.nueva { background: var(--tint-naranja); }
 .cp-sugerencias li p { margin: 4px 0; }
+
+/* Para casa: objetivos de cada clase, refuerzo y recorrido (migración 036). Solo colores de la marca. */
+.casa-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #fff; border-radius: 999px; padding: 4px; margin: 0 0 14px; box-shadow: var(--sombra); }
+.casa-seg button { border: 0; border-radius: 999px; padding: 10px; font: inherit; font-weight: 700; color: var(--gris); background: transparent; cursor: pointer; }
+.casa-seg button[aria-selected="true"] { background: var(--azul); color: #fff; }
+.mg-card .casa-kicker { margin: 14px 0 2px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.casa-obj { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linea); }
+.casa-obj i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--naranja); }
+.casa-obj span { flex: 1; font-size: .93rem; }
+.casa-obj b { font-size: .75rem; border-radius: 999px; padding: 3px 10px; background: #FFF3E0; color: var(--azul-deep); white-space: nowrap; }
+.casa-obj.logrado i { background: var(--verde); }
+.casa-obj.logrado b { background: #F1F8E9; }
+.casa-obj.aun-no i { background: var(--azul); }
+.casa-obj.aun-no b { background: var(--fondo-claro); }
+.casa-refuerza { display: block; margin-top: 4px; font-size: .8rem; font-weight: 700; color: var(--naranja); }
+.casa-nota { font-size: .85rem; margin: 8px 0 0; }
+.casa-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 4px 12px; font-size: .82rem; color: var(--gris); }
+.casa-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.casa-leyenda i { width: 10px; height: 10px; border-radius: 50%; background: var(--naranja); }
+.casa-leyenda .logrado i { background: var(--verde); }
+.casa-leyenda .aun-no i { background: var(--azul); }
+.casa-leyenda .casa i { background: var(--azul-deep); }
+.casa-ruta h3 { margin: 0 0 10px; font-size: 1rem; color: var(--azul-oscuro); }
+.casa-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.casa-flecha { color: var(--gris); font-size: .85rem; }
+.casa-nodo { display: inline-flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 5px 10px; line-height: 1.2;
+  background: #FFF3E0; color: var(--azul-deep); }
+.casa-nodo b { font-size: .8rem; }
+.casa-nodo small { font-size: .72rem; }
+.casa-nodo.logrado { background: #F1F8E9; }
+.casa-nodo.aun-no { background: var(--fondo-claro); }
+.casa-nodo.casa { background: var(--azul-deep); color: #fff; }
+.casa-nodo.casa-falta { background: #FFF3E0; }
+.casa-nodo.siguiente { background: #fff; border: 2px dashed var(--linea); }
+.casa-domina { font-size: .85rem; color: var(--gris); margin-left: 4px; }

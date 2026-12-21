@@ -16,6 +16,9 @@
 //   familia del niño también puede (casa_puede_abrir, migración 033).
 // - Al sincronizar también se copian los PDF de la subcarpeta "Para casa" de la carpeta Clases
 //   (las últimas 200) a la pestaña Para casa de la app de la familia.
+// - También se leen los archivos "Para casa · Clase N · Objetivos.txt" (qué objetivos se trabajaron,
+//   cómo quedaron y qué refuerza cada actividad; migración 036). Lo que corrige el profe en /profe/
+//   se escribe de vuelta en ese archivo para que la tarea lo vea.
 // - {"accion": "sincronizar_todo"}: lo mismo para todos los niños y reintenta las fotos que no
 //   llegaron a Drive. La llama la tarea programada de Supabase (supabase/setup/panel_docente.sql) con
 //   la clave de tareas.
@@ -189,6 +192,40 @@ async function carpetaParaCasa(token: string, carpetaClases: string): Promise<st
   return datos.files?.[0]?.id ?? null;
 }
 
+type ArchivoTexto = { id: string; name: string; modifiedTime: string; mimeType: string };
+
+// Los archivos de objetivos de la subcarpeta Para casa (texto o Documento de Google).
+async function listarObjetivos(token: string, carpeta: string): Promise<ArchivoTexto[]> {
+  const q = `'${carpeta}' in parents and name contains 'Objetivos' and mimeType != 'application/pdf' and trashed = false`;
+  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=300` +
+    `&fields=${encodeURIComponent("files(id,name,modifiedTime,mimeType)")}&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Drive no listó los objetivos: ${datos?.error?.message ?? r.status}`);
+  return datos.files ?? [];
+}
+
+async function bajarTexto(token: string, a: ArchivoTexto): Promise<string> {
+  const url = a.mimeType === "application/vnd.google-apps.document"
+    ? `https://www.googleapis.com/drive/v3/files/${a.id}/export?mimeType=text%2Fplain`
+    : `https://www.googleapis.com/drive/v3/files/${a.id}?alt=media&supportsAllDrives=true`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`Drive no entregó los objetivos (${r.status})`);
+  return (await r.text()).slice(0, 50000);
+}
+
+// Reemplaza el contenido de un archivo de texto; devuelve su nueva fecha de modificación.
+async function reescribirTexto(token: string, id: string, texto: string): Promise<string> {
+  const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&supportsAllDrives=true&fields=modifiedTime`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "text/plain; charset=UTF-8" },
+    body: texto,
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Drive no guardó la corrección: ${datos?.error?.message ?? r.status}`);
+  return datos.modifiedTime;
+}
+
 async function bajarDeDrive(token: string, id: string): Promise<Uint8Array> {
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -227,6 +264,66 @@ export function tituloDeCasa(nombre: string): string {
     .replace(/^(?:hoja(?: para imprimir)?|actividad en familia|en familia|juego(?: en casa)?)\s*[·:_-]\s*/i, "")
     .trim();
   return (t || "Actividad para casa").slice(0, 200);
+}
+
+// ---------- Objetivos de cada clase (migración 036) ----------
+//
+// La tarea deja "Para casa · Clase 7 · Objetivos.txt" en la subcarpeta Para casa, con líneas así:
+//   logrado | Leer sílabas con m
+//   proceso | Escribir su nombre sin modelo
+//   aun_no | Reconocer la letra p
+//   actividad | Sílabas con p | Reconocer la letra p     (qué objetivo refuerza esa actividad)
+// Se aceptan también "lo logró", "en proceso", "aún no". Las líneas con # son comentarios.
+
+export type Estado = "logrado" | "proceso" | "aun_no";
+export type Objetivos = { estados: { objetivo: string; estado: Estado }[]; actividades: { titulo: string; objetivo: string }[] };
+
+export function sinTildes(t: string): string {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+export function estadoDe(t: string): Estado | null {
+  const n = sinTildes(t).replace(/[_-]/g, " ");
+  if (/^(logrado|lo logro|logro|si)$/.test(n)) return "logrado";
+  if (/^(proceso|en proceso)$/.test(n)) return "proceso";
+  if (/^(aun no|todavia no|no)$/.test(n)) return "aun_no";
+  return null;
+}
+
+export function leerObjetivos(texto: string): Objetivos {
+  const estados: Objetivos["estados"] = [];
+  const actividades: Objetivos["actividades"] = [];
+  for (const linea of texto.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    if (!linea.trim() || linea.trim().startsWith("#")) continue;
+    const partes = linea.split("|").map((x) => x.trim());
+    if (partes.length < 2 || !partes[1]) continue;
+    if (sinTildes(partes[0]) === "actividad") {
+      if (partes.length >= 3 && partes[2]) actividades.push({ titulo: partes[1].slice(0, 200), objetivo: partes[2].slice(0, 300) });
+      continue;
+    }
+    const estado = estadoDe(partes[0]);
+    const objetivo = partes[1].slice(0, 300);
+    if (estado && !estados.some((e) => sinTildes(e.objetivo) === sinTildes(objetivo))) estados.push({ objetivo, estado });
+  }
+  return { estados, actividades };
+}
+
+// Reescribe el archivo con los estados que corrigió el profe (lo demás queda igual).
+export function corregirTexto(texto: string, estados: Map<string, Estado>, fecha: string): string {
+  const lineas = texto.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => !/^#\s*corregido por el profe/i.test(l.trim()));
+  const nuevas = lineas.map((linea) => {
+    const partes = linea.split("|").map((x) => x.trim());
+    if (partes.length < 2 || !estadoDe(partes[0])) return linea;
+    const e = estados.get(sinTildes(partes[1]));
+    return e ? [e, ...partes.slice(1)].join(" | ") : linea;
+  });
+  return [`# Corregido por el profe en /profe/ el ${fecha}. Estos estados ganan.`, ...nuevas].join("\n");
+}
+
+// El título de la actividad tal como lo deja tituloDeCasa, comparado sin tildes; vale si uno contiene al otro.
+export function mismaActividad(a: string, b: string): boolean {
+  const x = sinTildes(tituloDeCasa(a + ".pdf")), y = sinTildes(tituloDeCasa(b + ".pdf"));
+  return x === y || (x.length >= 6 && y.includes(x)) || (y.length >= 6 && x.includes(y));
 }
 
 // ---------- Acciones ----------
@@ -455,6 +552,7 @@ async function sincronizarCasa(token: string, estudiante: string, carpetaClases:
   const pdfs = (await listarPdfs(token, carpeta, 200));
   const ya = await rest(`casa_actividades?estudiante_id=eq.${estudiante}&select=drive_id,drive_modificado`) as { drive_id: string; drive_modificado: string }[];
   let copiados = 0;
+  const clasesNuevas = new Set<number>();
   for (const a of pdfs) {
     const previo = ya.find((x) => x.drive_id === a.id);
     if (previo && new Date(previo.drive_modificado).getTime() >= new Date(a.modifiedTime).getTime()) continue;
@@ -471,13 +569,95 @@ async function sincronizarCasa(token: string, estudiante: string, carpetaClases:
       }),
     });
     copiados++;
+    const n = numeroDeClase(a.name);
+    if (n !== null) clasesNuevas.add(n);
   }
   // Lo que se borró del Drive (o ya no está entre las 200 más nuevas) sale de la app.
   const vigentes = pdfs.map((a) => `"${a.id}"`).join(",");
   await rest(`casa_actividades?estudiante_id=eq.${estudiante}` + (vigentes ? `&drive_id=not.in.(${vigentes})` : ""), {
     method: "DELETE", headers: { Prefer: "return=minimal" },
   });
+  await sincronizarObjetivos(token, estudiante, carpeta, clasesNuevas);
   return copiados;
+}
+
+type FilaObjetivo = { id: string; numero: number; objetivo: string; estado: Estado; fuente: string; actualizado_en: string };
+
+// Lee los archivos de objetivos nuevos o cambiados (migración 036). Lo que corrigió el profe no se
+// pisa, y se escribe de vuelta en el archivo para que la tarea lo vea en la próxima clase.
+async function sincronizarObjetivos(token: string, estudiante: string, carpeta: string, clasesNuevas: Set<number>) {
+  const archivos = (await listarObjetivos(token, carpeta))
+    .map((a) => ({ ...a, numero: numeroDeClase(a.name) }))
+    .filter((a) => a.numero !== null) as (ArchivoTexto & { numero: number })[];
+  const leidos = await rest(`casa_objetivos_archivos?estudiante_id=eq.${estudiante}&select=drive_id,drive_modificado`) as { drive_id: string; drive_modificado: string }[];
+  const filas = await rest(`casa_objetivos?estudiante_id=eq.${estudiante}&select=id,numero,objetivo,estado,fuente,actualizado_en`) as FilaObjetivo[];
+  const actividades = await rest(`casa_actividades?estudiante_id=eq.${estudiante}&select=id,numero,titulo,objetivo`) as { id: string; numero: number | null; titulo: string; objetivo: string | null }[];
+
+  for (const a of archivos) {
+    const previo = leidos.find((x) => x.drive_id === a.id);
+    const cambio = !previo || new Date(previo.drive_modificado).getTime() < new Date(a.modifiedTime).getTime();
+    const deClase = filas.filter((f) => f.numero === a.numero);
+    const corregidas = deClase.filter((f) => f.fuente === "profe" &&
+      (!previo || new Date(f.actualizado_en).getTime() > new Date(previo.drive_modificado).getTime()));
+    if (!cambio && !corregidas.length && !clasesNuevas.has(a.numero)) continue;
+
+    let texto = await bajarTexto(token, a);
+    const leido = leerObjetivos(texto);
+    let modificado = a.modifiedTime;
+
+    if (cambio) {
+      // Estados del agente: se guardan, salvo los que ya corrigió el profe.
+      const nuevos = leido.estados.filter((e) => !deClase.some((f) => f.fuente === "profe" && sinTildes(f.objetivo) === sinTildes(e.objetivo)));
+      if (nuevos.length) {
+        await rest("casa_objetivos?on_conflict=estudiante_id,numero,objetivo", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(nuevos.map((e) => {
+            const igual = deClase.find((f) => sinTildes(f.objetivo) === sinTildes(e.objetivo));
+            return { estudiante_id: estudiante, numero: a.numero, objetivo: igual?.objetivo ?? e.objetivo, estado: e.estado, fuente: "agente", actualizado_en: new Date().toISOString() };
+          })),
+        });
+      }
+      // Objetivos que ya no están en el archivo salen (si el archivo no se pudo leer, no se borra nada).
+      const fuera = !leido.estados.length ? [] : deClase.filter((f) => !leido.estados.some((e) => sinTildes(e.objetivo) === sinTildes(f.objetivo)));
+      if (fuera.length) {
+        await rest(`casa_objetivos?id=in.(${fuera.map((f) => f.id).join(",")})`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      }
+    }
+
+    // Qué objetivo refuerza cada actividad de esa clase.
+    for (const act of actividades.filter((x) => x.numero === a.numero)) {
+      const ref = leido.actividades.find((r) => mismaActividad(r.titulo, act.titulo));
+      const objetivo = ref ? (leido.estados.find((e) => sinTildes(e.objetivo) === sinTildes(ref.objetivo))?.objetivo ?? ref.objetivo) : null;
+      if ((act.objetivo ?? null) !== objetivo) {
+        await rest(`casa_actividades?id=eq.${act.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ objetivo }) });
+      }
+    }
+
+    // Correcciones del profe: de vuelta al archivo (solo si es texto; un Documento de Google no se toca).
+    if (corregidas.length && a.mimeType.startsWith("text/")) {
+      const estados = new Map(corregidas.map((f) => [sinTildes(f.objetivo), f.estado] as [string, Estado]));
+      texto = corregirTexto(texto, estados, fechaHoraBogota());
+      modificado = await reescribirTexto(token, a.id, texto);
+    }
+
+    await rest("casa_objetivos_archivos?on_conflict=drive_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ drive_id: a.id, estudiante_id: estudiante, numero: a.numero, drive_modificado: modificado }),
+    });
+  }
+
+  // Archivos borrados del Drive: sus objetivos salen de la app.
+  const vigentes = new Set(archivos.map((a) => a.id));
+  const borrados = leidos.filter((x) => !vigentes.has(x.drive_id));
+  for (const b of borrados) {
+    const fila = (await rest(`casa_objetivos_archivos?drive_id=eq.${encodeURIComponent(b.drive_id)}&select=numero`))?.[0];
+    await rest(`casa_objetivos_archivos?drive_id=eq.${encodeURIComponent(b.drive_id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    if (fila && !archivos.some((a) => a.numero === fila.numero)) {
+      await rest(`casa_objetivos?estudiante_id=eq.${estudiante}&numero=eq.${fila.numero}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    }
+  }
 }
 
 async function reintentarFotos(token: string) {
