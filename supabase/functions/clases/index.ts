@@ -340,6 +340,70 @@ async function carpetas(estudiante: string): Promise<{ carpeta_buzon: string; ca
   return filas?.[0] ?? null;
 }
 
+// ---------- Línea base (migración 037) ----------
+
+type LineaBase = { estudiante_id: string; sesiones: number; estado: string; aviso_terminada: string | null; aviso_aprobada: string | null };
+
+async function lineaBase(estudiante: string): Promise<LineaBase | null> {
+  const filas = await rest(`pd_linea_base?estudiante_id=eq.${estudiante}&select=estudiante_id,sesiones,estado,aviso_terminada,aviso_aprobada`);
+  return filas?.[0] ?? null;
+}
+
+// Comienzo del nombre en Drive. Durante la línea base no hay clases: "Línea base · Sesión 3 · …",
+// así la tarea lo guarda en la carpeta Línea base y no arma ninguna clase.
+async function prefijo(estudiante: string, numero: number | null): Promise<string> {
+  const lb = await lineaBase(estudiante);
+  if (lb && lb.estado !== "aprobada") return `Línea base · ${numero ? `Sesión ${numero} · ` : ""}`;
+  return numero ? `Clase ${numero} · ` : "";
+}
+
+// Deja en el buzón el aviso que le dice a la tarea qué hacer: al terminar, preparar los borradores del
+// informe y del plan; al aprobar, preparar la Clase 1. Si falla, se reintenta en la sincronización.
+async function avisarLineaBase(token: string, lb: LineaBase) {
+  const guardar = (cambios: Record<string, unknown>) =>
+    rest(`pd_linea_base?estudiante_id=eq.${lb.estudiante_id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambios) });
+  try {
+    const destino = await carpetas(lb.estudiante_id);
+    if (!destino) throw new Error("Faltan las carpetas de Drive");
+    const fecha = fechaHoraBogota();
+    if (lb.estado === "terminada" && !lb.aviso_terminada) {
+      const texto = `Línea base terminada (${fecha}).\n` +
+        `El profe avisó desde su panel que ya dio la última sesión de la línea base (${lb.sesiones} sesiones previstas).\n` +
+        `Para la tarea: prepara los BORRADORES del informe de línea base para la familia y del plan del niño. ` +
+        `No prepares ninguna clase hasta que llegue el aviso "Plan aprobado por administración".\n`;
+      lb.aviso_terminada = await subirADrive(token, destino.carpeta_buzon, `Línea base · Terminada por el profe · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      await guardar({ aviso_terminada: lb.aviso_terminada, aviso_error: null });
+    }
+    if (lb.estado === "aprobada" && !lb.aviso_aprobada) {
+      const texto = `Plan aprobado por administración (${fecha}).\n` +
+        `La línea base quedó cerrada. Para la tarea: prepara la Clase 1 siguiendo el plan del niño tal como está ahora en Drive ` +
+        `(con los cambios que haya hecho Camilo), y desde ahí sigue el ciclo de siempre.\n`;
+      lb.aviso_aprobada = await subirADrive(token, destino.carpeta_buzon, `Línea base · Plan aprobado por administración · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      await guardar({ aviso_aprobada: lb.aviso_aprobada, aviso_error: null });
+    }
+  } catch (e) {
+    console.error(e);
+    await guardar({ aviso_error: String((e as Error).message).slice(0, 300) });
+  }
+}
+
+async function avisoLineaBase(req: Request, cuerpo: Record<string, unknown>) {
+  const estudiante = String(cuerpo.estudiante ?? "");
+  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const lb = await lineaBase(estudiante);
+  if (!lb) return responder({ ok: true, aviso: false });
+  await avisarLineaBase(await tokenDeGoogle(), lb);
+  const fila = await lineaBase(estudiante);
+  const listo = fila?.estado === "aprobada" ? Boolean(fila?.aviso_aprobada) : fila?.estado === "terminada" ? Boolean(fila?.aviso_terminada) : true;
+  return responder({ ok: true, aviso: listo });
+}
+
+async function reintentarAvisos(token: string) {
+  const pendientes = await rest(`pd_linea_base?or=(and(estado.eq.terminada,aviso_terminada.is.null),and(estado.eq.aprobada,aviso_aprobada.is.null))` +
+    `&select=estudiante_id,sesiones,estado,aviso_terminada,aviso_aprobada&limit=20`) as LineaBase[];
+  for (const lb of pendientes) await avisarLineaBase(token, lb);
+}
+
 async function foto(req: Request, form: FormData | null) {
   const estudiante = String(form?.get("estudiante") ?? "");
   const numeroTexto = String(form?.get("numero") ?? "");
@@ -362,7 +426,7 @@ async function foto(req: Request, form: FormData | null) {
   const total = Number(form?.get("total") ?? 0);
   const deHojas = Number.isInteger(hoja) && Number.isInteger(total) && total > 1 && total <= 30 && hoja >= 1 && hoja <= total
     ? ` · hoja ${hoja} de ${total}` : "";
-  const nombre = `${numero ? `Clase ${numero} · ` : ""}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
+  const nombre = `${await prefijo(estudiante, numero)}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
   await guardarEnStorage(ruta, cuerpo, archivo.type);
 
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -472,7 +536,7 @@ async function notaDeVoz(req: Request, form: FormData | null) {
   const cuerpo = new Uint8Array(await archivo.arrayBuffer());
   const id = crypto.randomUUID();
   const ruta = `notas/${estudiante}/${id}.${extensionDeAudio(tipoAudio)}`;
-  const nombre = `${numero ? `Clase ${numero} · ` : ""}Nota de voz · ${fechaHoraBogota()}`;
+  const nombre = `${await prefijo(estudiante, numero)}Nota de voz · ${fechaHoraBogota()}`;
   await guardarEnStorage(ruta, cuerpo, tipoAudio);
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("Authorization") ?? "" },
@@ -708,6 +772,7 @@ async function sincronizarTodo(req: Request) {
   }
   await reintentarFotos(token);
   await reintentarNotas(token);
+  await reintentarAvisos(token);
   return responder({ ok: true, copiados, errores });
 }
 
@@ -723,6 +788,7 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === "abrir") return await abrir(req, cuerpo);
     if (cuerpo.accion === "sincronizar") return await sincronizar(req, cuerpo);
     if (cuerpo.accion === "sincronizar_todo") return await sincronizarTodo(req);
+    if (cuerpo.accion === "linea_base") return await avisoLineaBase(req, cuerpo);
     return responder({ error: "ACCION" }, 400);
   } catch (e) {
     console.error(e);

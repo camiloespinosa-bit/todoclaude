@@ -14,12 +14,27 @@ const PD_ERRORES = {
   FOTO_GRANDE: "La foto pesa demasiado (más de 15 MB).",
   NOTA_INVALIDA: "La nota de voz no se pudo leer o pesa demasiado. Graba otra vez.",
 };
+Object.assign(MG_ERRORES, {
+  LINEA_BASE_NO_EN_CURSO: "Esta línea base ya estaba terminada.",
+});
 
 const $ = (id) => document.getElementById(id);
 const vistas = ["v-entrar", "v-lista", "v-nino"];
 let rol = null;
 let ninos = [];
 let actual = null; // datos del niño abierto
+let lineas = {};   // línea base por niño (migración 037); sin entrada = ciclo de clases
+
+// Sin la migración 037, nadie está en línea base.
+async function cargarLineas() {
+  try { lineas = Object.fromEntries((await mgRpc("pd_lineas_base")).map((l) => [l.estudiante_id, l])); }
+  catch { lineas = {}; }
+}
+
+// La línea base manda mientras no haya clases: aprobada y sin clases = "la Clase 1 se está preparando".
+function enLineaBase(lb, hayClases) {
+  return Boolean(lb && (lb.estado !== "aprobada" || !hayClases));
+}
 
 function mostrar(id) {
   for (const v of vistas) $(v).hidden = v !== id;
@@ -77,6 +92,7 @@ async function arrancar() {
   window.addEventListener("beforeunload", (ev) => { if (hayReporte()) { ev.preventDefault(); ev.returnValue = ""; } });
   $("f-sugerencia").onsubmit = enviarSugerencia;
   $("btn-buscar").onclick = buscarEnDrive;
+  $("btn-terminar").onclick = terminarLineaBase;
   $("btn-voz").onclick = empezarNota;
   $("voz-detener").onclick = detenerNota;
   $("voz-enviar").onclick = () => {
@@ -119,6 +135,12 @@ function estadoDe(n) {
   const clase = n.ultima_clase;
   const foto = n.ultima_foto;
   if (!n.con_drive) return ["gris", "Falta unir sus carpetas de Drive"];
+  const lb = lineas[n.id];
+  if (enLineaBase(lb, Boolean(clase))) {
+    if (lb.estado === "en_curso") return ["lb", `Línea base · ${lb.sesiones} sesiones`];
+    if (lb.estado === "terminada") return ["espera", "Línea base terminada · la revisa administración"];
+    return ["espera", "⏳ Clase 1 se está preparando"];
+  }
   if (!clase) return ["gris", "Aún no hay clases en el panel"];
   if (foto && foto.numero >= clase) return ["espera", `⏳ Clase ${clase + 1} se está preparando`];
   return ["lista", `✓ Clase ${clase} lista`];
@@ -130,7 +152,7 @@ async function cargarLista() {
   $("hoy").textContent = new Intl.DateTimeFormat("es-CO", { timeZone: MG_ZONA, weekday: "long", day: "numeric", month: "long" }).format(new Date());
   aviso("m-lista", "Cargando…");
   try {
-    ninos = await mgRpc("pd_mis_estudiantes");
+    [ninos] = await Promise.all([mgRpc("pd_mis_estudiantes"), cargarLineas()]);
     aviso("m-lista", "");
   } catch (e) {
     return aviso("m-lista", e.message);
@@ -150,7 +172,7 @@ async function cargarLista() {
   for (const n of ninos) {
     const t = mgCrear("button", "pd-tarjeta");
     const [clase, texto] = estadoDe(n);
-    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
+    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase && !enLineaBase(lineas[n.id], true) ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
     t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
     t.onclick = () => abrirNino(n.id);
     caja.append(t);
@@ -176,7 +198,7 @@ async function abrirNino(id) {
   $("h-sub").textContent = "";
   $("h-archivos").replaceChildren();
   try {
-    actual = await mgRpc("pd_estudiante", { p_estudiante: id });
+    [actual] = await Promise.all([mgRpc("pd_estudiante", { p_estudiante: id }), cargarLineas()]);
   } catch (e) {
     $("h-titulo").textContent = "No se pudo abrir";
     return aviso("m-foto", e.message);
@@ -253,9 +275,94 @@ function tituloLegible(titulo) {
     .trim();
 }
 
+// ---------- Línea base (migración 037) ----------
+
+// Sesiones con algo subido desde el panel (foto o nota de voz).
+function sesionesConReporte(n) {
+  return new Set([...n.fotos, ...(n.notas ?? [])].map((x) => x.numero).filter((x) => x));
+}
+
+function pintarLineaBase(n, lb) {
+  const hechas = sesionesConReporte(n);
+  const mayor = Math.max(0, ...[...hechas].filter((x) => x <= lb.sesiones));
+  const hoy = Math.min(lb.sesiones, mayor + 1);
+  $("pd-hero").classList.add("lb");
+  $("h-chip").hidden = false;
+  $("btn-buscar").hidden = true;
+  if (lb.estado === "en_curso") {
+    $("h-titulo").textContent = hechas.has(lb.sesiones) ? `Sesión ${lb.sesiones} de ${lb.sesiones} (ya la diste)` : `Sesión ${hoy} de ${lb.sesiones}`;
+    $("h-sub").textContent = "Todavía no hay clases: se arman solas cuando administración cierre la línea base.";
+  } else if (lb.estado === "terminada") {
+    $("h-titulo").textContent = "Línea base terminada";
+    $("h-sub").textContent = "Administración revisa el informe y el plan. Después aparece aquí la Clase 1.";
+  } else {
+    $("h-titulo").textContent = "La Clase 1 se está preparando";
+    $("h-sub").textContent = "Administración ya aprobó el plan. La clase aparece aquí sola en la próxima revisión del día.";
+  }
+  const ol = $("h-sesiones");
+  ol.hidden = false;
+  ol.replaceChildren();
+  for (let i = 1; i <= lb.sesiones; i++) {
+    const hecha = hechas.has(i);
+    const esHoy = lb.estado === "en_curso" && !hecha && i === hoy;
+    const li = mgCrear("li", hecha ? "hecha" : esHoy ? "hoy" : "");
+    const sinReporte = !hecha && i < mayor;
+    li.append(mgCrear("b", "", hecha ? "✓" : sinReporte ? "–" : String(i)),
+      document.createTextNode(esHoy ? "Hoy" : sinReporte ? `Sesión ${i} · sin reporte` : `Sesión ${i}`));
+    ol.append(li);
+  }
+  $("rep-titulo").textContent = lb.estado === "en_curso" ? `Reporte de la sesión ${hoy}` : "Reporte de la línea base";
+  $("t-numero").textContent = "Es el registro de la sesión";
+  $("f-numero").value = hechas.has(hoy) && hoy === lb.sesiones ? lb.sesiones : hoy;
+  $("f-nota").textContent = `Llega sola a la carpeta de ${n.nombre} en el buzón y se guarda como línea base.`;
+  $("lb-card").hidden = lb.estado !== "en_curso";
+  $("btn-terminar").disabled = false;
+  aviso("m-lb", "");
+
+  $("c-titulo").textContent = `La línea base de ${n.nombre}`;
+  const pasos = [
+    [hechas.size ? "hecho" : "ahora", `Sesiones con reporte: ${hechas.size ? [...hechas].sort((a, b) => a - b).join(", ") : "ninguna todavía"} de ${lb.sesiones}`],
+    [lb.estado === "en_curso" ? "ahora" : "hecho", "Tú tocas \"Terminé la línea base\" al acabar la última sesión"],
+    [lb.estado === "terminada" ? "ahora" : lb.estado === "aprobada" ? "hecho" : "luego", "Se preparan el informe para la familia y el plan; administración los revisa"],
+    [lb.estado === "aprobada" ? "ahora" : "luego", "Administración aprueba el plan y elige el profe de las clases"],
+    ["luego", "La Clase 1 aparece aquí sola"],
+  ];
+  const lista = $("ciclo");
+  lista.replaceChildren();
+  pasos.forEach(([estado, texto], i) => {
+    const li = mgCrear("li", estado === "hecho" ? "" : estado);
+    li.append(mgCrear("b", "", String(i + 1)), mgCrear("span", "", texto));
+    lista.append(li);
+  });
+}
+
+async function terminarLineaBase() {
+  if (!window.confirm(`¿Ya diste la última sesión de la línea base de ${actual.nombre}? Administración recibe el aviso.`)) return;
+  const b = $("btn-terminar");
+  b.disabled = true;
+  aviso("m-lb", "Avisando…");
+  try {
+    await mgRpc("pd_linea_base_terminar", { p_estudiante: actual.id });
+  } catch (e) {
+    b.disabled = false;
+    return aviso("m-lb", e.message);
+  }
+  // El aviso al Drive: si falla aquí, la función lo reintenta sola en la próxima sincronización.
+  await clases({ accion: "linea_base", estudiante: actual.id }).catch(() => null);
+  await abrirNino(actual.id);
+  aviso("m-foto", "✓ Listo: administración ya sabe que terminaste la línea base.", true);
+}
+
 function pintarNino() {
   const n = actual;
   $("n-nombre").textContent = n.nombre;
+  $("pd-hero").classList.remove("lb");
+  $("h-chip").hidden = true;
+  $("h-sesiones").hidden = true;
+  $("btn-buscar").hidden = false;
+  $("lb-card").hidden = true;
+  $("rep-titulo").textContent = "Reporte de la clase";
+  $("t-numero").textContent = "Es el registro de la clase";
   const numeros = n.clases.map((c) => c.numero).filter((x) => x !== null);
   const ultima = numeros.length ? Math.max(...numeros) : null;
   const foto = n.fotos[0] ?? null;
@@ -320,6 +427,9 @@ function pintarNino() {
     li.append(mgCrear("b", "", String(i + 1)), mgCrear("span", "", texto));
     ol.append(li);
   });
+
+  const lb = lineas[n.id];
+  if (enLineaBase(lb, n.clases.length > 0)) pintarLineaBase(n, lb);
 
   pintarNotas(n.notas ?? []);
 
