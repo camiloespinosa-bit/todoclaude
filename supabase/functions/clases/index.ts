@@ -2,7 +2,7 @@
 // Ver profe/README.md.
 //
 // Acciones (todas por POST):
-// - Foto del registro (formulario con "estudiante", "numero" y "foto"): la guarda en el bucket privado
+// - Foto del registro (formulario con "estudiante", "numero", "foto" y, si son varias hojas, "hoja" y "total"): la guarda en el bucket privado
 //   `clases` y la sube al instante a la carpeta del niño en el buzón de Drive. Si Drive falla, la foto
 //   queda guardada y se reintenta en la siguiente sincronización.
 // - Nota de voz (formulario con "estudiante", "numero", "duracion" y "nota"): igual que la foto, llega
@@ -357,7 +357,12 @@ async function foto(req: Request, form: FormData | null) {
   const id = crypto.randomUUID();
   const ruta = `fotos/${estudiante}/${id}.${extension}`;
   // Nombre en Drive: con el número de la clase, para que la tarea lo reconozca.
-  const nombre = `${numero ? `Clase ${numero} · ` : ""}Registro · ${fechaHoraBogota()}.${extension}`;
+  // Varias hojas del mismo reporte: "hoja 2 de 3", para que la tarea sepa que van juntas.
+  const hoja = Number(form?.get("hoja") ?? 0);
+  const total = Number(form?.get("total") ?? 0);
+  const deHojas = Number.isInteger(hoja) && Number.isInteger(total) && total > 1 && total <= 30 && hoja >= 1 && hoja <= total
+    ? ` · hoja ${hoja} de ${total}` : "";
+  const nombre = `${numero ? `Clase ${numero} · ` : ""}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
   await guardarEnStorage(ruta, cuerpo, archivo.type);
 
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {

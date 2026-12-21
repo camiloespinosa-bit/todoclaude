@@ -70,17 +70,27 @@ async function arrancar() {
   $("btn-google").onclick = mgEntrarConGoogle;
   $("btn-salir").onclick = mgSalir;
   $("btn-volver").onclick = () => { mostrar("v-lista"); cargarLista(); };
-  $("in-foto").onchange = subirFoto;
+  $("in-foto").onchange = agregarFotos;
+  $("in-galeria").onchange = agregarFotos;
+  $("rep-enviar").onclick = enviarReporte;
+  $("rep-vaciar").onclick = () => { if (confirmarVaciar()) vaciarReporte(); };
+  window.addEventListener("beforeunload", (ev) => { if (hayReporte()) { ev.preventDefault(); ev.returnValue = ""; } });
   $("f-sugerencia").onsubmit = enviarSugerencia;
   $("btn-buscar").onclick = buscarEnDrive;
   $("btn-voz").onclick = empezarNota;
   $("voz-detener").onclick = detenerNota;
-  $("voz-enviar").onclick = enviarNota;
+  $("voz-enviar").onclick = () => {
+    if (!vozBlob) return;
+    reporte.estudiante = actual.id;
+    reporte.nota = { blob: vozBlob, duracion: vozDuracion };
+    cerrarGrabadora();
+    pintarReporte();
+  };
   $("voz-borrar").onclick = borrarNota;
   $("in-voz").onchange = (ev) => {
     const archivo = ev.target.files?.[0];
     ev.target.value = "";
-    if (archivo) enviarNota(null, archivo);
+    if (archivo && actual) { reporte.estudiante = actual.id; reporte.nota = { blob: archivo, duracion: null, nombre: archivo.name }; pintarReporte(); }
   };
 
   if (!mgSesion?.access_token) return mostrar("v-entrar");
@@ -158,6 +168,7 @@ function icono(titulo) {
 }
 
 async function abrirNino(id) {
+  if (reporte.estudiante && reporte.estudiante !== id) vaciarReporte();
   mostrar("v-nino");
   aviso("m-foto", "");
   aviso("m-sugerencia", "");
@@ -364,29 +375,129 @@ async function achicar(archivo) {
   }
 }
 
-async function subirFoto(ev) {
-  const archivo = ev.target.files?.[0];
+// ---------- Reporte de la clase: varias fotos y la nota de voz, enviados juntos ----------
+// Pedido de Camilo (21 dic 2026): el registro tiene varias hojas. Las fotos se juntan aquí y se envían
+// todas seguidas al tocar "Enviar reporte", con "hoja 1 de 3" en el nombre, para que la tarea las lea
+// como un solo registro. Si una falla, las que faltan se quedan aquí para reintentar.
+
+const reporte = { estudiante: null, fotos: [], nota: null, enviadas: 0 }; // enviadas: fotos que ya llegaron (si hubo un fallo a mitad)
+
+function hayReporte() {
+  return reporte.fotos.length > 0 || reporte.nota !== null;
+}
+
+function confirmarVaciar() {
+  return !hayReporte() || window.confirm("¿Quitar las fotos y la nota que no has enviado?");
+}
+
+function vaciarReporte() {
+  for (const f of reporte.fotos) URL.revokeObjectURL(f.url);
+  reporte.fotos = [];
+  reporte.nota = null;
+  reporte.estudiante = null;
+  reporte.enviadas = 0;
+  pintarReporte();
+}
+
+function agregarFotos(ev) {
+  const archivos = [...(ev.target.files ?? [])].filter((a) => a.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(a.name));
   ev.target.value = "";
-  if (!archivo || !actual) return;
+  if (!actual || !archivos.length) return;
+  reporte.estudiante = actual.id;
+  for (const a of archivos) reporte.fotos.push({ archivo: a, url: URL.createObjectURL(a) });
+  aviso("m-foto", "");
+  pintarReporte();
+}
+
+function pintarReporte() {
+  const n = reporte.fotos.length;
+  $("reporte").hidden = !hayReporte();
+  $("t-foto").textContent = n ? "Tomar foto de otra hoja" : "Tomar foto de una hoja";
+  const partes = [];
+  if (n) partes.push(n === 1 ? "1 foto" : `${n} fotos`);
+  if (reporte.nota) partes.push("1 nota de voz");
+  $("rep-cuenta").textContent = partes.length ? `En el reporte: ${partes.join(" y ")}` : "";
+  const caja = $("rep-fotos");
+  caja.replaceChildren();
+  reporte.fotos.forEach((f, j) => {
+    const i = reporte.enviadas + j;
+    const fig = mgCrear("figure", "pd-rep-foto");
+    const img = mgCrear("img");
+    img.src = f.url;
+    img.alt = `Hoja ${i + 1}`;
+    const quitar = mgCrear("button", "pd-rep-quitar", "×");
+    quitar.type = "button";
+    quitar.setAttribute("aria-label", `Quitar la hoja ${i + 1}`);
+    quitar.onclick = () => { URL.revokeObjectURL(f.url); reporte.fotos.splice(j, 1); pintarReporte(); };
+    fig.append(img, mgCrear("figcaption", "", `Hoja ${i + 1}`), quitar);
+    caja.append(fig);
+  });
+  const nota = $("rep-nota");
+  nota.hidden = !reporte.nota;
+  nota.replaceChildren();
+  if (reporte.nota) {
+    nota.append(document.createTextNode(`🎙️ Nota de voz${reporte.nota.duracion ? ` de ${minutos(reporte.nota.duracion)}` : ""} `));
+    const quitar = mgCrear("button", "pd-link", "Quitar");
+    quitar.type = "button";
+    quitar.onclick = () => { reporte.nota = null; pintarReporte(); };
+    nota.append(quitar);
+  }
+  $("rep-enviar").textContent = n || reporte.nota ? "Enviar reporte" : "Enviar";
+}
+
+async function enviarReporte() {
+  if (!actual || !hayReporte()) return;
   const numero = Number($("f-numero").value) || null;
-  const boton = document.querySelector(".pd-boton-foto");
-  boton.classList.add("ocupado");
-  aviso("m-foto", "Subiendo la foto…", true);
+  const boton = $("rep-enviar");
+  boton.disabled = true;
+  document.querySelector(".pd-boton-foto").classList.add("ocupado");
+  const total = reporte.enviadas + reporte.fotos.length;
+  let enDrive = true;
+  let transcrita = null;
   try {
-    const datos = new FormData();
-    datos.append("estudiante", actual.id);
-    if (numero) datos.append("numero", String(numero));
-    datos.append("foto", await achicar(archivo));
-    const r = await clases(datos);
-    aviso("m-foto", r.en_drive
-      ? `✓ Foto guardada en el buzón de ${actual.nombre}.`
-      : "✓ Foto guardada. El Drive no respondió ahora; se reintenta sola en unos minutos.", true);
+    while (reporte.fotos.length) {
+      const hoja = reporte.enviadas + 1;
+      aviso("m-foto", `Subiendo la foto ${hoja} de ${total}…`, true);
+      const datos = new FormData();
+      datos.append("estudiante", actual.id);
+      if (numero) datos.append("numero", String(numero));
+      if (total > 1) { datos.append("hoja", String(hoja)); datos.append("total", String(total)); }
+      datos.append("foto", await achicar(reporte.fotos[0].archivo));
+      const r = await clases(datos);
+      enDrive = enDrive && r.en_drive;
+      URL.revokeObjectURL(reporte.fotos[0].url);
+      reporte.fotos.shift();
+      reporte.enviadas++;
+      pintarReporte();
+    }
+    if (reporte.nota) {
+      aviso("m-foto", "Enviando la nota de voz y transcribiéndola…", true);
+      const { blob, duracion, nombre } = reporte.nota;
+      const datos = new FormData();
+      datos.append("estudiante", actual.id);
+      if (numero) datos.append("numero", String(numero));
+      if (duracion) datos.append("duracion", String(duracion));
+      const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+      datos.append("nota", blob, nombre || `nota.${ext}`);
+      const r = await clases(datos);
+      enDrive = enDrive && r.en_drive;
+      transcrita = r.transcrita;
+      reporte.nota = null;
+      pintarReporte();
+    }
+    vaciarReporte();
     await abrirNino(actual.id);
-    aviso("m-foto", r.en_drive ? `✓ Foto guardada en el buzón de ${actual.nombre}.` : "✓ Foto guardada. Llegará al Drive en unos minutos.", true);
+    const que = [total ? (total === 1 ? "la foto" : `las ${total} fotos`) : null, transcrita !== null ? "la nota de voz" : null]
+      .filter(Boolean).join(" y ");
+    aviso("m-foto", enDrive
+      ? `✓ Reporte enviado: ${que} ya están en el buzón de ${actual.nombre}.` +
+        (transcrita === false ? " La transcripción se reintenta sola en unos minutos." : "")
+      : `✓ Reporte guardado. Algo no llegó todavía al Drive; se reintenta solo en unos minutos.`, true);
   } catch (e) {
-    aviso("m-foto", e.message);
+    aviso("m-foto", `${e.message} Lo que falta sigue aquí: toca Enviar reporte otra vez.`);
   } finally {
-    boton.classList.remove("ocupado");
+    boton.disabled = false;
+    document.querySelector(".pd-boton-foto").classList.remove("ocupado");
   }
 }
 
@@ -452,7 +563,7 @@ async function empezarNota() {
     const audio = $("voz-audio");
     audio.src = URL.createObjectURL(vozBlob);
     audio.hidden = false;
-    $("voz-estado").textContent = `Nota de ${minutos(vozDuracion)} lista. Escúchala si quieres y envíala.`;
+    $("voz-estado").textContent = `Nota de ${minutos(vozDuracion)} lista. Escúchala si quieres y agrégala al reporte.`;
     $("voz-detener").hidden = true;
     $("voz-enviar").hidden = false;
   };
@@ -486,34 +597,13 @@ function borrarNota() {
   $("btn-voz").hidden = false;
 }
 
-async function enviarNota(_ev, archivo = null) {
-  const blob = archivo ?? vozBlob;
-  if (!blob || !actual) return;
-  const numero = Number($("f-numero").value) || null;
-  $("voz-enviar").disabled = true;
-  $("btn-voz").disabled = true;
-  aviso("m-foto", "Enviando la nota de voz y transcribiéndola…", true);
-  try {
-    const datos = new FormData();
-    datos.append("estudiante", actual.id);
-    if (numero) datos.append("numero", String(numero));
-    if (!archivo) datos.append("duracion", String(vozDuracion));
-    const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-    datos.append("nota", blob, archivo?.name || `nota.${ext}`);
-    const r = await clases(datos);
-    borrarNota();
-    await abrirNino(actual.id);
-    aviso("m-foto", r.transcrita
-      ? `✓ Nota guardada en el buzón de ${actual.nombre} y transcrita. La tarea la usará para la próxima clase.`
-      : r.en_drive
-        ? `✓ Nota guardada en el buzón de ${actual.nombre}. La transcripción se reintenta sola en unos minutos.`
-        : "✓ Nota guardada. Llegará al Drive en unos minutos.", true);
-  } catch (e) {
-    aviso("m-foto", e.message);
-  } finally {
-    $("voz-enviar").disabled = false;
-    $("btn-voz").disabled = false;
-  }
+// Cierra el panel de grabación sin borrar la nota (ya pasó al reporte).
+function cerrarGrabadora() {
+  clearInterval(vozReloj);
+  grabadora = null;
+  vozBlob = null;
+  $("voz-panel").hidden = true;
+  $("btn-voz").hidden = false;
 }
 
 function pintarNotas(notas) {

@@ -4,8 +4,12 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
 
 1. El profe entra a `gimnasiodelcerebro.co/profe/` con su cuenta de Google y ve solo a sus niños.
 2. Abre la clase del día (los PDF que preparó la tarea programada) y la da.
-3. Al terminar, toma la foto del registro con el botón naranja. La foto llega sola a la carpeta del
-   buzón de ese niño en el Drive, con el nombre `Clase N · Registro · fecha.jpg`.
+3. Al terminar, arma el **reporte de la clase**: toma una foto por cada hoja (o elige varias de la
+   galería) y, si quiere, agrega una nota de voz. Nada sale hasta tocar **Enviar reporte**; entonces
+   todo se sube seguido, con `hoja 1 de 3` en el nombre de cada foto (pedido de Camilo, 21 dic 2026).
+   Si algo falla a mitad, lo que falta se queda en el panel para reintentar. Antes era una foto a la vez.
+   Cada foto llega sola a la carpeta del buzón de ese niño en el Drive, con el nombre
+   `Clase N · Registro · fecha · hoja 1 de 3.jpg`.
 4. La tarea programada "Borrador de la clase siguiente" revisa el buzón cada hora, ordena la foto y
    prepara la clase siguiente en la carpeta Clases del niño.
 5. Cada 15 minutos el panel copia de esa carpeta las dos clases más recientes. El profe las ve sin
