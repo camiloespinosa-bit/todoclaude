@@ -13,6 +13,8 @@ Object.assign(MG_ERRORES, {
   LINEA_BASE_NO_EN_CURSO: "Esa línea base ya no está en curso. Recarga la página.",
   LINEA_BASE_SIN_TERMINAR: "Primero hay que terminar la línea base (lo toca el profe, o tú con \"Terminarla por el profe\").",
   SESIONES_INVALIDAS: "El número de sesiones debe estar entre 1 y 20.",
+  SIN_CARPETA_LINEA_BASE: "Primero une su carpeta Línea base de Drive (arriba) y guarda las carpetas.",
+  SIN_CARPETAS: "Primero guarda las carpetas Buzón y Clases.",
 });
 
 // Deja en el buzón de Drive el aviso de la línea base para la tarea de cada hora (función `clases`).
@@ -86,7 +88,7 @@ function cpLineaBase(e, l, docentes) {
   const caja = mgCrear("div", "cp-lb");
   caja.append(mgCrear("h3", null, "Línea base"));
   if (!l) {
-    caja.append(mgCrear("p", "mg-suave", "Está en el ciclo de clases. Si apenas empieza, ponlo en línea base: su profe verá las sesiones en vez de clases."));
+    caja.append(mgCrear("p", "mg-suave", "Está en el ciclo de clases. Si apenas empieza, ponlo en línea base: su profe verá las sesiones en vez de clases, y lo que suba llega directo a su carpeta Línea base."));
     const fila = mgCrear("div", "cp-lb-fila");
     const sel = mgCrear("select");
     for (let i = 1; i <= 8; i++) { const o = mgCrear("option", null, `${i} ${i === 1 ? "sesión" : "sesiones"}`); o.value = i; sel.append(o); }
@@ -192,12 +194,18 @@ function pintarCarpetas() {
 
     const [lb, ib] = cpCampo("Carpeta Buzón (donde llegan las fotos del registro)", e.carpeta_buzon);
     const [lc, ic] = cpCampo("Carpeta Clases (donde la tarea deja las clases y Para casa)", e.carpeta_clases);
+    const [ll, il] = cpCampo("Carpeta Línea base (ahí llega directo lo que sube el profe durante la línea base)", e.carpeta_linea_base);
     const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
     guardar.type = "button";
     guardar.addEventListener("click", async () => {
       guardar.disabled = true;
       try {
         const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
+        // La tercera (migración 037) solo se guarda si cambió, así la página sirve aunque falte la 037.
+        const lbNueva = cpIdDeCarpeta(il.value);
+        if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
+          await mgRpc("adm_pd_drive_linea_base", { p_estudiante: e.id, p_carpeta: lbNueva });
+        }
         cpAviso(quedaron ? `✓ Carpetas de ${e.nombre} guardadas.` : `Se quitaron las carpetas de ${e.nombre}.`, true);
         cargarCarpetas(true);
       } catch (err) { cpAviso(err.message); }
@@ -226,7 +234,7 @@ function pintarCarpetas() {
     if (datos.lineas?.[e.id] && datos.lineas[e.id].estado !== "aprobada") {
       tags.prepend(mgCrear("span", "mg-etiqueta lb", "Línea base"));
     }
-    card.append(cab, lb, lc, guardar, profes, linea);
+    card.append(cab, lb, lc, ll, guardar, profes, linea);
     caja.append(card);
   }
 

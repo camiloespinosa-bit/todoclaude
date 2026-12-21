@@ -335,9 +335,19 @@ function fechaHoraBogota(d = new Date()) {
   return `${v("year")}-${v("month")}-${v("day")} ${v("hour")}h${v("minute")}`;
 }
 
-async function carpetas(estudiante: string): Promise<{ carpeta_buzon: string; carpeta_clases: string } | null> {
-  const filas = await rest(`pd_drive?estudiante_id=eq.${estudiante}&select=carpeta_buzon,carpeta_clases`);
+type Carpetas = { carpeta_buzon: string; carpeta_clases: string; carpeta_linea_base: string | null };
+
+async function carpetas(estudiante: string): Promise<Carpetas | null> {
+  const filas = await rest(`pd_drive?estudiante_id=eq.${estudiante}&select=carpeta_buzon,carpeta_clases,carpeta_linea_base`);
   return filas?.[0] ?? null;
+}
+
+// Lo de la línea base va directo a la carpeta Línea base del niño (decisión de Camilo, 21 dic 2026),
+// nunca al buzón. Lo demás, al buzón.
+function carpetaPara(destino: Carpetas, nombre: string): string {
+  if (!nombre.startsWith("Línea base")) return destino.carpeta_buzon;
+  if (!destino.carpeta_linea_base) throw new Error("Falta la carpeta Línea base de este niño (la pone administración)");
+  return destino.carpeta_linea_base;
 }
 
 // ---------- Línea base (migración 037) ----------
@@ -365,20 +375,21 @@ async function avisarLineaBase(token: string, lb: LineaBase) {
   try {
     const destino = await carpetas(lb.estudiante_id);
     if (!destino) throw new Error("Faltan las carpetas de Drive");
+    const carpeta = carpetaPara(destino, "Línea base");
     const fecha = fechaHoraBogota();
     if (lb.estado === "terminada" && !lb.aviso_terminada) {
       const texto = `Línea base terminada (${fecha}).\n` +
         `El profe avisó desde su panel que ya dio la última sesión de la línea base (${lb.sesiones} sesiones previstas).\n` +
         `Para la tarea: prepara los BORRADORES del informe de línea base para la familia y del plan del niño. ` +
         `No prepares ninguna clase hasta que llegue el aviso "Plan aprobado por administración".\n`;
-      lb.aviso_terminada = await subirADrive(token, destino.carpeta_buzon, `Línea base · Terminada por el profe · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      lb.aviso_terminada = await subirADrive(token, carpeta, `Línea base · Terminada por el profe · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
       await guardar({ aviso_terminada: lb.aviso_terminada, aviso_error: null });
     }
     if (lb.estado === "aprobada" && !lb.aviso_aprobada) {
       const texto = `Plan aprobado por administración (${fecha}).\n` +
         `La línea base quedó cerrada. Para la tarea: prepara la Clase 1 siguiendo el plan del niño tal como está ahora en Drive ` +
         `(con los cambios que haya hecho Camilo), y desde ahí sigue el ciclo de siempre.\n`;
-      lb.aviso_aprobada = await subirADrive(token, destino.carpeta_buzon, `Línea base · Plan aprobado por administración · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      lb.aviso_aprobada = await subirADrive(token, carpeta, `Línea base · Plan aprobado por administración · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
       await guardar({ aviso_aprobada: lb.aviso_aprobada, aviso_error: null });
     }
   } catch (e) {
@@ -427,6 +438,7 @@ async function foto(req: Request, form: FormData | null) {
   const deHojas = Number.isInteger(hoja) && Number.isInteger(total) && total > 1 && total <= 30 && hoja >= 1 && hoja <= total
     ? ` · hoja ${hoja} de ${total}` : "";
   const nombre = `${await prefijo(estudiante, numero)}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
+  if (nombre.startsWith("Línea base") && !destino.carpeta_linea_base) return responder({ error: "SIN_CARPETA_LINEA_BASE" }, 400);
   await guardarEnStorage(ruta, cuerpo, archivo.type);
 
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -436,7 +448,7 @@ async function foto(req: Request, form: FormData | null) {
   let driveId: string | null = null;
   let error: string | null = null;
   try {
-    driveId = await subirADrive(await tokenDeGoogle(), destino.carpeta_buzon, nombre, cuerpo, archivo.type);
+    driveId = await subirADrive(await tokenDeGoogle(), carpetaPara(destino, nombre), nombre, cuerpo, archivo.type);
   } catch (e) {
     error = String((e as Error).message).slice(0, 300);
     console.error(e);
@@ -487,7 +499,7 @@ async function completarNota(token: string, n: Nota, audio?: Uint8Array) {
     if (!n.drive_id) {
       const a = await leerAudio();
       if (!a) throw new Error("El audio ya no está guardado");
-      n.drive_id = await subirADrive(token, destino.carpeta_buzon, `${n.nombre_drive}.${extensionDeAudio(n.tipo)}`, a, n.tipo);
+      n.drive_id = await subirADrive(token, carpetaPara(destino, n.nombre_drive), `${n.nombre_drive}.${extensionDeAudio(n.tipo)}`, a, n.tipo);
       await guardar({ drive_id: n.drive_id });
     }
     if (n.transcripcion === null) {
@@ -501,7 +513,7 @@ async function completarNota(token: string, n: Nota, audio?: Uint8Array) {
         `(Transcripción automática: puede tener errores de palabras.)\n\n`;
       const texto = new TextEncoder().encode(encabezado + (n.transcripcion || "(La nota no tiene voz que se pueda transcribir.)") + "\n");
       const nombre = `${n.nombre_drive.replace(" · Nota de voz · ", " · Nota de voz (texto) · ")}.txt`;
-      n.texto_drive_id = await subirADrive(token, destino.carpeta_buzon, nombre, texto, "text/plain");
+      n.texto_drive_id = await subirADrive(token, carpetaPara(destino, n.nombre_drive), nombre, texto, "text/plain");
       await guardar({ texto_drive_id: n.texto_drive_id });
     }
     if (n.ruta) {
@@ -529,7 +541,8 @@ async function notaDeVoz(req: Request, form: FormData | null) {
     return responder({ error: "NOTA_INVALIDA" }, 400);
   }
   const numero = /^\d{1,3}$/.test(numeroTexto) && Number(numeroTexto) >= 1 ? Number(numeroTexto) : null;
-  if (!(await carpetas(estudiante))) return responder({ error: "SIN_CARPETAS" }, 400);
+  const destinoNota = await carpetas(estudiante);
+  if (!destinoNota) return responder({ error: "SIN_CARPETAS" }, 400);
 
   // Algunos teléfonos marcan la voz como video/mp4 o video/webm: es audio igual.
   const tipoAudio = tipo.replace(/^video\//, "audio/");
@@ -537,6 +550,7 @@ async function notaDeVoz(req: Request, form: FormData | null) {
   const id = crypto.randomUUID();
   const ruta = `notas/${estudiante}/${id}.${extensionDeAudio(tipoAudio)}`;
   const nombre = `${await prefijo(estudiante, numero)}Nota de voz · ${fechaHoraBogota()}`;
+  if (nombre.startsWith("Línea base") && !destinoNota.carpeta_linea_base) return responder({ error: "SIN_CARPETA_LINEA_BASE" }, 400);
   await guardarEnStorage(ruta, cuerpo, tipoAudio);
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("Authorization") ?? "" },
@@ -738,7 +752,7 @@ async function reintentarFotos(token: string) {
       const destino = await carpetas(f.estudiante_id);
       if (!destino) continue;
       const tipo = f.ruta.endsWith(".png") ? "image/png" : f.ruta.endsWith(".webp") ? "image/webp" : f.ruta.endsWith(".heic") ? "image/heic" : "image/jpeg";
-      const id = await subirADrive(token, destino.carpeta_buzon, f.nombre_drive, await leerDeStorage(f.ruta), tipo);
+      const id = await subirADrive(token, carpetaPara(destino, f.nombre_drive), f.nombre_drive, await leerDeStorage(f.ruta), tipo);
       await rest(`pd_fotos?id=eq.${f.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ drive_id: id, drive_error: null }) });
     } catch (e) {
       await rest(`pd_fotos?id=eq.${f.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ drive_error: String((e as Error).message).slice(0, 300) }) });

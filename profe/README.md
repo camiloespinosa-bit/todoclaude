@@ -63,7 +63,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 | `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
 | `supabase/migrations/035_notas_de_voz.sql` | Notas de voz del profe (`pd_notas`) con su transcripción; `pd_estudiante` ahora también las entrega. |
 | `supabase/migrations/036_para_casa_objetivos.sql` | Objetivos de cada clase y cómo quedaron (`casa_objetivos`), qué refuerza cada actividad, y la corrección del profe. |
-| `supabase/migrations/037_linea_base.sql` | La línea base como etapa propia (`pd_linea_base`): sesiones previstas, "Terminé", aprobación del plan y profe del ciclo. |
+| `supabase/migrations/037_linea_base.sql` | La línea base como etapa propia (`pd_linea_base`): carpeta Línea base de cada niño, sesiones previstas, "Terminé", aprobación del plan y profe del ciclo. |
 | `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
 
 ## Quién puede qué
@@ -82,16 +82,18 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 Antes del ciclo de clases, el niño hace su línea base (4 sesiones por defecto). Mientras tanto no hay
 clases diseñadas, así que el panel muestra la etapa en vez de "Buscar clases nuevas".
 
-1. Administración pone al niño en línea base en `/admin/` > Carpetas y profes.
-2. El profe ve "Línea base · Sesión N de 4" y sube el reporte de cada sesión como siempre. En Drive
-   llega como `Línea base · Sesión N · Registro · <fecha>` (y la nota de voz igual), y la tarea lo
-   guarda en la carpeta Línea base sin armar clases.
+1. Administración une la carpeta **Línea base** de Drive del niño (tercer enlace, junto al Buzón y
+   Clases) y lo pone en línea base en `/admin/` > Carpetas y profes.
+2. El profe ve "Línea base · Sesión N de 4" y sube el reporte de cada sesión como siempre. Llega
+   DIRECTO a la carpeta Línea base del niño (nunca al buzón, decisión de Camilo) como
+   `Línea base · Sesión N · Registro · <fecha>` (y la nota de voz igual). No se arma ninguna clase.
+   Si falta esa carpeta, no se envía nada y el profe ve el aviso.
 3. En la última sesión el profe toca **Terminé la línea base** (o administración lo hace por él). La
-   función deja en el buzón `Línea base · Terminada por el profe · <fecha>.txt` y la tarea prepara los
+   función deja en la carpeta Línea base `Línea base · Terminada por el profe · <fecha>.txt` y la tarea prepara los
    borradores del informe para la familia (Informes) y del plan del niño (Línea base). Camilo los
    revisa y corrige en Drive. El informe lo envía la empresa, nunca el profe.
 4. Administración elige el profe del ciclo (puede ser otro: el niño queda solo con ese profe) y toca
-   **Aprobar plan y empezar clases**. La función deja `Línea base · Plan aprobado por administración ·
+   **Aprobar plan y empezar clases**. La función deja en la misma carpeta `Línea base · Plan aprobado por administración ·
    <fecha>.txt` y la tarea prepara la Clase 1 con el plan como currículo. Desde ahí, el ciclo de siempre.
 
 Si un aviso no llega a Drive, la función lo reintenta en la sincronización de cada 15 minutos.

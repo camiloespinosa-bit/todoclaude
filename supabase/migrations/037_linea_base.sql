@@ -7,19 +7,26 @@
 -- El recorrido (ver profe/README.md):
 --   1. Administración pone al niño "en línea base" en /admin/ > Carpetas y profes (con cuántas
 --      sesiones tiene, 4 por defecto).
+--      Para eso el niño necesita su carpeta "Línea base" de Drive unida (tercer enlace, junto al
+--      Buzón y Clases).
 --   2. El docente sube el reporte de cada sesión en /profe/ como siempre. La función `clases` lo
---      nombra "Línea base · Sesión N · Registro …" para que la tarea lo guarde en la carpeta
---      Línea base y no arme ninguna clase.
---   3. En la última sesión el docente toca "Terminé la línea base". La función deja un aviso en el
---      buzón y la tarea de cada hora prepara dos borradores: el informe para la familia y el plan del
---      niño. Camilo los revisa (y edita) en Drive. El informe lo manda la empresa, nunca el docente.
+--      deja DIRECTO en la carpeta Línea base del niño (nunca en el buzón, decisión de Camilo), con el
+--      nombre "Línea base · Sesión N · Registro …". No se arma ninguna clase.
+--   3. En la última sesión el docente toca "Terminé la línea base". La función deja un aviso en la
+--      carpeta Línea base y la tarea de cada hora prepara dos borradores: el informe para la familia y
+--      el plan del niño. Camilo los revisa (y edita) en Drive. El informe lo manda la empresa, nunca
+--      el docente.
 --   4. Administración elige el profe del ciclo (puede ser otro) y toca "Aprobar plan y empezar
---      clases". La función deja otro aviso en el buzón y la tarea prepara la Clase 1.
+--      clases". La función deja otro aviso en la carpeta Línea base y la tarea prepara la Clase 1.
 -- Sin fila en esta tabla, el niño está en el ciclo de clases de siempre.
 --
 -- Ningún nombre ni dato de estudiantes vive en este repositorio.
 -- Cómo correrlo: Supabase > SQL Editor > pegar todo > Run. Se puede correr varias veces.
 -- Requiere 027 (panel del docente).
+
+-- La carpeta "Línea base" de Drive de cada niño (el id que sale en el enlace, después de /folders/).
+alter table public.pd_drive add column if not exists carpeta_linea_base text
+  check (carpeta_linea_base ~ '^[A-Za-z0-9_-]{10,80}$');
 
 create table if not exists public.pd_linea_base (
   estudiante_id uuid primary key references public.estudiantes (id) on delete cascade,
@@ -66,6 +73,47 @@ end $$;
 
 -- ---------- Administración ----------
 
+-- Igual que en 027, más la carpeta Línea base de cada niño.
+create or replace function public.adm_pd_resumen()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not es_admin() then raise exception 'NO_AUTORIZADO' using errcode = '42501'; end if;
+  return json_build_object(
+    'docentes', coalesce((select json_agg(json_build_object(
+        'user_id', c.user_id, 'nombre', coalesce(nullif(c.nombre_visible, ''), u.email), 'rol', c.rol)
+        order by c.nombre_visible)
+      from cuentas c join auth.users u on u.id = c.user_id
+      where c.activa and c.rol in ('admin', 'docente')), '[]'::json),
+    'estudiantes', coalesce((select json_agg(json_build_object(
+        'id', e.id, 'codigo', e.codigo, 'nombre', e.nombre_pila, 'programa', e.programa,
+        'carpeta_buzon', d.carpeta_buzon, 'carpeta_clases', d.carpeta_clases, 'carpeta_linea_base', d.carpeta_linea_base,
+        'docentes', coalesce((select json_agg(a.user_id) from pd_docente_estudiantes a where a.estudiante_id = e.id), '[]'::json))
+        order by e.nombre_pila)
+      from estudiantes e left join pd_drive d on d.estudiante_id = e.id
+      where e.activo), '[]'::json),
+    'sugerencias_sin_leer', (select count(*) from pd_sugerencias where not leida),
+    'sugerencias', coalesce((select json_agg(json_build_object(
+        'id', s.id, 'estudiante', e.nombre_pila, 'numero', s.numero, 'texto', s.texto, 'creado_en', s.creado_en,
+        'autor', coalesce(nullif(cu.nombre_visible, ''), 'Docente'), 'leida', s.leida)
+        order by s.leida, s.creado_en desc)
+      from (select * from pd_sugerencias order by leida, creado_en desc limit 40) s
+      join estudiantes e on e.id = s.estudiante_id
+      left join cuentas cu on cu.user_id = s.autor), '[]'::json)
+  );
+end $$;
+
+-- Guardar (o quitar, con texto vacío) la carpeta Línea base. Necesita las otras dos primero.
+create or replace function public.adm_pd_drive_linea_base(p_estudiante uuid, p_carpeta text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare v text := nullif(trim(coalesce(p_carpeta, '')), '');
+begin
+  if not es_admin() then raise exception 'NO_AUTORIZADO' using errcode = '42501'; end if;
+  if v is not null and v !~ '^[A-Za-z0-9_-]{10,80}$' then raise exception 'CARPETA_INVALIDA'; end if;
+  update pd_drive set carpeta_linea_base = v, actualizado_en = now() where estudiante_id = p_estudiante;
+  if not found then raise exception 'SIN_CARPETAS'; end if;
+  return json_build_object('ok', true, 'carpeta', v is not null);
+end $$;
+
 create or replace function public.adm_lineas_base()
 returns json language plpgsql stable security definer set search_path = public as $$
 begin
@@ -100,6 +148,9 @@ begin
     return json_build_object('ok', true, 'linea_base', false);
   end if;
   if p_sesiones is null or p_sesiones not between 1 and 20 then raise exception 'SESIONES_INVALIDAS'; end if;
+  if not exists (select 1 from pd_drive where estudiante_id = p_estudiante and carpeta_linea_base is not null) then
+    raise exception 'SIN_CARPETA_LINEA_BASE';
+  end if;
   insert into pd_linea_base (estudiante_id, sesiones, creada_por)
   values (p_estudiante, p_sesiones, auth.uid())
   on conflict (estudiante_id) do update set sesiones = excluded.sesiones;
@@ -129,6 +180,10 @@ end $$;
 revoke all on function public.pd_lineas_base() from public, anon;
 revoke all on function public.pd_linea_base_terminar(uuid) from public, anon;
 revoke all on function public.adm_lineas_base() from public, anon;
+revoke all on function public.adm_pd_resumen() from public, anon;
+revoke all on function public.adm_pd_drive_linea_base(uuid, text) from public, anon;
+grant execute on function public.adm_pd_resumen() to authenticated;
+grant execute on function public.adm_pd_drive_linea_base(uuid, text) to authenticated;
 revoke all on function public.adm_linea_base(uuid, boolean, int) from public, anon;
 revoke all on function public.adm_linea_base_aprobar(uuid, uuid) from public, anon;
 grant execute on function public.pd_lineas_base() to authenticated;

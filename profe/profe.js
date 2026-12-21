@@ -13,6 +13,7 @@ const PD_ERRORES = {
   FOTO_INVALIDA: "Eso no parece una foto. Inténtalo de nuevo.",
   FOTO_GRANDE: "La foto pesa demasiado (más de 15 MB).",
   NOTA_INVALIDA: "La nota de voz no se pudo leer o pesa demasiado. Graba otra vez.",
+  SIN_CARPETA_LINEA_BASE: "Falta unir la carpeta Línea base de este niño. Avísale a administración: no se envió nada.",
 };
 Object.assign(MG_ERRORES, {
   LINEA_BASE_NO_EN_CURSO: "Esta línea base ya estaba terminada.",
@@ -314,7 +315,7 @@ function pintarLineaBase(n, lb) {
   $("rep-titulo").textContent = lb.estado === "en_curso" ? `Reporte de la sesión ${hoy}` : "Reporte de la línea base";
   $("t-numero").textContent = "Es el registro de la sesión";
   $("f-numero").value = hechas.has(hoy) && hoy === lb.sesiones ? lb.sesiones : hoy;
-  $("f-nota").textContent = `Llega sola a la carpeta de ${n.nombre} en el buzón y se guarda como línea base.`;
+  $("f-nota").textContent = `Llega sola a la carpeta Línea base de ${n.nombre}. Sin entrar a Drive.`;
   $("lb-card").hidden = lb.estado !== "en_curso";
   $("btn-terminar").disabled = false;
   aviso("m-lb", "");
@@ -612,7 +613,7 @@ async function enviarReporte() {
     const que = [total ? (total === 1 ? "la foto" : `las ${total} fotos`) : null, transcrita !== null ? "la nota de voz" : null]
       .filter(Boolean).join(" y ");
     aviso("m-foto", enDrive
-      ? `✓ Reporte enviado: ${que} ya están en el buzón de ${actual.nombre}.` +
+      ? `✓ Reporte enviado: ${que} ya están en ${enLineaBase(lineas[actual.id], actual.clases.length > 0) ? "la carpeta Línea base" : "el buzón"} de ${actual.nombre}.` +
         (transcrita === false ? " La transcripción se reintenta sola en unos minutos." : "")
       : `✓ Reporte guardado. Algo no llegó todavía al Drive; se reintenta solo en unos minutos.`, true);
   } catch (e) {
