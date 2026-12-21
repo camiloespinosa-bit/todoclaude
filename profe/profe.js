@@ -8,18 +8,14 @@
 // - Todo se pinta como texto (textContent), nunca como HTML.
 
 const PD_ERRORES = {
-  SIN_CARPETAS: "Este niño todavía no tiene sus carpetas de Drive. Administración las pone en Organizar.",
+  SIN_CARPETAS: "Este niño todavía no tiene sus carpetas de Drive. Administración las pone en el panel administrativo.",
   NO_AUTORIZADO: "Tu cuenta no tiene acceso a este niño.",
   FOTO_INVALIDA: "Eso no parece una foto. Inténtalo de nuevo.",
   FOTO_GRANDE: "La foto pesa demasiado (más de 15 MB).",
-  CARPETA_INVALIDA: "Ese enlace no parece de una carpeta de Drive. Cópialo otra vez desde el navegador.",
 };
 
-// Mensajes de las funciones de la base que solo usa esta página.
-Object.assign(MG_ERRORES, { CARPETA_INVALIDA: PD_ERRORES.CARPETA_INVALIDA });
-
 const $ = (id) => document.getElementById(id);
-const vistas = ["v-entrar", "v-lista", "v-nino", "v-admin"];
+const vistas = ["v-entrar", "v-lista", "v-nino"];
 let rol = null;
 let ninos = [];
 let actual = null; // datos del niño abierto
@@ -73,8 +69,6 @@ async function arrancar() {
   $("btn-google").onclick = mgEntrarConGoogle;
   $("btn-salir").onclick = mgSalir;
   $("btn-volver").onclick = () => { mostrar("v-lista"); cargarLista(); };
-  $("btn-volver-admin").onclick = () => { mostrar("v-lista"); cargarLista(); };
-  $("btn-admin").onclick = abrirAdmin;
   $("in-foto").onchange = subirFoto;
   $("f-sugerencia").onsubmit = enviarSugerencia;
   $("btn-buscar").onclick = buscarEnDrive;
@@ -129,7 +123,7 @@ async function cargarLista() {
     img.src = "../assets/img/oki/oki-pensando.svg";
     img.alt = "";
     v.append(img, mgCrear("p", "", rol === "admin"
-      ? "Todavía no hay niños con carpetas o docente. Empieza en Organizar."
+      ? "Todavía no hay niños con carpetas o docente. Únelos en el panel administrativo, pestaña Carpetas y profes."
       : "Todavía no tienes niños asignados. Administración te los asigna."));
     return caja.append(v);
   }
@@ -328,96 +322,6 @@ async function enviarSugerencia(ev) {
     aviso("m-sugerencia", "✓ Gracias. Quedó guardada.", true);
   } catch (e) {
     aviso("m-sugerencia", e.message);
-  }
-}
-
-// ---------- Organizar (solo administración) ----------
-
-function idDeCarpeta(texto) {
-  const t = (texto ?? "").trim();
-  const m = t.match(/\/folders\/([A-Za-z0-9_-]{10,80})/) ?? t.match(/[?&]id=([A-Za-z0-9_-]{10,80})/);
-  return m ? m[1] : t;
-}
-
-async function abrirAdmin() {
-  mostrar("v-admin");
-  aviso("m-admin", "Cargando…");
-  let datos;
-  try {
-    datos = await mgRpc("adm_pd_resumen");
-    aviso("m-admin", "");
-  } catch (e) {
-    return aviso("m-admin", e.message);
-  }
-  const caja = $("admin-lista");
-  caja.replaceChildren();
-  if (datos.estudiantes.length === 0) {
-    caja.append(mgCrear("p", "pd-suave", "No hay fichas activas. Créalas en el panel administrativo, pestaña Fichas y cuentas."));
-  }
-  for (const e of datos.estudiantes) {
-    const card = mgCrear("article", "pd-card");
-    card.append(mgCrear("h3", "", `${e.nombre} · ${e.codigo}`));
-    const campos = mgCrear("div", "pd-campos");
-    const lb = mgCrear("label", "", "Carpeta del buzón (donde llegan las fotos)");
-    const ib = mgCrear("input");
-    ib.placeholder = "https://drive.google.com/drive/folders/…";
-    ib.value = e.carpeta_buzon ?? "";
-    lb.append(ib);
-    const lc = mgCrear("label", "", "Carpeta de Clases (donde quedan los PDF)");
-    const ic = mgCrear("input");
-    ic.placeholder = "https://drive.google.com/drive/folders/…";
-    ic.value = e.carpeta_clases ?? "";
-    lc.append(ic);
-    campos.append(lb, lc);
-
-    const docentes = mgCrear("div", "pd-docentes");
-    for (const d of datos.docentes) {
-      const l = mgCrear("label");
-      const c = mgCrear("input");
-      c.type = "checkbox";
-      c.checked = e.docentes.includes(d.user_id);
-      c.onchange = async () => {
-        try {
-          await mgRpc("adm_pd_asignar", { p_docente: d.user_id, p_estudiante: e.id, p_asignar: c.checked });
-          aviso("m-admin", `✓ ${c.checked ? "Asignado a" : "Quitado de"} ${d.nombre}.`, true);
-        } catch (err) {
-          c.checked = !c.checked;
-          aviso("m-admin", err.message);
-        }
-      };
-      l.append(c, document.createTextNode(d.nombre));
-      docentes.append(l);
-    }
-
-    const guardar = mgCrear("button", "pd-boton pd-boton-chico", "Guardar carpetas");
-    guardar.onclick = async () => {
-      try {
-        await mgRpc("adm_pd_drive", { p_estudiante: e.id, p_buzon: idDeCarpeta(ib.value), p_clases: idDeCarpeta(ic.value) });
-        aviso("m-admin", `✓ Carpetas de ${e.nombre} guardadas.`, true);
-      } catch (err) {
-        aviso("m-admin", err.message);
-      }
-    };
-    card.append(campos, mgCrear("p", "pd-suave", "Docentes:"), docentes, guardar);
-    caja.append(card);
-  }
-
-  const ul = $("admin-sugerencias");
-  ul.replaceChildren();
-  if (datos.sugerencias.length === 0) ul.append(mgCrear("li", "", "Todavía no hay sugerencias."));
-  for (const s of datos.sugerencias) {
-    const li = mgCrear("li", s.leida ? "" : "nueva");
-    li.append(mgCrear("small", "", `${s.estudiante} · ${s.autor} · ${s.numero ? `clase ${s.numero} · ` : ""}${fechaCorta(s.creado_en)}`),
-      mgCrear("span", "", s.texto));
-    if (!s.leida) {
-      const b = mgCrear("button", "pd-link", "Marcar como leída");
-      b.onclick = async () => {
-        try { await mgRpc("adm_pd_sugerencia_leida", { p_id: s.id }); li.classList.remove("nueva"); b.remove(); }
-        catch (err) { aviso("m-admin", err.message); }
-      };
-      li.append(b);
-    }
-    ul.append(li);
   }
 }
 

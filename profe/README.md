@@ -10,7 +10,7 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
    prepara la clase siguiente en la carpeta Clases del niño.
 5. Cada 15 minutos el panel copia de esa carpeta las dos clases más recientes. El profe las ve sin
    que nadie tenga que aprobarlas.
-6. El profe puede dejar sugerencias sobre la clase. Administración las lee en **Organizar**.
+6. El profe puede dejar sugerencias sobre la clase. Administración las lee en el panel administrativo (`/admin/`), pestaña **Carpetas y profes**.
 7. La misma tarea deja actividades para la casa (hoja para imprimir, actividad en familia) en la
    subcarpeta **"Para casa"** de la carpeta Clases del niño, con nombres como
    `Para casa · Clase 8 · Hoja para imprimir · <tema>.pdf`. La función `clases` las copia cada
@@ -21,7 +21,9 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
    `select adm_casa_aprobar(true)` y publicar con `adm_casa_publicar`.
 
 Nunca se escriben aquí nombres ni datos de los niños: este repositorio es público. Quién es quién y
-qué carpetas tiene cada uno se guarda en Supabase desde la pantalla **Organizar**.
+qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo (`/admin/`), pestaña
+**Carpetas y profes**. Los docentes nunca tocan el Drive ni esa pantalla (decisión de Camilo,
+21 dic 2026: administración les entrega el panel ya listo). Antes estaba en `/profe/` > Organizar.
 
 ## Piezas
 
@@ -61,6 +63,7 @@ ciclo más reciente. Un PDF sin número no aparece en el panel.
 5. Supabase > Authentication > URL Configuration > Redirect URLs: agregar
    `https://gimnasiodelcerebro.co/profe/`.
 6. SQL Editor: correr `supabase/setup/panel_docente.sql`.
-7. Entrar a `/profe/` como administración > **Organizar**: pegar los enlaces de las carpetas
-   Buzón y Clases de cada niño y marcar su docente. La cuenta del docente se crea antes en el panel
-   administrativo (`/admin/`).
+7. Entrar al panel administrativo (`/admin/`) > **Carpetas y profes**: pegar los enlaces de las
+   carpetas Buzón y Clases de cada niño y marcar su docente. Para un registro nuevo de una familia,
+   **Registros nuevos > Elegir profe** hace lo mismo en un paso (profe y, si se quiere, carpetas).
+   La cuenta del docente se crea antes en **Fichas y cuentas**.

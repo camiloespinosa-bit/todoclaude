@@ -63,6 +63,7 @@
       <nav class="mg-pestanas" aria-label="Secciones">
         <button data-p="agenda" class="activo">Clases</button>
         <button data-p="reservas" data-solo-admin hidden>Reservas y horarios</button>
+        <button data-p="carpetas" data-solo-admin hidden>Carpetas y profes</button>
         <button data-p="cuentas" data-solo-admin hidden>Fichas y cuentas</button>
       </nav>
 
@@ -84,6 +85,25 @@
         <p><a class="mg-boton" href="../reservas/" target="_blank" rel="noopener">+ Programar una clase</a>
           <span class="mg-suave">Como administración puedes reservar para hoy mismo, sin las 24 horas.</span></p>
         <iframe id="marco-reservas" class="mg-marco" title="Reservas y horarios"></iframe>
+      </div>
+
+      <!-- Carpetas de Drive y profe de cada niño (antes /profe/ > Organizar). Solo administración. -->
+      <div id="p-carpetas" hidden>
+        <article class="mg-card">
+          <h2>Carpetas de Drive y profe de cada niño</h2>
+          <p class="mg-suave">Aquí unes a cada niño con su carpeta Buzón, su carpeta Clases y su profe. El profe recibe su panel listo y nunca toca el Drive.</p>
+          <div class="mg-filtros">
+            <input type="search" id="cp-buscar" placeholder="Buscar por nombre o código" />
+            <label class="mg-suave"><input type="checkbox" id="cp-faltan" /> Solo los que les falta algo</label>
+          </div>
+        </article>
+        <p id="m-carpetas" class="mg-aviso" role="status"></p>
+        <div id="lista-carpetas" class="mg-lista"></div>
+        <article class="mg-card">
+          <h2>Sugerencias de los profes <span id="n-sugerencias" class="mg-contador">0</span></h2>
+          <p class="mg-suave">Lo que los profes escriben en su panel sobre las clases preparadas.</p>
+          <ul id="lista-sugerencias" class="cp-sugerencias"></ul>
+        </article>
       </div>
 
       <div id="p-cuentas" hidden>
@@ -186,8 +206,10 @@
   <dialog id="d-profe" class="mg-dialogo">
     <form id="f-profe" method="dialog">
       <h2>Elegir profe para <span id="pf-nombre"></span></h2>
-      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista.</p>
+      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista. Las carpetas también se pueden poner o cambiar en la pestaña Carpetas y profes.</p>
       <div class="mg-campo"><label for="pf-docente">Profe</label><select id="pf-docente" required></select></div>
+      <div class="mg-campo"><label for="pf-buzon">Carpeta Buzón en Drive (puedes ponerla después)</label><input id="pf-buzon" type="url" placeholder="https://drive.google.com/drive/folders/…" /></div>
+      <div class="mg-campo"><label for="pf-clases">Carpeta Clases en Drive</label><input id="pf-clases" type="url" placeholder="https://drive.google.com/drive/folders/…" /></div>
       <p id="m-profe" class="mg-aviso" role="status"></p>
       <div class="mg-filtros">
         <button type="submit" value="guardar" class="mg-boton">Asignar</button>
@@ -199,6 +221,7 @@
   <script src="../reservas/config.js"></script>
   <script src="../mi-gimnasio/sesion.js"></script>
   <script src="../mi-gimnasio/historia.js"></script>
+  <script src="../mi-gimnasio/carpetas.js"></script>
   <script src="../mi-gimnasio/panel.js"></script>
 </body>
 </html>

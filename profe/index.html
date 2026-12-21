@@ -31,7 +31,7 @@
     <span class="pd-marca">El Gimnasio del Cerebro</span>
     <span id="t-rol" class="pd-chip" hidden>Docente</span>
     <span class="pd-espacio"></span>
-    <button id="btn-admin" class="pd-link" hidden>Organizar</button>
+    <a id="btn-admin" class="pd-link" href="../admin/" hidden>Panel administrativo</a>
     <button id="btn-salir" class="pd-link" hidden>Salir</button>
   </header>
 
@@ -91,18 +91,6 @@
       </article>
     </section>
 
-    <!-- Organizar (solo administración) -->
-    <section id="v-admin" hidden>
-      <button class="pd-volver" id="btn-volver-admin">← Mis estudiantes</button>
-      <h1 class="pd-saludo">Organizar</h1>
-      <p class="pd-suave">Une cada niño con sus carpetas de Drive y con su docente. Pega el enlace de la carpeta tal como sale en el navegador.</p>
-      <p id="m-admin" class="pd-aviso" role="status"></p>
-      <div id="admin-lista" class="pd-admin"></div>
-      <article class="pd-card">
-        <h3>Sugerencias de los docentes</h3>
-        <ul id="admin-sugerencias" class="pd-sugerencias"></ul>
-      </article>
-    </section>
   </main>
 
   <script src="../reservas/config.js"></script>

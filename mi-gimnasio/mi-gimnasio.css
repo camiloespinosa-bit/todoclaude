@@ -294,3 +294,19 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .casa-grupo-cuenta { font-size: .78rem; font-weight: 700; color: var(--naranja-profundo); background: var(--tint-naranja); border-radius: 999px; padding: 3px 10px; }
 .casa-grupo-cuenta.completo { color: var(--verde-profundo); background: var(--tint-verde); }
 .casa-grupo:not([open]) { padding-bottom: 12px; }
+
+/* Panel administrativo > Carpetas y profes (mi-gimnasio/carpetas.js) */
+.mg-aviso.ok { color: var(--verde); }
+.cp-nino { display: grid; gap: 10px; }
+.cp-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.cp-cab h2 { margin: 0; }
+.cp-cab .mg-tags { margin: 0 !important; }
+.cp-campo { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--texto); }
+.cp-campo input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; font-weight: 400; }
+.cp-nino > .mg-boton { justify-self: start; }
+.cp-profes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 8px; border-top: 1px solid #eef1f6; }
+.cp-profe { display: inline-flex; align-items: center; gap: 4px; font-size: .9rem; cursor: pointer; }
+.cp-sugerencias { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.cp-sugerencias li { padding: 10px 12px; border-radius: 10px; background: #f6f8fb; }
+.cp-sugerencias li.nueva { background: var(--tint-naranja); }
+.cp-sugerencias li p { margin: 4px 0; }
