@@ -12,6 +12,7 @@ const PD_ERRORES = {
   NO_AUTORIZADO: "Tu cuenta no tiene acceso a este niño.",
   FOTO_INVALIDA: "Eso no parece una foto. Inténtalo de nuevo.",
   FOTO_GRANDE: "La foto pesa demasiado (más de 15 MB).",
+  NOTA_INVALIDA: "La nota de voz no se pudo leer o pesa demasiado. Graba otra vez.",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -72,6 +73,15 @@ async function arrancar() {
   $("in-foto").onchange = subirFoto;
   $("f-sugerencia").onsubmit = enviarSugerencia;
   $("btn-buscar").onclick = buscarEnDrive;
+  $("btn-voz").onclick = empezarNota;
+  $("voz-detener").onclick = detenerNota;
+  $("voz-enviar").onclick = enviarNota;
+  $("voz-borrar").onclick = borrarNota;
+  $("in-voz").onchange = (ev) => {
+    const archivo = ev.target.files?.[0];
+    ev.target.value = "";
+    if (archivo) enviarNota(null, archivo);
+  };
 
   if (!mgSesion?.access_token) return mostrar("v-entrar");
   try {
@@ -231,6 +241,8 @@ function pintarNino() {
     ol.append(li);
   });
 
+  pintarNotas(n.notas ?? []);
+
   const ul = $("sugerencias");
   ul.replaceChildren();
   for (const s of n.sugerencias.slice(0, 5)) {
@@ -322,6 +334,134 @@ async function enviarSugerencia(ev) {
     aviso("m-sugerencia", "✓ Gracias. Quedó guardada.", true);
   } catch (e) {
     aviso("m-sugerencia", e.message);
+  }
+}
+
+// ---------- Notas de voz (migración 035) ----------
+// Se graba en el navegador (MediaRecorder): webm en Android y computador, mp4 en iPhone. Máximo
+// 5 minutos. Si el navegador no sabe grabar, se abre la grabadora del teléfono (in-voz).
+
+const VOZ_MAX_SEG = 300;
+let grabadora = null;
+let trozos = [];
+let vozBlob = null;
+let vozInicio = 0;
+let vozDuracion = 0;
+let vozReloj = null;
+
+function tipoDeGrabacion() {
+  if (typeof MediaRecorder === "undefined") return null;
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported?.(t)) return t;
+  }
+  return "";
+}
+
+function minutos(seg) {
+  return `${Math.floor(seg / 60)}:${String(Math.floor(seg % 60)).padStart(2, "0")}`;
+}
+
+async function empezarNota() {
+  if (!actual) return;
+  const tipo = tipoDeGrabacion();
+  if (tipo === null || !navigator.mediaDevices?.getUserMedia) return $("in-voz").click();
+  let micro;
+  try {
+    micro = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    return aviso("m-foto", "No se pudo usar el micrófono. Dale permiso al navegador para usarlo e inténtalo otra vez.");
+  }
+  trozos = [];
+  vozBlob = null;
+  grabadora = new MediaRecorder(micro, tipo ? { mimeType: tipo } : undefined);
+  grabadora.ondataavailable = (e) => { if (e.data.size) trozos.push(e.data); };
+  grabadora.onstop = () => {
+    micro.getTracks().forEach((t) => t.stop());
+    clearInterval(vozReloj);
+    vozDuracion = Math.round((Date.now() - vozInicio) / 1000);
+    vozBlob = new Blob(trozos, { type: (grabadora.mimeType || tipo || "audio/webm").split(";")[0] });
+    const audio = $("voz-audio");
+    audio.src = URL.createObjectURL(vozBlob);
+    audio.hidden = false;
+    $("voz-estado").textContent = `Nota de ${minutos(vozDuracion)} lista. Escúchala si quieres y envíala.`;
+    $("voz-detener").hidden = true;
+    $("voz-enviar").hidden = false;
+  };
+  grabadora.start(1000);
+  vozInicio = Date.now();
+  $("btn-voz").hidden = true;
+  $("voz-panel").hidden = false;
+  $("voz-audio").hidden = true;
+  $("voz-detener").hidden = false;
+  $("voz-enviar").hidden = true;
+  $("voz-estado").replaceChildren(mgCrear("span", "pd-punto"), " Grabando ", mgCrear("b", "", "0:00"), " ", mgCrear("span", "pd-suave", "de 5:00"));
+  const reloj = $("voz-estado").querySelector("b");
+  vozReloj = setInterval(() => {
+    const seg = (Date.now() - vozInicio) / 1000;
+    reloj.textContent = minutos(seg);
+    if (seg >= VOZ_MAX_SEG) detenerNota();
+  }, 500);
+  aviso("m-foto", "");
+}
+
+function detenerNota() {
+  if (grabadora?.state === "recording") grabadora.stop();
+}
+
+function borrarNota() {
+  if (grabadora?.state === "recording") { grabadora.onstop = null; grabadora.stop(); grabadora.stream.getTracks().forEach((t) => t.stop()); }
+  clearInterval(vozReloj);
+  grabadora = null;
+  vozBlob = null;
+  $("voz-panel").hidden = true;
+  $("btn-voz").hidden = false;
+}
+
+async function enviarNota(_ev, archivo = null) {
+  const blob = archivo ?? vozBlob;
+  if (!blob || !actual) return;
+  const numero = Number($("f-numero").value) || null;
+  $("voz-enviar").disabled = true;
+  $("btn-voz").disabled = true;
+  aviso("m-foto", "Enviando la nota de voz y transcribiéndola…", true);
+  try {
+    const datos = new FormData();
+    datos.append("estudiante", actual.id);
+    if (numero) datos.append("numero", String(numero));
+    if (!archivo) datos.append("duracion", String(vozDuracion));
+    const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    datos.append("nota", blob, archivo?.name || `nota.${ext}`);
+    const r = await clases(datos);
+    borrarNota();
+    await abrirNino(actual.id);
+    aviso("m-foto", r.transcrita
+      ? `✓ Nota guardada en el buzón de ${actual.nombre} y transcrita. La tarea la usará para la próxima clase.`
+      : r.en_drive
+        ? `✓ Nota guardada en el buzón de ${actual.nombre}. La transcripción se reintenta sola en unos minutos.`
+        : "✓ Nota guardada. Llegará al Drive en unos minutos.", true);
+  } catch (e) {
+    aviso("m-foto", e.message);
+  } finally {
+    $("voz-enviar").disabled = false;
+    $("btn-voz").disabled = false;
+  }
+}
+
+function pintarNotas(notas) {
+  $("c-notas").hidden = notas.length === 0;
+  const ul = $("notas");
+  ul.replaceChildren();
+  for (const nt of notas.slice(0, 5)) {
+    const li = mgCrear("li");
+    const estado = nt.texto_en_drive ? "Transcrita y en el buzón" : nt.en_drive ? "En el buzón · transcribiendo" : "Llegando al Drive";
+    li.append(mgCrear("small", "", `${nt.numero ? `Clase ${nt.numero} · ` : ""}${fechaCorta(nt.subida_en)}` +
+      `${nt.duracion_seg ? ` · ${minutos(nt.duracion_seg)}` : ""} · ${estado}`));
+    if (nt.transcripcion) {
+      const d = mgCrear("details");
+      d.append(mgCrear("summary", "", "Ver lo que quedó escrito"), mgCrear("p", "", nt.transcripcion));
+      li.append(d);
+    }
+    ul.append(li);
   }
 }
 

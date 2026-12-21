@@ -7,11 +7,11 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="/assets/img/logo/logo-aro-oki-512.png" />
   <link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png" />
-  <meta name="description" content="Las clases preparadas de cada estudiante y la foto del registro de clase." />
+  <meta name="description" content="Las clases preparadas de cada estudiante, la foto del registro y las notas de voz de la clase." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="El Gimnasio del Cerebro" />
   <meta property="og:title" content="Mis clases | Panel del docente" />
-  <meta property="og:description" content="Las clases preparadas de cada estudiante y la foto del registro de clase." />
+  <meta property="og:description" content="Las clases preparadas de cada estudiante, la foto del registro y las notas de voz de la clase." />
   <meta property="og:url" content="https://gimnasiodelcerebro.co/profe/" />
   <meta property="og:image" content="https://gimnasiodelcerebro.co/assets/img/og/og-equipo.png" />
   <meta property="og:image:width" content="1200" />
@@ -69,7 +69,20 @@
           <input type="file" id="in-foto" accept="image/*" capture="environment" hidden />
           📷 Tomar foto del registro
         </label>
+        <button type="button" id="btn-voz" class="pd-boton-voz">🎙️ Grabar nota de voz</button>
+        <!-- Grabación en curso / lista para enviar -->
+        <div id="voz-panel" class="pd-voz" hidden>
+          <p id="voz-estado" class="pd-voz-estado"><span class="pd-punto"></span> Grabando <b id="voz-tiempo">0:00</b> <span class="pd-suave">de 5:00</span></p>
+          <audio id="voz-audio" controls hidden></audio>
+          <div class="pd-voz-botones">
+            <button type="button" id="voz-detener" class="pd-boton">■ Detener</button>
+            <button type="button" id="voz-enviar" class="pd-boton" hidden>Enviar nota</button>
+            <button type="button" id="voz-borrar" class="pd-link">Borrar</button>
+          </div>
+        </div>
+        <input type="file" id="in-voz" accept="audio/*" capture hidden />
         <p class="pd-suave" id="f-nota">Llega sola a la carpeta del buzón. Sin entrar a Drive.</p>
+        <p class="pd-suave">La nota de voz se transcribe sola y se usa para preparar la clase siguiente.</p>
         <p class="pd-suave pd-num">Es el registro de la clase <input type="number" id="f-numero" min="1" max="999" inputmode="numeric" /></p>
         <p id="m-foto" class="pd-aviso" role="status"></p>
       </div>
@@ -77,6 +90,11 @@
       <article class="pd-card">
         <h3 id="c-titulo">El ciclo</h3>
         <ol id="ciclo" class="pd-ciclo"></ol>
+      </article>
+
+      <article class="pd-card" id="c-notas" hidden>
+        <h3>Tus notas de voz</h3>
+        <ul id="notas" class="pd-notas"></ul>
       </article>
 
       <article class="pd-card">

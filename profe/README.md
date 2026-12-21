@@ -10,6 +10,14 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
    prepara la clase siguiente en la carpeta Clases del niño.
 5. Cada 15 minutos el panel copia de esa carpeta las dos clases más recientes. El profe las ve sin
    que nadie tenga que aprobarlas.
+3b. Si quiere contar más de lo que cabe en la hoja, graba una **nota de voz** (máximo 5 minutos)
+   con el botón "Grabar nota de voz". Llega al mismo buzón (`Clase N · Nota de voz · fecha.webm`) y
+   se transcribe sola: al lado queda `Clase N · Nota de voz (texto) · fecha.txt`, que la tarea lee
+   al preparar la clase siguiente. El profe ve lo que quedó escrito en su panel. Transcribe
+   `gpt-4o-mini-transcribe` de OpenAI con la clave `OPENAI_API_KEY` (migración 035, pedido de
+   Camilo el 21 dic 2026). Cuando el audio y el texto ya están en Drive, el audio se borra del
+   bucket. Si Drive o la transcripción fallan, se reintenta cada 15 minutos durante 7 días.
+   Videos: todavía no, hasta que el abogado confirme que la autorización cubre grabaciones.
 6. El profe puede dejar sugerencias sobre la clase. Administración las lee en el panel administrativo (`/admin/`), pestaña **Carpetas y profes**.
 7. La misma tarea deja actividades para la casa (hoja para imprimir, actividad en familia) en la
    subcarpeta **"Para casa"** de la carpeta Clases del niño, con nombres como
@@ -33,6 +41,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 | `supabase/migrations/027_panel_docente.sql` | Niños por docente, carpetas de Drive por niño, fotos, clases copiadas y sugerencias. Bucket privado `clases`. |
 | `supabase/functions/clases/index.ts` | La única pieza que habla con Google Drive: sube la foto al buzón, copia los PDF y da enlaces temporales (10 min). |
 | `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
+| `supabase/migrations/035_notas_de_voz.sql` | Notas de voz del profe (`pd_notas`) con su transcripción; `pd_estudiante` ahora también las entrega. |
 | `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
 
 ## Quién puede qué
@@ -63,6 +72,8 @@ ciclo más reciente. Un PDF sin número no aparece en el panel.
 5. Supabase > Authentication > URL Configuration > Redirect URLs: agregar
    `https://gimnasiodelcerebro.co/profe/`.
 6. SQL Editor: correr `supabase/setup/panel_docente.sql`.
+6b. Notas de voz: correr `supabase/migrations/035_notas_de_voz.sql`, agregar el secreto
+   `OPENAI_API_KEY` (cuenta de pago en platform.openai.com) y volver a desplegar la función `clases`.
 7. Entrar al panel administrativo (`/admin/`) > **Carpetas y profes**: pegar los enlaces de las
    carpetas Buzón y Clases de cada niño y marcar su docente. Para un registro nuevo de una familia,
    **Registros nuevos > Elegir profe** hace lo mismo en un paso (profe y, si se quiere, carpetas).
