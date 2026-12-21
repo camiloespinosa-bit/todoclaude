@@ -335,9 +335,84 @@ function fechaHoraBogota(d = new Date()) {
   return `${v("year")}-${v("month")}-${v("day")} ${v("hour")}h${v("minute")}`;
 }
 
-async function carpetas(estudiante: string): Promise<{ carpeta_buzon: string; carpeta_clases: string } | null> {
-  const filas = await rest(`pd_drive?estudiante_id=eq.${estudiante}&select=carpeta_buzon,carpeta_clases`);
+type Carpetas = { carpeta_buzon: string; carpeta_clases: string; carpeta_linea_base: string | null };
+
+async function carpetas(estudiante: string): Promise<Carpetas | null> {
+  const filas = await rest(`pd_drive?estudiante_id=eq.${estudiante}&select=carpeta_buzon,carpeta_clases,carpeta_linea_base`);
   return filas?.[0] ?? null;
+}
+
+// Lo de la línea base va directo a la carpeta Línea base del niño (decisión de Camilo, 21 dic 2026),
+// nunca al buzón. Lo demás, al buzón.
+function carpetaPara(destino: Carpetas, nombre: string): string {
+  if (!nombre.startsWith("Línea base")) return destino.carpeta_buzon;
+  if (!destino.carpeta_linea_base) throw new Error("Falta la carpeta Línea base de este niño (la pone administración)");
+  return destino.carpeta_linea_base;
+}
+
+// ---------- Línea base (migración 037) ----------
+
+type LineaBase = { estudiante_id: string; sesiones: number; estado: string; aviso_terminada: string | null; aviso_aprobada: string | null };
+
+async function lineaBase(estudiante: string): Promise<LineaBase | null> {
+  const filas = await rest(`pd_linea_base?estudiante_id=eq.${estudiante}&select=estudiante_id,sesiones,estado,aviso_terminada,aviso_aprobada`);
+  return filas?.[0] ?? null;
+}
+
+// Comienzo del nombre en Drive. Durante la línea base no hay clases: "Línea base · Sesión 3 · …",
+// así la tarea lo guarda en la carpeta Línea base y no arma ninguna clase.
+async function prefijo(estudiante: string, numero: number | null): Promise<string> {
+  const lb = await lineaBase(estudiante);
+  if (lb && lb.estado !== "aprobada") return `Línea base · ${numero ? `Sesión ${numero} · ` : ""}`;
+  return numero ? `Clase ${numero} · ` : "";
+}
+
+// Deja en el buzón el aviso que le dice a la tarea qué hacer: al terminar, preparar los borradores del
+// informe y del plan; al aprobar, preparar la Clase 1. Si falla, se reintenta en la sincronización.
+async function avisarLineaBase(token: string, lb: LineaBase) {
+  const guardar = (cambios: Record<string, unknown>) =>
+    rest(`pd_linea_base?estudiante_id=eq.${lb.estudiante_id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambios) });
+  try {
+    const destino = await carpetas(lb.estudiante_id);
+    if (!destino) throw new Error("Faltan las carpetas de Drive");
+    const carpeta = carpetaPara(destino, "Línea base");
+    const fecha = fechaHoraBogota();
+    if (lb.estado === "terminada" && !lb.aviso_terminada) {
+      const texto = `Línea base terminada (${fecha}).\n` +
+        `El profe avisó desde su panel que ya dio la última sesión de la línea base (${lb.sesiones} sesiones previstas).\n` +
+        `Para la tarea: prepara los BORRADORES del informe de línea base para la familia y del plan del niño. ` +
+        `No prepares ninguna clase hasta que llegue el aviso "Plan aprobado por administración".\n`;
+      lb.aviso_terminada = await subirADrive(token, carpeta, `Línea base · Terminada por el profe · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      await guardar({ aviso_terminada: lb.aviso_terminada, aviso_error: null });
+    }
+    if (lb.estado === "aprobada" && !lb.aviso_aprobada) {
+      const texto = `Plan aprobado por administración (${fecha}).\n` +
+        `La línea base quedó cerrada. Para la tarea: prepara la Clase 1 siguiendo el plan del niño tal como está ahora en Drive ` +
+        `(con los cambios que haya hecho Camilo), y desde ahí sigue el ciclo de siempre.\n`;
+      lb.aviso_aprobada = await subirADrive(token, carpeta, `Línea base · Plan aprobado por administración · ${fecha}.txt`, new TextEncoder().encode(texto), "text/plain");
+      await guardar({ aviso_aprobada: lb.aviso_aprobada, aviso_error: null });
+    }
+  } catch (e) {
+    console.error(e);
+    await guardar({ aviso_error: String((e as Error).message).slice(0, 300) });
+  }
+}
+
+async function avisoLineaBase(req: Request, cuerpo: Record<string, unknown>) {
+  const estudiante = String(cuerpo.estudiante ?? "");
+  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const lb = await lineaBase(estudiante);
+  if (!lb) return responder({ ok: true, aviso: false });
+  await avisarLineaBase(await tokenDeGoogle(), lb);
+  const fila = await lineaBase(estudiante);
+  const listo = fila?.estado === "aprobada" ? Boolean(fila?.aviso_aprobada) : fila?.estado === "terminada" ? Boolean(fila?.aviso_terminada) : true;
+  return responder({ ok: true, aviso: listo });
+}
+
+async function reintentarAvisos(token: string) {
+  const pendientes = await rest(`pd_linea_base?or=(and(estado.eq.terminada,aviso_terminada.is.null),and(estado.eq.aprobada,aviso_aprobada.is.null))` +
+    `&select=estudiante_id,sesiones,estado,aviso_terminada,aviso_aprobada&limit=20`) as LineaBase[];
+  for (const lb of pendientes) await avisarLineaBase(token, lb);
 }
 
 async function foto(req: Request, form: FormData | null) {
@@ -362,7 +437,8 @@ async function foto(req: Request, form: FormData | null) {
   const total = Number(form?.get("total") ?? 0);
   const deHojas = Number.isInteger(hoja) && Number.isInteger(total) && total > 1 && total <= 30 && hoja >= 1 && hoja <= total
     ? ` · hoja ${hoja} de ${total}` : "";
-  const nombre = `${numero ? `Clase ${numero} · ` : ""}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
+  const nombre = `${await prefijo(estudiante, numero)}Registro · ${fechaHoraBogota()}${deHojas}.${extension}`;
+  if (nombre.startsWith("Línea base") && !destino.carpeta_linea_base) return responder({ error: "SIN_CARPETA_LINEA_BASE" }, 400);
   await guardarEnStorage(ruta, cuerpo, archivo.type);
 
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -372,7 +448,7 @@ async function foto(req: Request, form: FormData | null) {
   let driveId: string | null = null;
   let error: string | null = null;
   try {
-    driveId = await subirADrive(await tokenDeGoogle(), destino.carpeta_buzon, nombre, cuerpo, archivo.type);
+    driveId = await subirADrive(await tokenDeGoogle(), carpetaPara(destino, nombre), nombre, cuerpo, archivo.type);
   } catch (e) {
     error = String((e as Error).message).slice(0, 300);
     console.error(e);
@@ -423,7 +499,7 @@ async function completarNota(token: string, n: Nota, audio?: Uint8Array) {
     if (!n.drive_id) {
       const a = await leerAudio();
       if (!a) throw new Error("El audio ya no está guardado");
-      n.drive_id = await subirADrive(token, destino.carpeta_buzon, `${n.nombre_drive}.${extensionDeAudio(n.tipo)}`, a, n.tipo);
+      n.drive_id = await subirADrive(token, carpetaPara(destino, n.nombre_drive), `${n.nombre_drive}.${extensionDeAudio(n.tipo)}`, a, n.tipo);
       await guardar({ drive_id: n.drive_id });
     }
     if (n.transcripcion === null) {
@@ -437,7 +513,7 @@ async function completarNota(token: string, n: Nota, audio?: Uint8Array) {
         `(Transcripción automática: puede tener errores de palabras.)\n\n`;
       const texto = new TextEncoder().encode(encabezado + (n.transcripcion || "(La nota no tiene voz que se pueda transcribir.)") + "\n");
       const nombre = `${n.nombre_drive.replace(" · Nota de voz · ", " · Nota de voz (texto) · ")}.txt`;
-      n.texto_drive_id = await subirADrive(token, destino.carpeta_buzon, nombre, texto, "text/plain");
+      n.texto_drive_id = await subirADrive(token, carpetaPara(destino, n.nombre_drive), nombre, texto, "text/plain");
       await guardar({ texto_drive_id: n.texto_drive_id });
     }
     if (n.ruta) {
@@ -465,14 +541,16 @@ async function notaDeVoz(req: Request, form: FormData | null) {
     return responder({ error: "NOTA_INVALIDA" }, 400);
   }
   const numero = /^\d{1,3}$/.test(numeroTexto) && Number(numeroTexto) >= 1 ? Number(numeroTexto) : null;
-  if (!(await carpetas(estudiante))) return responder({ error: "SIN_CARPETAS" }, 400);
+  const destinoNota = await carpetas(estudiante);
+  if (!destinoNota) return responder({ error: "SIN_CARPETAS" }, 400);
 
   // Algunos teléfonos marcan la voz como video/mp4 o video/webm: es audio igual.
   const tipoAudio = tipo.replace(/^video\//, "audio/");
   const cuerpo = new Uint8Array(await archivo.arrayBuffer());
   const id = crypto.randomUUID();
   const ruta = `notas/${estudiante}/${id}.${extensionDeAudio(tipoAudio)}`;
-  const nombre = `${numero ? `Clase ${numero} · ` : ""}Nota de voz · ${fechaHoraBogota()}`;
+  const nombre = `${await prefijo(estudiante, numero)}Nota de voz · ${fechaHoraBogota()}`;
+  if (nombre.startsWith("Línea base") && !destinoNota.carpeta_linea_base) return responder({ error: "SIN_CARPETA_LINEA_BASE" }, 400);
   await guardarEnStorage(ruta, cuerpo, tipoAudio);
   const usuario = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("Authorization") ?? "" },
@@ -674,7 +752,7 @@ async function reintentarFotos(token: string) {
       const destino = await carpetas(f.estudiante_id);
       if (!destino) continue;
       const tipo = f.ruta.endsWith(".png") ? "image/png" : f.ruta.endsWith(".webp") ? "image/webp" : f.ruta.endsWith(".heic") ? "image/heic" : "image/jpeg";
-      const id = await subirADrive(token, destino.carpeta_buzon, f.nombre_drive, await leerDeStorage(f.ruta), tipo);
+      const id = await subirADrive(token, carpetaPara(destino, f.nombre_drive), f.nombre_drive, await leerDeStorage(f.ruta), tipo);
       await rest(`pd_fotos?id=eq.${f.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ drive_id: id, drive_error: null }) });
     } catch (e) {
       await rest(`pd_fotos?id=eq.${f.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ drive_error: String((e as Error).message).slice(0, 300) }) });
@@ -708,6 +786,7 @@ async function sincronizarTodo(req: Request) {
   }
   await reintentarFotos(token);
   await reintentarNotas(token);
+  await reintentarAvisos(token);
   return responder({ ok: true, copiados, errores });
 }
 
@@ -723,6 +802,7 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === "abrir") return await abrir(req, cuerpo);
     if (cuerpo.accion === "sincronizar") return await sincronizar(req, cuerpo);
     if (cuerpo.accion === "sincronizar_todo") return await sincronizarTodo(req);
+    if (cuerpo.accion === "linea_base") return await avisoLineaBase(req, cuerpo);
     return responder({ error: "ACCION" }, 400);
   } catch (e) {
     console.error(e);

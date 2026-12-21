@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/style.css" />
-  <link rel="stylesheet" href="profe.css?v=2026122103" />
+  <link rel="stylesheet" href="profe.css?v=2026122104" />
 </head>
 <body class="pd">
   <header class="pd-top">
@@ -57,15 +57,17 @@
     <section id="v-nino" hidden>
       <button class="pd-volver" id="btn-volver">← <span id="n-nombre">Estudiante</span></button>
 
-      <article class="pd-hero">
+      <article class="pd-hero" id="pd-hero">
+        <span id="h-chip" class="pd-lb-chip" hidden>Línea base</span>
         <h2 id="h-titulo">Clase de hoy</h2>
         <p id="h-sub"></p>
         <div id="h-archivos" class="pd-archivos"></div>
+        <ol id="h-sesiones" class="pd-sesiones" hidden></ol>
         <button id="btn-buscar" class="pd-link pd-link-claro">Buscar clases nuevas en el Drive</button>
       </article>
 
       <div class="pd-foto">
-        <h3 class="pd-rep-titulo">Reporte de la clase</h3>
+        <h3 class="pd-rep-titulo" id="rep-titulo">Reporte de la clase</h3>
         <p class="pd-suave pd-rep-ayuda">Toma todas las fotos de las hojas (una por una) y, si quieres, graba una nota de voz. Nada se envía hasta que toques <b>Enviar reporte</b>.</p>
         <label class="pd-boton-foto">
           <input type="file" id="in-foto" accept="image/*" capture="environment" hidden />
@@ -98,9 +100,16 @@
           </div>
         </div>
         <p class="pd-suave" id="f-nota">Llega sola a la carpeta del buzón. Sin entrar a Drive.</p>
-        <p class="pd-suave pd-num">Es el registro de la clase <input type="number" id="f-numero" min="1" max="999" inputmode="numeric" /></p>
+        <p class="pd-suave pd-num"><span id="t-numero">Es el registro de la clase</span> <input type="number" id="f-numero" min="1" max="999" inputmode="numeric" /></p>
         <p id="m-foto" class="pd-aviso" role="status"></p>
       </div>
+
+      <article class="pd-card pd-lb-fin" id="lb-card" hidden>
+        <h3 id="lb-titulo">¿Fue la última sesión?</h3>
+        <p class="pd-suave" id="lb-texto">Avísale a administración. Ellos revisan el informe, hablan con la familia y abren las clases.</p>
+        <button type="button" id="btn-terminar" class="pd-boton pd-boton-grande">Terminé la línea base</button>
+        <p id="m-lb" class="pd-aviso" role="status"></p>
+      </article>
 
       <article class="pd-card">
         <h3 id="c-titulo">El ciclo</h3>
@@ -135,6 +144,6 @@
 
   <script src="../reservas/config.js"></script>
   <script src="../mi-gimnasio/sesion.js"></script>
-  <script src="profe.js?v=2026122103"></script>
+  <script src="profe.js?v=2026122104"></script>
 </body>
 </html>

@@ -10,7 +10,25 @@
 
 Object.assign(MG_ERRORES, {
   CARPETA_INVALIDA: "Ese enlace no parece de una carpeta de Drive. Ábrela en Drive y copia la dirección del navegador.",
+  LINEA_BASE_NO_EN_CURSO: "Esa línea base ya no está en curso. Recarga la página.",
+  LINEA_BASE_SIN_TERMINAR: "Primero hay que terminar la línea base (lo toca el profe, o tú con \"Terminarla por el profe\").",
+  SESIONES_INVALIDAS: "El número de sesiones debe estar entre 1 y 20.",
+  SIN_CARPETA_LINEA_BASE: "Primero une su carpeta Línea base de Drive (arriba) y guarda las carpetas.",
+  SIN_CARPETAS: "Primero guarda las carpetas Buzón y Clases.",
 });
+
+// Deja en el buzón de Drive el aviso de la línea base para la tarea de cada hora (función `clases`).
+// Si falla, la función lo reintenta sola cada 15 minutos: aquí no hace falta insistir.
+async function cpAvisarDrive(estudianteId) {
+  const llamar = () => fetch(`${MG_CONFIG.supabaseUrl}/functions/v1/clases`, {
+    method: "POST",
+    headers: { apikey: MG_CONFIG.supabaseAnonKey, Authorization: `Bearer ${mgSesion?.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ accion: "linea_base", estudiante: estudianteId }),
+  }).catch(() => null);
+  let r = await llamar();
+  if (r?.status === 401 && (await mgRenovar())) r = await llamar();
+  return Boolean(r?.ok && (await r.json().catch(() => ({})))?.aviso);
+}
 
 // Saca el id de un enlace de carpeta de Drive (o deja el texto si ya es un id).
 function cpIdDeCarpeta(texto) {
@@ -51,11 +69,97 @@ function cpCampo(etiqueta, valor) {
 
 let cpDatos = null;
 
+function cpFecha(iso) {
+  return iso ? new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: MG_ZONA }) : "";
+}
+
+function cpBoton(texto, clase, accion) {
+  const b = mgCrear("button", clase, texto);
+  b.type = "button";
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await accion(); } catch (err) { cpAviso(err.message); } finally { b.disabled = false; }
+  });
+  return b;
+}
+
+// Línea base (migración 037): ponerla, terminarla por el profe, aprobar el plan y elegir el profe del ciclo.
+function cpLineaBase(e, l, docentes) {
+  const caja = mgCrear("div", "cp-lb");
+  caja.append(mgCrear("h3", null, "Línea base"));
+  if (!l) {
+    caja.append(mgCrear("p", "mg-suave", "Está en el ciclo de clases. Si apenas empieza, ponlo en línea base: su profe verá las sesiones en vez de clases, y lo que suba llega directo a su carpeta Línea base."));
+    const fila = mgCrear("div", "cp-lb-fila");
+    const sel = mgCrear("select");
+    for (let i = 1; i <= 8; i++) { const o = mgCrear("option", null, `${i} ${i === 1 ? "sesión" : "sesiones"}`); o.value = i; sel.append(o); }
+    sel.value = "4";
+    fila.append(sel, cpBoton("Poner en línea base", "mg-boton mg-boton-chico", async () => {
+      await mgRpc("adm_linea_base", { p_estudiante: e.id, p_activa: true, p_sesiones: Number(sel.value) });
+      cpAviso(`✓ ${e.nombre} quedó en línea base (${sel.value} sesiones).`, true);
+      cargarCarpetas(true);
+    }));
+    caja.append(fila);
+    return caja;
+  }
+  const con = l.con_reporte ?? [];
+  const reportes = `Sesiones con reporte: ${con.length ? con.join(", ") : "ninguna todavía"} de ${l.sesiones}.`;
+  if (l.estado === "en_curso") {
+    caja.append(mgCrear("p", null, `En curso desde el ${cpFecha(l.creada_en)}. ${reportes}`));
+    const fila = mgCrear("div", "cp-lb-fila");
+    fila.append(
+      cpBoton("Terminarla por el profe", "mg-boton mg-boton-chico", async () => {
+        if (!window.confirm(`¿Terminar la línea base de ${e.nombre}? La tarea prepara el informe para la familia y el plan.`)) return;
+        await mgRpc("pd_linea_base_terminar", { p_estudiante: e.id });
+        const avisado = await cpAvisarDrive(e.id);
+        cpAviso(`✓ Línea base de ${e.nombre} terminada.${avisado ? "" : " El aviso al Drive se reintenta solo en unos minutos."}`, true);
+        cargarCarpetas(true);
+      }),
+      cpBoton("Quitar línea base", "mg-link", async () => {
+        if (!window.confirm(`¿Quitar la línea base de ${e.nombre}? Queda en el ciclo de clases de siempre.`)) return;
+        await mgRpc("adm_linea_base", { p_estudiante: e.id, p_activa: false });
+        cpAviso(`Se quitó la línea base de ${e.nombre}.`, true);
+        cargarCarpetas(true);
+      }));
+    caja.append(fila);
+    return caja;
+  }
+  if (l.estado === "terminada") {
+    caja.classList.add("cp-lb-lista");
+    caja.append(
+      mgCrear("p", null, `${l.terminada_por ?? "El profe"} la terminó el ${cpFecha(l.terminada_en)}. ${reportes}`),
+      mgCrear("p", "mg-suave", "En la próxima revisión de la hora, la tarea deja en Drive los borradores del informe para la familia (carpeta Informes) y del plan (carpeta Línea base), y te avisa. Revísalos y corrígelos allí. El informe lo envían ustedes: el profe no lo manda."));
+    if (l.aviso_pendiente) caja.append(mgCrear("p", "mg-suave", `⏳ El aviso al Drive todavía no sale${l.aviso_error ? ` (${l.aviso_error})` : ""}. Se reintenta solo cada 15 minutos.`));
+    const fila = mgCrear("div", "cp-lb-fila");
+    const sel = mgCrear("select");
+    sel.append(Object.assign(mgCrear("option", null, "Elige el profe de las clases…"), { value: "" }));
+    for (const d of docentes) { const o = mgCrear("option", null, d.nombre); o.value = d.user_id; sel.append(o); }
+    if (e.docentes.length === 1) sel.value = e.docentes[0];
+    fila.append(sel, cpBoton("Aprobar plan y empezar clases", "mg-boton mg-boton-chico cp-lb-aprobar", async () => {
+      if (!sel.value) throw new Error("Elige primero el profe que seguirá con las clases.");
+      if (!window.confirm(`¿Ya revisaste el plan de ${e.nombre}? Con esto la tarea prepara la Clase 1 y ${sel.selectedOptions[0].textContent} queda como su profe.`)) return;
+      await mgRpc("adm_linea_base_aprobar", { p_estudiante: e.id, p_docente: sel.value });
+      const avisado = await cpAvisarDrive(e.id);
+      cpAviso(`✓ Plan de ${e.nombre} aprobado. La Clase 1 aparece en el panel de su profe después de la próxima revisión.${avisado ? "" : " El aviso al Drive se reintenta solo en unos minutos."}`, true);
+      cargarCarpetas(true);
+    }));
+    caja.append(fila);
+    return caja;
+  }
+  caja.append(mgCrear("p", "mg-suave", `Plan aprobado el ${cpFecha(l.aprobada_en)}. ${l.aviso_pendiente ? "⏳ El aviso al Drive se reintenta solo." : "Ya está en el ciclo de clases."}`));
+  return caja;
+}
+
 // Con `recargar` no borra el mensaje de lo que se acaba de guardar.
 async function cargarCarpetas(recargar = false) {
   if (!recargar) cpAviso("Cargando…");
-  try { cpDatos = await mgRpc("adm_pd_resumen"); if (!recargar) cpAviso(""); }
-  catch (e) { cpAviso(e.message); return; }
+  try {
+    const [resumen, lineas] = await Promise.all([
+      mgRpc("adm_pd_resumen"),
+      mgRpc("adm_lineas_base").catch(() => []), // sin la migración 037: nadie en línea base
+    ]);
+    cpDatos = { ...resumen, lineas: Object.fromEntries(lineas.map((l) => [l.estudiante_id, l])) };
+    if (!recargar) cpAviso("");
+  } catch (e) { cpAviso(e.message); return; }
   pintarCarpetas();
 }
 
@@ -90,12 +194,18 @@ function pintarCarpetas() {
 
     const [lb, ib] = cpCampo("Carpeta Buzón (donde llegan las fotos del registro)", e.carpeta_buzon);
     const [lc, ic] = cpCampo("Carpeta Clases (donde la tarea deja las clases y Para casa)", e.carpeta_clases);
+    const [ll, il] = cpCampo("Carpeta Línea base (ahí llega directo lo que sube el profe durante la línea base)", e.carpeta_linea_base);
     const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
     guardar.type = "button";
     guardar.addEventListener("click", async () => {
       guardar.disabled = true;
       try {
         const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
+        // La tercera (migración 037) solo se guarda si cambió, así la página sirve aunque falte la 037.
+        const lbNueva = cpIdDeCarpeta(il.value);
+        if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
+          await mgRpc("adm_pd_drive_linea_base", { p_estudiante: e.id, p_carpeta: lbNueva });
+        }
         cpAviso(quedaron ? `✓ Carpetas de ${e.nombre} guardadas.` : `Se quitaron las carpetas de ${e.nombre}.`, true);
         cargarCarpetas(true);
       } catch (err) { cpAviso(err.message); }
@@ -120,7 +230,11 @@ function pintarCarpetas() {
       profes.append(l);
     }
 
-    card.append(cab, lb, lc, guardar, profes);
+    const linea = cpLineaBase(e, datos.lineas?.[e.id], datos.docentes ?? []);
+    if (datos.lineas?.[e.id] && datos.lineas[e.id].estado !== "aprobada") {
+      tags.prepend(mgCrear("span", "mg-etiqueta lb", "Línea base"));
+    }
+    card.append(cab, lb, lc, ll, guardar, profes, linea);
     caja.append(card);
   }
 

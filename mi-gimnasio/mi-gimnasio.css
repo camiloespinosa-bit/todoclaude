@@ -345,3 +345,13 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .casa-nodo.casa-falta { background: #FFF3E0; }
 .casa-nodo.siguiente { background: #fff; border: 2px dashed var(--linea); }
 .casa-domina { font-size: .85rem; color: var(--gris); margin-left: 4px; }
+
+/* Línea base en Carpetas y profes (migración 037) */
+.mg-etiqueta.lb { background: var(--tint-azul); color: var(--turquesa-profundo, #3B7986); }
+.cp-lb { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid #eef1f6; }
+.cp-lb h3 { margin: 0; font-size: 1rem; color: var(--azul); }
+.cp-lb p { margin: 0; }
+.cp-lb-lista { background: #F1F8E9; border-radius: 12px; padding: 10px 12px; border-top: 0; }
+.cp-lb-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cp-lb-fila select { padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; }
+.cp-lb .cp-lb-aprobar { background: var(--verde-profundo, #5E9433); }
