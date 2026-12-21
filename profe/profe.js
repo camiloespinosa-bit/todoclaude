@@ -231,6 +231,17 @@ function filaObjetivo(o) {
   return f;
 }
 
+// "Ciclo2_Sesion2_Emilia_Materiales" → "Ciclo 2 · Sesión 2 · Emilia · Materiales", para que se lea
+// y quepa en el celular. Solo cambia cómo se ve: el nombre en Drive sigue igual.
+function tituloLegible(titulo) {
+  return String(titulo ?? "")
+    .replace(/_+/g, " · ")
+    .replace(/\b(ciclo|sesi[oó]n|clase)(\d)/gi, (_, p, n) => `${p} ${n}`)
+    .replace(/\bsesion\b/gi, (m) => (m[0] === "S" ? "Sesión" : "sesión"))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function pintarNino() {
   const n = actual;
   $("n-nombre").textContent = n.nombre;
@@ -256,7 +267,7 @@ function pintarNino() {
   for (const c of n.clases.filter((c) => c.numero === ultima)) {
     const b = mgCrear("button", "pd-archivo");
     const texto = mgCrear("span");
-    texto.append(document.createTextNode(c.titulo), mgCrear("small", "", "Abrir PDF"));
+    texto.append(document.createTextNode(tituloLegible(c.titulo)), mgCrear("small", "", "Abrir PDF"));
     b.append(mgCrear("span", "", icono(c.titulo)), texto);
     b.onclick = () => abrirArchivo("clase", c.id);
     archivos.append(b);
@@ -266,7 +277,7 @@ function pintarNino() {
   for (const c of anteriores) {
     const b = mgCrear("button", "pd-archivo");
     const texto = mgCrear("span");
-    texto.append(document.createTextNode(c.titulo), mgCrear("small", "", "Clase anterior"));
+    texto.append(document.createTextNode(tituloLegible(c.titulo)), mgCrear("small", "", "Clase anterior"));
     b.append(mgCrear("span", "", "🗂️"), texto);
     b.onclick = () => abrirArchivo("clase", c.id);
     archivos.append(b);
