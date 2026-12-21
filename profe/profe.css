@@ -39,10 +39,11 @@ body.pd .pd-link-claro { color: #fff; opacity: .85; font-size: .85rem; padding: 
 .pd-hero { background: linear-gradient(120deg, var(--azul) 0%, var(--azul-vivo) 55%, var(--turquesa) 100%); color: #fff; border-radius: 22px; padding: 24px; }
 .pd-hero h2 { margin: 0; font-size: 1.6rem; }
 body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
-.pd-archivos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+.pd-archivos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin-top: 18px; }
 .pd-archivo { display: flex; align-items: center; gap: 12px; background: #fff; color: var(--texto); border: 0; border-radius: 14px; padding: 14px 16px;
   font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.pd-archivo span:first-child { font-size: 1.5rem; }
+.pd-archivo span:first-child { font-size: 1.5rem; flex: none; }
+.pd-archivo > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .pd-archivo small { display: block; font-weight: 400; color: var(--texto-suave); }
 .pd-foto { margin: 20px 0; border: 2px dashed #F5B26B; border-radius: 22px; padding: 24px; text-align: center; background: #fff; }
 .pd-boton-foto { display: inline-block; background: linear-gradient(180deg, #FF9A2E, var(--naranja)); color: #fff; font-weight: 800; font-size: 1.25rem;
