@@ -462,7 +462,7 @@ async function enviarReporte() {
   const numero = Number($("f-numero").value) || null;
   const boton = $("rep-enviar");
   boton.disabled = true;
-  document.querySelector(".pd-boton-foto").classList.add("ocupado");
+  document.querySelectorAll(".pd-boton-foto, .pd-boton-galeria").forEach(b => b.classList.add("ocupado"));
   const total = reporte.enviadas + reporte.fotos.length;
   let enDrive = true;
   let transcrita = null;
@@ -509,7 +509,7 @@ async function enviarReporte() {
     aviso("m-foto", `${e.message} Lo que falta sigue aquí: toca Enviar reporte otra vez.`);
   } finally {
     boton.disabled = false;
-    document.querySelector(".pd-boton-foto").classList.remove("ocupado");
+    document.querySelectorAll(".pd-boton-foto, .pd-boton-galeria").forEach(b => b.classList.remove("ocupado"));
   }
 }
 
