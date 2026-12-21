@@ -65,9 +65,15 @@
       </article>
 
       <div class="pd-foto">
+        <h3 class="pd-rep-titulo">Reporte de la clase</h3>
+        <p class="pd-suave pd-rep-ayuda">Toma todas las fotos de las hojas (una por una) y, si quieres, graba una nota de voz. Nada se envía hasta que toques <b>Enviar reporte</b>.</p>
         <label class="pd-boton-foto">
           <input type="file" id="in-foto" accept="image/*" capture="environment" hidden />
-          📷 Tomar foto del registro
+          📷 <span id="t-foto">Tomar foto de una hoja</span>
+        </label>
+        <label class="pd-link pd-galeria">
+          <input type="file" id="in-galeria" accept="image/*" multiple hidden />
+          o elegir varias fotos de la galería
         </label>
         <button type="button" id="btn-voz" class="pd-boton-voz">🎙️ Grabar nota de voz</button>
         <!-- Grabación en curso / lista para enviar -->
@@ -76,13 +82,22 @@
           <audio id="voz-audio" controls hidden></audio>
           <div class="pd-voz-botones">
             <button type="button" id="voz-detener" class="pd-boton">■ Detener</button>
-            <button type="button" id="voz-enviar" class="pd-boton" hidden>Enviar nota</button>
+            <button type="button" id="voz-enviar" class="pd-boton" hidden>Agregar al reporte</button>
             <button type="button" id="voz-borrar" class="pd-link">Borrar</button>
           </div>
         </div>
         <input type="file" id="in-voz" accept="audio/*" capture hidden />
+        <!-- Lo que va en el reporte, antes de enviarlo -->
+        <div id="reporte" class="pd-reporte" hidden>
+          <p class="pd-rep-cuenta" id="rep-cuenta"></p>
+          <div id="rep-fotos" class="pd-rep-fotos"></div>
+          <p id="rep-nota" class="pd-rep-nota" hidden></p>
+          <div class="pd-voz-botones">
+            <button type="button" id="rep-enviar" class="pd-boton pd-boton-grande">Enviar reporte</button>
+            <button type="button" id="rep-vaciar" class="pd-link">Vaciar</button>
+          </div>
+        </div>
         <p class="pd-suave" id="f-nota">Llega sola a la carpeta del buzón. Sin entrar a Drive.</p>
-        <p class="pd-suave">La nota de voz se transcribe sola y se usa para preparar la clase siguiente.</p>
         <p class="pd-suave pd-num">Es el registro de la clase <input type="number" id="f-numero" min="1" max="999" inputmode="numeric" /></p>
         <p id="m-foto" class="pd-aviso" role="status"></p>
       </div>

@@ -99,3 +99,21 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-obj-estado.proceso[aria-pressed="true"] { background: var(--naranja); }
 .pd-obj-estado.aun_no[aria-pressed="true"] { background: var(--azul); }
 .pd-obj-clase { margin: 14px 0 0; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+
+/* Reporte de la clase: varias fotos y la nota de voz, enviados juntos */
+.pd-rep-titulo { margin: 0 0 4px; color: var(--azul); }
+.pd-rep-ayuda { margin: 0 auto 14px; max-width: 460px; }
+.pd-galeria { display: block; margin: 8px auto 0; font-size: .95rem; text-decoration: underline; }
+.pd-reporte { margin: 16px auto 0; max-width: 520px; padding: 14px; border-radius: 16px; background: #FFF4E5; display: grid; gap: 10px; justify-items: center; }
+.pd-reporte[hidden] { display: none; }
+.pd-rep-cuenta { margin: 0; font-weight: 700; }
+.pd-rep-fotos { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pd-rep-foto { position: relative; margin: 0; width: 88px; }
+.pd-rep-foto img { width: 88px; height: 112px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); display: block; }
+.pd-rep-foto figcaption { font-size: .78rem; color: var(--texto-suave); text-align: center; margin-top: 2px; }
+.pd-rep-quitar { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: #e53935; color: #fff;
+  font: inherit; font-weight: 800; line-height: 1; cursor: pointer; }
+.pd-rep-nota { margin: 0; }
+.pd-rep-nota[hidden] { display: none; }
+.pd-boton-grande { font-size: 1.1rem; padding: 14px 28px; }
+.pd-boton:disabled { opacity: .6; pointer-events: none; }
