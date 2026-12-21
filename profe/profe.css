@@ -135,3 +135,13 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-sesiones li.hecha b { background: #fff; color: var(--turquesa-profundo); border: 0; }
 .pd-sesiones li.hoy b { background: var(--amarillo); color: var(--texto); border: 0; }
 .pd-lb-fin { text-align: center; }
+
+/* Inicio: grupos Línea base y Clases (22 dic 2026) */
+.pd-grupo { margin-top: 26px; }
+.pd-grupo .pd-tarjetas { margin-top: 12px; }
+.pd-grupo-titulo { color: var(--azul); font-size: 1.25rem; margin: 0 0 4px; }
+.pd-grupo-lb { background: var(--tint-azul); border-radius: 22px; padding: 18px; }
+.pd-grupo-lb .pd-grupo-titulo { color: var(--turquesa-profundo); }
+.pd-tarjeta-lb { border: 2px solid var(--turquesa); }
+.pd-tarjeta-accion { display: inline-block; margin-top: 12px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .92rem;
+  background: linear-gradient(150deg, var(--turquesa) 0%, var(--turquesa-profundo) 100%); color: #fff; }

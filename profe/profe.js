@@ -142,7 +142,7 @@ function estadoDe(n) {
     if (lb.estado === "terminada") return ["espera", "Línea base terminada · la revisa administración"];
     return ["espera", "⏳ Clase 1 se está preparando"];
   }
-  if (!clase) return ["gris", "Aún no hay clases en el panel"];
+  if (!clase) return ["gris", "Aún no empieza · lo pone en marcha administración"];
   if (foto && foto.numero >= clase) return ["espera", `⏳ Clase ${clase + 1} se está preparando`];
   return ["lista", `✓ Clase ${clase} lista`];
 }
@@ -170,14 +170,46 @@ async function cargarLista() {
       : "Todavía no tienes niños asignados. Administración te los asigna."));
     return caja.append(v);
   }
-  for (const n of ninos) {
-    const t = mgCrear("button", "pd-tarjeta");
-    const [clase, texto] = estadoDe(n);
-    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase && !enLineaBase(lineas[n.id], true) ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
-    t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
-    t.onclick = () => abrirNino(n.id);
-    caja.append(t);
+  const enLb = ninos.filter((n) => enLineaBase(lineas[n.id], Boolean(n.ultima_clase)));
+  const enClases = ninos.filter((n) => !enLb.includes(n));
+  if (enLb.length) {
+    const sec = mgCrear("section", "pd-grupo pd-grupo-lb");
+    sec.append(mgCrear("h2", "pd-grupo-titulo", "📋 Línea base"),
+      mgCrear("p", "pd-suave", "Lo que subas aquí va directo a la carpeta Línea base del niño. Todavía no hay clases preparadas."));
+    const lista = mgCrear("div", "pd-tarjetas");
+    for (const n of enLb) lista.append(tarjetaLineaBase(n, lineas[n.id]));
+    sec.append(lista);
+    caja.append(sec);
   }
+  if (enClases.length) {
+    const sec = mgCrear("section", "pd-grupo");
+    if (enLb.length) sec.append(mgCrear("h2", "pd-grupo-titulo", "📚 Clases"));
+    const lista = mgCrear("div", "pd-tarjetas");
+    for (const n of enClases) {
+      const t = mgCrear("button", "pd-tarjeta");
+      const [clase, texto] = estadoDe(n);
+      const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
+      t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
+      t.onclick = () => abrirNino(n.id);
+      lista.append(t);
+    }
+    sec.append(lista);
+    caja.append(sec);
+  }
+}
+
+// Tarjeta de un niño en línea base: botón directo al reporte de la sesión de hoy.
+function tarjetaLineaBase(n, lb) {
+  const t = mgCrear("button", "pd-tarjeta pd-tarjeta-lb");
+  const hechas = (lb.con_reporte ?? []).filter((x) => x <= lb.sesiones);
+  const hoy = Math.min(lb.sesiones, Math.max(0, ...hechas) + 1);
+  const [clase, texto] = estadoDe(n);
+  const sub = lb.estado === "en_curso" ? `Sesión ${hoy} de ${lb.sesiones}` : MG_PROGRAMAS[n.programa] ?? "Programa";
+  t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub));
+  if (lb.estado === "en_curso") t.append(mgCrear("span", "pd-tarjeta-accion", "Subir reporte de línea base →"));
+  else t.append(mgCrear("span", `pd-estado ${clase}`, texto));
+  t.onclick = () => abrirNino(n.id);
+  return t;
 }
 
 // ---------- Un estudiante ----------
@@ -375,9 +407,10 @@ function pintarNino() {
       ? `La clase ${ultima + 1} se prepara con tu foto en la próxima revisión del día.`
       : ultima > 1 ? `Preparada a partir de la foto de la clase ${ultima - 1}.` : "Lista para dar.";
   } else {
-    $("h-titulo").textContent = "Todavía no hay clases aquí";
+    $("h-titulo").textContent = "Aún no empieza";
+    $("btn-buscar").hidden = true;
     $("h-sub").textContent = n.con_drive
-      ? "Cuando se prepare la próxima clase aparecerá aquí sola."
+      ? "Primero va la línea base: la activa administración al pegar su carpeta Línea base. Después llegan aquí las clases solas."
       : "Faltan las carpetas de Drive de este niño (las pone administración).";
   }
 

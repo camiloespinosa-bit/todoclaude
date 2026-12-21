@@ -203,10 +203,14 @@ function pintarCarpetas() {
         const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
         // La tercera (migración 037) solo se guarda si cambió, así la página sirve aunque falte la 037.
         const lbNueva = cpIdDeCarpeta(il.value);
+        let entro = false;
         if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
-          await mgRpc("adm_pd_drive_linea_base", { p_estudiante: e.id, p_carpeta: lbNueva });
+          const r = await mgRpc("adm_pd_drive_linea_base", { p_estudiante: e.id, p_carpeta: lbNueva });
+          entro = Boolean(r?.entro_linea_base);
         }
-        cpAviso(quedaron ? `✓ Carpetas de ${e.nombre} guardadas.` : `Se quitaron las carpetas de ${e.nombre}.`, true);
+        cpAviso(!quedaron ? `Se quitaron las carpetas de ${e.nombre}.`
+          : entro ? `✓ Carpetas de ${e.nombre} guardadas. Como aún no tiene clases, quedó en línea base (4 sesiones). Su profe ya lo ve así.`
+          : `✓ Carpetas de ${e.nombre} guardadas.`, true);
         cargarCarpetas(true);
       } catch (err) { cpAviso(err.message); }
       finally { guardar.disabled = false; }
