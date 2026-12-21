@@ -365,6 +365,8 @@ function abrirProfe(r) {
   const sel = $("pf-docente");
   sel.replaceChildren(new Option("Elige el profe", ""));
   for (const d of docentes) sel.append(new Option(d.nombre || "Sin nombre", d.user_id));
+  $("pf-buzon").value = "";
+  $("pf-clases").value = "";
   $("d-profe").showModal();
 }
 
@@ -375,10 +377,16 @@ $("f-profe").addEventListener("submit", async (ev) => {
   if (!docente) { $("m-profe").textContent = "Elige un profe."; return; }
   ev.submitter.disabled = true;
   try {
+    // Carpetas de Drive (opcionales aquí): se guardan primero para no asignar si el enlace está mal.
+    const conCarpetas = ($("pf-buzon").value.trim() || $("pf-clases").value.trim())
+      ? await cpGuardarCarpetas(registroProfe.id, $("pf-buzon").value, $("pf-clases").value)
+      : false;
     await mgRpc("adm_pd_asignar", { p_docente: docente, p_estudiante: registroProfe.id, p_asignar: true });
     await mgRpc("adm_registro_revisado", { p_estudiante: registroProfe.id });
     $("d-profe").close();
-    $("m-nuevos").textContent = `${registroProfe.nombre} ya está en el panel de su profe.`;
+    $("m-nuevos").textContent = conCarpetas
+      ? `${registroProfe.nombre} ya está en el panel de su profe, con sus carpetas.`
+      : `${registroProfe.nombre} ya está en el panel de su profe. Falta unir sus carpetas en Carpetas y profes.`;
     cargarNuevos();
     cargarFichas();
   } catch (e) { $("m-profe").textContent = e.message; }
@@ -451,6 +459,8 @@ for (const b of document.querySelectorAll(".mg-pestanas button")) {
     $("p-agenda").hidden = b.dataset.p !== "agenda";
     $("p-cuentas").hidden = b.dataset.p !== "cuentas";
     $("p-reservas").hidden = b.dataset.p !== "reservas";
+    $("p-carpetas").hidden = b.dataset.p !== "carpetas";
+    if (b.dataset.p === "carpetas") cargarCarpetas();
     if (b.dataset.p === "reservas") abrirReservas();
     if (b.dataset.p === "cuentas") { cargarCuentas(); cargarPi(); }
   });
