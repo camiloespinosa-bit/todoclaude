@@ -375,6 +375,8 @@ $("f-profe").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const docente = $("pf-docente").value;
   if (!docente) { $("m-profe").textContent = "Elige un profe."; return; }
+  const repetida = cpRepetida(registroProfe.id, { "Buzón": $("pf-buzon").value, "Clases": $("pf-clases").value });
+  if (repetida) { $("m-profe").textContent = repetida; return; }
   ev.submitter.disabled = true;
   try {
     // Carpetas de Drive (opcionales aquí): se guardan primero para no asignar si el enlace está mal.
