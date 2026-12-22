@@ -110,13 +110,17 @@ function pintarSesion(s, dia) {
 function pintarAsistente(a, pasada) {
   const f = mgCrear("div", "mg-fila");
   const nom = mgCrear("div", "mg-fila-nombre");
-  nom.append(mgCrear("strong", null, a.nombre + (a.personas > 1 ? ` (+${a.personas - 1})` : "")));
-  const det = [a.codigo ? `Ficha ${a.codigo}` : null, MG_NIVELES[a.nivel], a.programa, a.telefono].filter(Boolean).join(" · ");
+  // A nombre del niño cuando la reserva está unida a su ficha (043); quién reservó va en el detalle.
+  nom.append(mgCrear("strong", null, (a.nino || a.nombre) + (a.personas > 1 ? ` (+${a.personas - 1})` : "")));
+  const det = [a.nino && a.nino !== a.nombre ? `Reservó ${a.nombre}` : null, a.codigo ? `Ficha ${a.codigo}` : null,
+    MG_NIVELES[a.nivel], a.programa, a.telefono].filter(Boolean).join(" · ");
   if (det) nom.append(mgCrear("div", "mg-meta", det));
   f.append(nom);
+  if (a.activo === false) f.append(mgCrear("span", "mg-etiqueta", "Desactivado"));
 
   if (!a.estudiante_id) {
-    if (rol === "admin") f.append(selectorFicha(a));
+    if (rol === "admin" && (a.opciones ?? []).length > 1) f.append(botonesHijo(a));
+    else if (rol === "admin") f.append(selectorFicha(a));
     else f.append(mgCrear("span", "mg-etiqueta falta", "Sin ficha"));
   }
 
@@ -143,6 +147,26 @@ function pintarAsistente(a, pasada) {
     }
   }
   return f;
+}
+
+// La familia tiene varios hijos y no se supo de cuál es la reserva: un botón por hijo. Une también
+// las demás reservas con el mismo nombre y teléfono (clases fijas), como "Unir con ficha".
+function botonesHijo(a) {
+  const cont = mgCrear("div", "mg-grupo-botones");
+  cont.append(mgCrear("span", "mg-etiqueta falta", "¿Cuál hijo?"));
+  for (const o of a.opciones) {
+    const b = mgCrear("button", "mg-boton mg-boton-chico mg-boton-borde", `Es de ${o.nombre}`);
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      try {
+        const r = await mgRpc("adm_reserva_estudiante", { p_reserva: a.id, p_estudiante: o.id, p_iguales: true });
+        $("m-agenda").textContent = `Listo: ${r.unidas} reserva(s) unidas.`;
+        cargarAgenda();
+      } catch (e) { alertar(e.message); }
+    });
+    cont.append(b);
+  }
+  return cont;
 }
 
 function selectorFicha(a) {
