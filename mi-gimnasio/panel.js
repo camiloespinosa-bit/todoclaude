@@ -247,7 +247,7 @@ $("f-cuenta").addEventListener("submit", async (ev) => {
     await mgRpc("adm_cuenta_guardar", { p_correo: $("c-correo").value, p_rol: $("c-rol").value, p_nombre: $("c-nombre").value, p_activa: true });
     $("m-cuentas").textContent = "Cuenta guardada.";
     ev.target.reset();
-    cargarCuentas(); cargarDocentes();
+    cargarCuentas(); cargarDocentes(); cargarPersonas();
   } catch (e) { $("m-cuentas").textContent = e.message; }
 });
 
@@ -265,6 +265,7 @@ $("f-ficha").addEventListener("submit", async (ev) => {
     await cargarFichas();
     cargarPi();
     cargarAgenda();
+    cargarPersonas();
   } catch (e) { $("m-cuentas").textContent = e.message; }
 });
 
@@ -459,7 +460,7 @@ for (const b of document.querySelectorAll(".mg-pestanas button")) {
     $("p-carpetas").hidden = b.dataset.p !== "carpetas";
     if (b.dataset.p === "carpetas") cargarCarpetas();
     if (b.dataset.p === "reservas") abrirReservas();
-    if (b.dataset.p === "cuentas") { cargarCuentas(); cargarPi(); }
+    if (b.dataset.p === "cuentas") { cargarPersonas(); cargarCuentas(); cargarPi(); }
   });
 }
 
