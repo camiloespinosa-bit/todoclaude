@@ -128,6 +128,7 @@ async function cpNombres(...pares) {
 }
 
 let cpDatos = null;
+let cpTrasCargar = "";   // aviso para mostrar cuando termine de cargar (lo usa "Elegir profe")
 
 function cpFecha(iso) {
   return iso ? new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: MG_ZONA }) : "";
@@ -222,7 +223,8 @@ async function cargarCarpetas(recargar = false) {
       mgRpc("adm_lineas_base").catch(() => []), // sin la migración 037: nadie en línea base
     ]);
     cpDatos = { ...resumen, lineas: Object.fromEntries(lineas.map((l) => [l.estudiante_id, l])) };
-    if (!recargar) cpAviso("");
+    if (!recargar) cpAviso(cpTrasCargar);
+    cpTrasCargar = "";
   } catch (e) { cpAviso(e.message); return; }
   pintarCarpetas();
 }
@@ -260,6 +262,17 @@ function pintarCarpetas() {
     const [lb, ib] = cpCampo("Carpeta Buzón (donde llegan las fotos del registro)", e.carpeta_buzon);
     const [lc, ic] = cpCampo("Carpeta Clases (donde la tarea deja las clases y Para casa)", e.carpeta_clases);
     const [ll, il] = cpCampo("Carpeta Línea base (ahí llega directo lo que sube el profe durante la línea base)", e.carpeta_linea_base);
+    // Niño sin clases ni línea base: al pegar su carpeta Línea base, ¿empieza la línea base o ya la hizo?
+    let etapa = null;
+    let campoEtapa = "";
+    if (!datos.lineas?.[e.id] && !Number(e.clases)) {
+      const le = mgCrear("label", "cp-campo");
+      le.append(mgCrear("span", null, "Al guardar la carpeta Línea base"));
+      etapa = mgCrear("select");
+      etapa.append(new Option("Empieza su línea base (4 sesiones)", "si"), new Option("Ya hizo su línea base: va directo a clases", "no"));
+      le.append(etapa);
+      campoEtapa = le;
+    }
     const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
     guardar.type = "button";
     guardar.addEventListener("click", async () => {
@@ -272,7 +285,9 @@ function pintarCarpetas() {
         const lbNueva = cpIdDeCarpeta(il.value);
         let entro = false;
         if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
-          const r = await mgRpc("adm_pd_drive_linea_base", { p_estudiante: e.id, p_carpeta: lbNueva });
+          const args = { p_estudiante: e.id, p_carpeta: lbNueva };
+          if (etapa?.value === "no") args.p_entrar = false;   // requiere la migración 041
+          const r = await mgRpc("adm_pd_drive_linea_base", args);
           entro = Boolean(r?.entro_linea_base);
         }
         cpAviso(!quedaron ? `Se quitaron las carpetas de ${e.nombre}.`
@@ -305,7 +320,7 @@ function pintarCarpetas() {
     if (datos.lineas?.[e.id] && datos.lineas[e.id].estado !== "aprobada") {
       tags.prepend(mgCrear("span", "mg-etiqueta lb", "Línea base"));
     }
-    card.append(cab, lb, lc, ll, guardar, profes, linea);
+    card.append(cab, lb, lc, ll, campoEtapa, guardar, profes, linea);
     caja.append(card);
   }
 

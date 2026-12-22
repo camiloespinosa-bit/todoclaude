@@ -302,7 +302,7 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cp-cab h2 { margin: 0; }
 .cp-cab .mg-tags { margin: 0 !important; }
 .cp-campo { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--texto); }
-.cp-campo input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; font-weight: 400; }
+.cp-campo input, .cp-campo select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; font-weight: 400; }
 .cp-nino > .mg-boton { justify-self: start; }
 .cp-profes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 8px; border-top: 1px solid #eef1f6; }
 .cp-profe { display: inline-flex; align-items: center; gap: 4px; font-size: .9rem; cursor: pointer; }
@@ -355,6 +355,5 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cp-lb-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cp-lb-fila select { padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; }
 .cp-lb .cp-lb-aprobar { background: var(--verde-profundo, #5E9433); }
-.cp-drive { font-weight: 500; font-size: .82rem; color: var(--verde-profundo, #3d7a1f); min-height: 1em; }
-.cp-drive:empty { display: none; }
+.cp-drive { font-weight: 500; font-size: .82rem; color: var(--verde-profundo, #3d7a1f); min-height: 1.3em; line-height: 1.3; }
 .cp-drive.mal { color: var(--naranja-profundo, #b85600); }
