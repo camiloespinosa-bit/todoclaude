@@ -15,6 +15,7 @@ Object.assign(MG_ERRORES, {
   SESIONES_INVALIDAS: "El número de sesiones debe estar entre 1 y 20.",
   SIN_CARPETA_LINEA_BASE: "Primero une su carpeta Línea base de Drive (arriba) y guarda las carpetas.",
   SIN_CARPETAS: "Primero guarda las carpetas Buzón y Clases.",
+  TIENE_CLASES: "Este niño ya tiene clases en el panel: su línea base ya se hizo.",
 });
 
 // Deja en el buzón de Drive el aviso de la línea base para la tarea de cada hora (función `clases`).
@@ -87,8 +88,12 @@ function cpBoton(texto, clase, accion) {
 function cpLineaBase(e, l, docentes) {
   const caja = mgCrear("div", "cp-lb");
   caja.append(mgCrear("h3", null, "Línea base"));
+  if (!l && Number(e.clases) > 0) {
+    caja.append(mgCrear("p", "mg-suave", `Ya va en el ciclo de clases (${e.clases} ${Number(e.clases) === 1 ? "clase" : "clases"} en el panel). Su línea base ya se hizo.`));
+    return caja;
+  }
   if (!l) {
-    caja.append(mgCrear("p", "mg-suave", "Está en el ciclo de clases. Si apenas empieza, ponlo en línea base: su profe verá las sesiones en vez de clases, y lo que suba llega directo a su carpeta Línea base."));
+    caja.append(mgCrear("p", "mg-suave", "Todavía no tiene clases. Si apenas empieza, ponlo en línea base: su profe verá las sesiones en vez de clases, y lo que suba llega directo a su carpeta Línea base."));
     const fila = mgCrear("div", "cp-lb-fila");
     const sel = mgCrear("select");
     for (let i = 1; i <= 8; i++) { const o = mgCrear("option", null, `${i} ${i === 1 ? "sesión" : "sesiones"}`); o.value = i; sel.append(o); }
