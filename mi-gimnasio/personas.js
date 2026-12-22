@@ -1,4 +1,4 @@
-// Panel administrativo, pestaña "Fichas y cuentas": lista de personas para desactivar, volver a
+// Panel administrativo, pestañas "Familias" y "Equipo" (y desactivar/borrar fichas desde "Niños"): lista de personas para desactivar, volver a
 // activar o borrar definitivamente (migración 042).
 //
 // - Desactivar es lo normal y se puede deshacer: la persona deja de entrar y sale de las listas;
@@ -24,7 +24,7 @@ const PS_FASE = {
 const PS_PROGRAMA = { adultos: "Inglés adultos", fase_cca: "Fase CCA", individualizado: "Programa individualizado", aviacion: "Aviation English" };
 
 let psDatos = { estudiantes: [], cuentas: [], yo: null };
-let psGrupo = "estudiantes";
+let psGrupo = "familias";   // los estudiantes se ven en la pestaña Niños (ninos.js)
 let psAccion = null; // lo que se confirma en la ventana abierta
 
 function psEl(id) { return document.getElementById(id); }
@@ -155,7 +155,7 @@ function psDesactivarEstudiante(e) {
   }
   psAbrirDesactivar(`¿Desactivar a ${e.nombre} (${e.codigo})?`, [
     "No puede entrar a /familias ni reservar.",
-    "Sale de las listas del profe y de Carpetas y profes.",
+    "Sale de las listas del profe y de la pestaña Niños (queda en Inactivos).",
     "Se guarda toda su historia: clases, fotos, línea base.",
     "La puedes activar otra vez cuando quieras.",
   ], opciones, async () => {
@@ -176,7 +176,7 @@ function psDesactivarEstudiante(e) {
 function psDesactivarCuenta(c) {
   const pasa = c.rol === "familia"
     ? ["No puede entrar a /familias ni reservar.", "Las fichas de sus hijos siguen activas (desactívalas aparte si hace falta).", "La puedes activar otra vez cuando quieras."]
-    : ["Ya no entra a /profe ni al panel.", "Sus clases pasadas siguen con su nombre.", "Sus niños quedan sin profe asignado en Carpetas y profes.", "La puedes activar otra vez cuando quieras."];
+    : ["Ya no entra a /profe ni al panel.", "Sus clases pasadas siguen con su nombre.", "Sus niños quedan sin profe asignado (se ve en la ficha de cada niño).", "La puedes activar otra vez cuando quieras."];
   if (c.clases_futuras > 0) {
     pasa.unshift(`Tiene ${c.clases_futuras} clase(s) futuras asignadas: primero cámbiales el profe en la pestaña Clases.`);
   }
@@ -191,8 +191,10 @@ async function psActivar(tipo, x) {
   try {
     if (tipo === "estudiante") await mgRpc("adm_estudiante_activo", { p_estudiante: x.id, p_activo: true });
     else await mgRpc("adm_cuenta_activa", { p_user: x.user_id, p_activa: true });
-    psEl("m-personas").textContent = tipo === "estudiante" ? `La ficha ${x.codigo} está activa otra vez.` : `La cuenta de ${x.nombre || x.correo} está activa otra vez.`;
+    const msj = tipo === "estudiante" ? `La ficha ${x.codigo} está activa otra vez.` : `La cuenta de ${x.nombre || x.correo} está activa otra vez.`;
+    psEl("m-personas").textContent = msj;
     await psRefrescar();
+    if (typeof nnAviso === "function") nnAviso(msj);
   } catch (e) { psEl("m-personas").textContent = e.message; }
 }
 
@@ -285,6 +287,11 @@ async function psRefrescar() {
   if (typeof cargarCuentas === "function") cargarCuentas();
   if (typeof cargarFichas === "function") cargarFichas();
   if (typeof cargarDocentes === "function") cargarDocentes();
+  // En la pestaña Niños: si la ficha abierta se desactivó, vuelve a la lista.
+  if (typeof nnRecargar === "function" && !document.getElementById("p-ninos").hidden) {
+    if (typeof nnCerrarFicha === "function") nnCerrarFicha();
+    await nnRecargar();
+  }
 }
 
 for (const [form, dialogo, aviso] of [["f-desactivar", "d-desactivar", "m-desactivar"], ["f-borrar", "d-borrar", "m-borrar"]]) {
@@ -299,6 +306,7 @@ for (const [form, dialogo, aviso] of [["f-desactivar", "d-desactivar", "m-desact
       psEl(dialogo).close();
       await psRefrescar();
       psEl("m-personas").textContent = mensaje;
+      if (typeof nnAviso === "function" && !document.getElementById("p-ninos").hidden) nnAviso(mensaje);
     } catch (e) {
       psEl(aviso).textContent = e.message;
     } finally {

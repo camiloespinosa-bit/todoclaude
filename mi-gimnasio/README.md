@@ -106,7 +106,7 @@ administración.
 
 ## Desactivar y borrar personas (22 dic 2026)
 
-En `/admin/` > Fichas y cuentas > **Personas** (`personas.js`, migración 042):
+En `/admin/` > **Niños** (fichas: desactivar en la ficha, borrar en Inactivos) y **Familias** / **Equipo** (cuentas) (`personas.js`, migración 042):
 
 - **Desactivar** (lo normal, se puede deshacer): la ficha o la cuenta deja de entrar y sale de las listas; la historia se guarda. Con una ficha se pueden cancelar sus clases reservadas (se actualiza Google Calendar con la función `reservar`) y desactivar las cuentas de familia que se quedan sin otra ficha activa. Un profe con clases futuras asignadas no se puede desactivar hasta cambiarles el profe; al desactivarlo, sus niños quedan sin profe asignado.
 - **Borrar definitivamente**: solo desde Inactivos, escribiendo el código de la ficha o el correo de la cuenta. Lo hace la función `clases` (acciones `borrar_estudiante` y `borrar_cuenta`): la base borra los datos en cascada y anonimiza las reservas pasadas; la función borra los archivos del bucket `clases` y el acceso con Google. Las carpetas de Drive se borran a mano.
@@ -120,3 +120,18 @@ En `/admin/` > Fichas y cuentas > **Personas** (`personas.js`, migración 042):
 - Juegos con los errores propios de cada estudiante.
 - Pagos con Bold: esperan la confirmación de Bold sobre Bre-B y el webhook.
 - Texto de la autorización de la app, aprobado por el abogado.
+
+## Panel administrativo: rediseño (22 dic 2026)
+
+Aprobado por Camilo con la imagen `disenos/panel-admin-propuesta.png` (carpeta del proyecto). Barra
+lateral con íconos (azul profundo, solo colores oficiales y planos) y estas secciones:
+
+- **Inicio** (`inicio.js`): clases de hoy, registros nuevos, sugerencias de los profes y tres números.
+  "Por revisar" (planes de línea base listos y familias sin autorización) se apaga con `IN_POR_REVISAR = false`.
+- **Clases** y **Reservas y horarios**: como antes.
+- **Niños** (`ninos.js`): una tarjeta por niño con su estado y su ficha con carpetas de Drive
+  (antes "Carpetas y profes"), familia y app, profe y línea base, y desactivar. "La familia puede ver
+  la app" se apaga con `NN_APP_VISIBLE = false`.
+- **Familias** y **Equipo**: cuentas, autorizaciones y personas (antes "Fichas y cuentas").
+
+No usa funciones nuevas de la base. Los docentes solo ven Clases.
