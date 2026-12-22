@@ -355,3 +355,6 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cp-lb-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cp-lb-fila select { padding: 8px 10px; border: 1px solid #d9dee8; border-radius: 10px; font: inherit; }
 .cp-lb .cp-lb-aprobar { background: var(--verde-profundo, #5E9433); }
+.cp-drive { font-weight: 500; font-size: .82rem; color: var(--verde-profundo, #3d7a1f); min-height: 1em; }
+.cp-drive:empty { display: none; }
+.cp-drive.mal { color: var(--naranja-profundo, #b85600); }
