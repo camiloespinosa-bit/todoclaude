@@ -365,8 +365,6 @@ function abrirProfe(r) {
   const sel = $("pf-docente");
   sel.replaceChildren(new Option("Elige el profe", ""));
   for (const d of docentes) sel.append(new Option(d.nombre || "Sin nombre", d.user_id));
-  $("pf-buzon").value = "";
-  $("pf-clases").value = "";
   $("d-profe").showModal();
 }
 
@@ -375,22 +373,19 @@ $("f-profe").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const docente = $("pf-docente").value;
   if (!docente) { $("m-profe").textContent = "Elige un profe."; return; }
-  const repetida = cpRepetida(registroProfe.id, { "Buzón": $("pf-buzon").value, "Clases": $("pf-clases").value });
-  if (repetida) { $("m-profe").textContent = repetida; return; }
   ev.submitter.disabled = true;
   try {
-    // Carpetas de Drive (opcionales aquí): se guardan primero para no asignar si el enlace está mal.
-    const conCarpetas = ($("pf-buzon").value.trim() || $("pf-clases").value.trim())
-      ? await cpGuardarCarpetas(registroProfe.id, $("pf-buzon").value, $("pf-clases").value)
-      : false;
     await mgRpc("adm_pd_asignar", { p_docente: docente, p_estudiante: registroProfe.id, p_asignar: true });
     await mgRpc("adm_registro_revisado", { p_estudiante: registroProfe.id });
     $("d-profe").close();
-    $("m-nuevos").textContent = conCarpetas
-      ? `${registroProfe.nombre} ya está en el panel de su profe, con sus carpetas.`
-      : `${registroProfe.nombre} ya está en el panel de su profe. Falta unir sus carpetas en Carpetas y profes.`;
+    $("m-nuevos").textContent = `${registroProfe.nombre} ya está en el panel de su profe.`;
     cargarNuevos();
     cargarFichas();
+    // Las carpetas se ponen solo en Carpetas y profes: lleva a la tarjeta de este niño.
+    $("cp-buscar").value = registroProfe.nombre;
+    cpTrasCargar = `${registroProfe.nombre} ya tiene profe. Ahora pega sus carpetas de Drive aquí abajo y toca Guardar carpetas.`;
+    document.querySelector('.mg-pestanas button[data-p="carpetas"]').click();
+    window.scrollTo(0, 0);
   } catch (e) { $("m-profe").textContent = e.message; }
   finally { ev.submitter.disabled = false; }
 });

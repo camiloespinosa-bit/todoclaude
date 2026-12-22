@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/style.css" />
-  <link rel="stylesheet" href="../mi-gimnasio/mi-gimnasio.css?v=2026122204" />
+  <link rel="stylesheet" href="../mi-gimnasio/mi-gimnasio.css?v=2026122205" />
 </head>
 <body class="mg">
   <main class="mg-panel">
@@ -206,10 +206,8 @@
   <dialog id="d-profe" class="mg-dialogo">
     <form id="f-profe" method="dialog">
       <h2>Elegir profe para <span id="pf-nombre"></span></h2>
-      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista. Las carpetas también se pueden poner o cambiar en la pestaña Carpetas y profes.</p>
+      <p class="mg-suave">El niño aparece en el panel de ese profe (/profe/) y el registro sale de esta lista. Al asignar te llevo a <strong>Carpetas y profes</strong>, a la tarjeta de este niño, para pegar sus carpetas de Drive (todas se ponen solo allí).</p>
       <div class="mg-campo"><label for="pf-docente">Profe</label><select id="pf-docente" required></select></div>
-      <div class="mg-campo"><label for="pf-buzon">Carpeta Buzón en Drive (puedes ponerla después)</label><input id="pf-buzon" type="url" placeholder="https://drive.google.com/drive/folders/…" /></div>
-      <div class="mg-campo"><label for="pf-clases">Carpeta Clases en Drive</label><input id="pf-clases" type="url" placeholder="https://drive.google.com/drive/folders/…" /></div>
       <p id="m-profe" class="mg-aviso" role="status"></p>
       <div class="mg-filtros">
         <button type="submit" value="guardar" class="mg-boton">Asignar</button>
@@ -221,7 +219,7 @@
   <script src="../reservas/config.js"></script>
   <script src="../mi-gimnasio/sesion.js"></script>
   <script src="../mi-gimnasio/historia.js"></script>
-  <script src="../mi-gimnasio/carpetas.js?v=2026122204"></script>
-  <script src="../mi-gimnasio/panel.js?v=2026122203"></script>
+  <script src="../mi-gimnasio/carpetas.js?v=2026122205"></script>
+  <script src="../mi-gimnasio/panel.js?v=2026122205"></script>
 </body>
 </html>
