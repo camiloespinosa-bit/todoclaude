@@ -107,6 +107,19 @@
       </div>
 
       <div id="p-cuentas" hidden>
+        <article class="mg-card" id="personas">
+          <h2>Personas</h2>
+          <p class="mg-suave">Desactivar se puede deshacer: la persona deja de entrar y su historia se guarda. Borrar solo aparece en Inactivos.</p>
+          <div class="ps-chips" role="tablist">
+            <button type="button" data-g="estudiantes" class="activo">Estudiantes</button>
+            <button type="button" data-g="familias">Familias</button>
+            <button type="button" data-g="equipo">Equipo</button>
+            <button type="button" data-g="inactivos">Inactivos</button>
+          </div>
+          <input id="ps-buscar" class="ps-buscar" placeholder="Buscar por nombre, código o correo" />
+          <p id="m-personas" class="mg-aviso" role="status"></p>
+          <div id="ps-lista"></div>
+        </article>
         <article class="mg-card">
           <h2>Nueva ficha de estudiante</h2>
           <p class="mg-suave">Una ficha por estudiante, para todos los programas. Solo nombre de pila, nunca apellidos.</p>
@@ -170,6 +183,7 @@
           </form>
         </article>
         <p id="m-cuentas" class="mg-aviso" role="status"></p>
+        <h2 class="mg-titulo">Cuentas y autorizaciones</h2>
         <div id="lista-cuentas"></div>
       </div>
     </section>
@@ -216,10 +230,42 @@
     </form>
   </dialog>
 
+  <dialog id="d-desactivar" class="mg-dialogo">
+    <form id="f-desactivar" method="dialog">
+      <h2 id="dd-titulo"></h2>
+      <div class="ps-ok">
+        <strong>Lo que pasa:</strong>
+        <ul id="dd-pasa"></ul>
+      </div>
+      <div id="dd-opciones"></div>
+      <p id="m-desactivar" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros ps-acciones">
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Volver</button>
+        <button type="submit" value="ok" class="mg-boton">Desactivar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="d-borrar" class="mg-dialogo">
+    <form id="f-borrar" method="dialog">
+      <h2 id="db-titulo"></h2>
+      <p><strong>Se borra y no se puede recuperar:</strong></p>
+      <ul id="db-lista"></ul>
+      <div class="ps-ojo" id="db-queda"></div>
+      <div class="mg-campo"><label for="db-confirmar" id="db-pide"></label><input id="db-confirmar" autocomplete="off" /></div>
+      <p id="m-borrar" class="mg-aviso" role="status"></p>
+      <div class="mg-filtros ps-acciones">
+        <button type="submit" value="cancelar" class="mg-boton mg-boton-borde" formnovalidate>Volver</button>
+        <button type="submit" value="ok" class="mg-boton ps-boton-borrar">Borrar para siempre</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../reservas/config.js"></script>
   <script src="../mi-gimnasio/sesion.js"></script>
   <script src="../mi-gimnasio/historia.js"></script>
   <script src="../mi-gimnasio/carpetas.js?v=2026122205"></script>
-  <script src="../mi-gimnasio/panel.js?v=2026122205"></script>
+  <script src="../mi-gimnasio/personas.js?v=2026122206"></script>
+  <script src="../mi-gimnasio/panel.js?v=2026122206"></script>
 </body>
 </html>

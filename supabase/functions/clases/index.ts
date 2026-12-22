@@ -21,6 +21,10 @@
 //   se escribe de vuelta en ese archivo para que la tarea lo vea.
 // - {"accion": "carpetas_info", "ids": [...]}: nombre real de cada carpeta y de la que la contiene
 //   (solo administración), para revisar en /admin/ que cada enlace sea el correcto.
+// - {"accion": "borrar_estudiante", "estudiante": ..., "codigo": ...} y {"accion": "borrar_cuenta",
+//   "user": ..., "correo": ...}: borrar definitivamente desde /admin/ (solo administración, migración 042).
+//   La base revisa todo (que ya esté inactivo, el código o correo, nunca la cuenta propia) y borra los
+//   datos; aquí se borran además los archivos del bucket y el acceso con Google. Drive no se toca.
 // - {"accion": "sincronizar_todo"}: lo mismo para todos los niños y reintenta las fotos que no
 //   llegaron a Drive. La llama la tarea programada de Supabase (supabase/setup/panel_docente.sql) con
 //   la clave de tareas.
@@ -789,7 +793,7 @@ async function sincronizarTodo(req: Request) {
   const clave = Deno.env.get("TAREAS_CLAVE");
   if (!clave || clave.length < 20 || req.headers.get("x-clave-tareas") !== clave) return responder({ error: "NO_AUTORIZADO" }, 403);
   const token = await tokenDeGoogle();
-  const todos = await rest("pd_drive?select=estudiante_id,carpeta_clases") as { estudiante_id: string; carpeta_clases: string }[];
+  const todos = await rest("pd_drive?select=estudiante_id,carpeta_clases,estudiantes!inner(activo)&estudiantes.activo=is.true") as { estudiante_id: string; carpeta_clases: string }[];
   let copiados = 0;
   const errores: string[] = [];
   for (const x of todos) {
@@ -835,6 +839,70 @@ async function infoCarpetas(req: Request, cuerpo: Record<string, unknown>) {
   return responder({ ok: true, carpetas });
 }
 
+// ---------- Borrar definitivamente (migración 042) ----------
+
+// Llama una función de la base con la sesión de quien llama (así es_admin y auth.uid() son los suyos).
+async function rpcComo(req: Request, funcion: string, args: unknown) {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcion}`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const datos = await r.json().catch(() => null);
+  if (!r.ok) {
+    const codigo = String(datos?.message ?? "").match(/[A-Z_]{6,}/)?.[0] ?? "ERROR";
+    throw Object.assign(new Error(codigo), { codigo });
+  }
+  return datos;
+}
+
+async function borrarDeStorage(rutas: string[]): Promise<boolean> {
+  let ok = true;
+  for (let i = 0; i < rutas.length; i += 100) {
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
+      method: "DELETE",
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: rutas.slice(i, i + 100) }),
+    });
+    if (!r.ok) { ok = false; console.error("Storage no borró", r.status, await r.text().catch(() => "")); }
+  }
+  return ok;
+}
+
+async function borrarEstudiante(req: Request, cuerpo: Record<string, unknown>) {
+  if (!(await esAdmin(req))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const id = String(cuerpo.estudiante ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return responder({ error: "ESTUDIANTE_NO_EXISTE" }, 400);
+  let r;
+  try {
+    r = await rpcComo(req, "adm_estudiante_borrar", { p_estudiante: id, p_codigo: String(cuerpo.codigo ?? "") });
+  } catch (e) {
+    return responder({ error: (e as { codigo?: string }).codigo ?? "ERROR" }, 409);
+  }
+  const rutas: string[] = r?.rutas ?? [];
+  const archivos = rutas.length ? await borrarDeStorage(rutas) : true;
+  return responder({ ok: true, archivos, sesiones: r?.sesiones ?? [] });
+}
+
+async function borrarCuenta(req: Request, cuerpo: Record<string, unknown>) {
+  if (!(await esAdmin(req))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const id = String(cuerpo.user ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return responder({ error: "CUENTA_NO_EXISTE" }, 400);
+  try {
+    await rpcComo(req, "adm_cuenta_borrar", { p_user: id, p_correo: String(cuerpo.correo ?? "") });
+  } catch (e) {
+    return responder({ error: (e as { codigo?: string }).codigo ?? "ERROR" }, 409);
+  }
+  // Sin su fila en `cuentas` ya no entra a nada; aquí se borra también su acceso con Google.
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, {
+    method: "DELETE",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+  });
+  if (!r.ok && r.status !== 404) console.error("Auth no borró el usuario", r.status, await r.text().catch(() => ""));
+  return responder({ ok: true, acceso: r.ok || r.status === 404 });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ error: "METODO" }, 405);
@@ -849,6 +917,8 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === "sincronizar_todo") return await sincronizarTodo(req);
     if (cuerpo.accion === "linea_base") return await avisoLineaBase(req, cuerpo);
     if (cuerpo.accion === "carpetas_info") return await infoCarpetas(req, cuerpo);
+    if (cuerpo.accion === "borrar_estudiante") return await borrarEstudiante(req, cuerpo);
+    if (cuerpo.accion === "borrar_cuenta") return await borrarCuenta(req, cuerpo);
     return responder({ error: "ACCION" }, 400);
   } catch (e) {
     console.error(e);

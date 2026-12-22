@@ -357,3 +357,23 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .cp-lb .cp-lb-aprobar { background: var(--verde-profundo, #5E9433); }
 .cp-drive { font-weight: 500; font-size: .82rem; color: var(--verde-profundo, #3d7a1f); min-height: 1.3em; line-height: 1.3; }
 .cp-drive.mal { color: var(--naranja-profundo, #b85600); }
+
+/* Personas: desactivar y borrar (personas.js, migración 042). Solo colores oficiales. */
+.ps-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ps-chips button { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--texto); }
+.ps-chips button.activo { background: var(--azul); color: #fff; border-color: var(--azul); }
+.ps-buscar { width: 100%; box-sizing: border-box; border: 1px solid var(--borde); border-radius: var(--radio-sm); padding: 8px 10px; font: inherit; margin: 4px 0; }
+.ps-fila { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.ps-fila:last-child { border-bottom: 0; }
+.ps-texto { flex: 1; min-width: 0; display: grid; }
+.ps-texto small { color: var(--texto-suave); overflow-wrap: anywhere; }
+.ps-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.ps-botones { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ps-boton-borrar { background: var(--naranja); }
+.ps-boton-borrar:hover { background: var(--naranja); filter: brightness(.95); }
+.ps-ok { background: var(--tint-verde); border-radius: var(--radio-sm); padding: 10px 12px; margin: 8px 0; }
+.ps-ok ul, #db-lista { margin: 4px 0; padding-left: 20px; }
+.ps-ojo { background: var(--tint-naranja); border-radius: var(--radio-sm); padding: 10px 12px; margin: 8px 0; }
+.ps-casilla { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+.ps-casilla input { margin-top: 4px; }
+.ps-acciones { justify-content: flex-end; }

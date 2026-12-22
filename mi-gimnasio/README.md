@@ -104,6 +104,15 @@ administración.
 - "Clase" y "Bloque" se quitarán de `/reservas/` cuando todas las familias que pagan estén
   registradas; mientras tanto la página muestra un enlace a la app.
 
+## Desactivar y borrar personas (22 dic 2026)
+
+En `/admin/` > Fichas y cuentas > **Personas** (`personas.js`, migración 042):
+
+- **Desactivar** (lo normal, se puede deshacer): la ficha o la cuenta deja de entrar y sale de las listas; la historia se guarda. Con una ficha se pueden cancelar sus clases reservadas (se actualiza Google Calendar con la función `reservar`) y desactivar las cuentas de familia que se quedan sin otra ficha activa. Un profe con clases futuras asignadas no se puede desactivar hasta cambiarles el profe; al desactivarlo, sus niños quedan sin profe asignado.
+- **Borrar definitivamente**: solo desde Inactivos, escribiendo el código de la ficha o el correo de la cuenta. Lo hace la función `clases` (acciones `borrar_estudiante` y `borrar_cuenta`): la base borra los datos en cascada y anonimiza las reservas pasadas; la función borra los archivos del bucket `clases` y el acceso con Google. Las carpetas de Drive se borran a mano.
+- Nunca se puede desactivar ni borrar la cuenta propia ni la última cuenta de administración activa.
+- Para activarlo: correr `042_desactivar_borrar_personas.sql` y hacer redeploy de la función `clases`.
+
 ## Pendiente
 
 - Que la tarea de la mañana y /profe/ lean la historia del desarrollo (si Camilo lo pide).
