@@ -22,7 +22,7 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
    Camilo el 21 dic 2026). Cuando el audio y el texto ya están en Drive, el audio se borra del
    bucket. Si Drive o la transcripción fallan, se reintenta cada 15 minutos durante 7 días.
    Videos: todavía no, hasta que el abogado confirme que la autorización cubre grabaciones.
-6. El profe puede dejar sugerencias sobre la clase. Administración las lee en el panel administrativo (`/admin/`), pestaña **Carpetas y profes**.
+6. El profe puede dejar sugerencias sobre la clase. Administración las lee en el panel administrativo (`/admin/`), pestaña **Inicio** (Sugerencias de los profes).
 7. La misma tarea deja actividades para la casa (hoja para imprimir, actividad en familia) en la
    subcarpeta **"Para casa"** de la carpeta Clases del niño, con nombres como
    `Para casa · Clase 8 · Hoja para imprimir · <tema>.pdf`. La función `clases` las copia cada
@@ -50,7 +50,7 @@ El ciclo diario de los programas individualizados, sin que los docentes entren a
 
 Nunca se escriben aquí nombres ni datos de los niños: este repositorio es público. Quién es quién y
 qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo (`/admin/`), pestaña
-**Carpetas y profes**. Los docentes nunca tocan el Drive ni esa pantalla (decisión de Camilo,
+la **ficha de cada niño** (pestaña Niños; antes "Carpetas y profes"). Los docentes nunca tocan el Drive ni esa pantalla (decisión de Camilo,
 21 dic 2026: administración les entrega el panel ya listo). Antes estaba en `/profe/` > Organizar.
 
 ## Piezas
@@ -63,7 +63,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 | `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
 | `supabase/migrations/035_notas_de_voz.sql` | Notas de voz del profe (`pd_notas`) con su transcripción; `pd_estudiante` ahora también las entrega. |
 | `supabase/migrations/036_para_casa_objetivos.sql` | Objetivos de cada clase y cómo quedaron (`casa_objetivos`), qué refuerza cada actividad, y la corrección del profe. |
-| `supabase/migrations/041_etapa_al_pegar_linea_base.sql` | Al pegar la carpeta Línea base de un niño sin clases, /admin/ pregunta si empieza su línea base o ya la hizo (`p_entrar`). Las carpetas se ponen solo en Carpetas y profes: "Elegir profe" ya no las pide y lleva a la tarjeta del niño. |
+| `supabase/migrations/041_etapa_al_pegar_linea_base.sql` | Al pegar la carpeta Línea base de un niño sin clases, /admin/ pregunta si empieza su línea base o ya la hizo (`p_entrar`). Las carpetas se ponen solo en la ficha del niño (pestaña Niños): "Elegir profe" ya no las pide y lleva a esa ficha. |
 | Función `clases`, acción `carpetas_info` | Solo administración: nombre real de cada carpeta de Drive y de la que la contiene. /admin/ lo muestra debajo de cada casilla ("📁 Línea base · dentro de …") y avisa si Drive no la encuentra, si es un archivo o si está en la papelera. |
 | `supabase/migrations/040_carpetas_sin_repetir.sql` | El mismo enlace de Drive no puede quedar en dos casillas (ni del mismo niño ni de otro): CARPETA_REPETIDA. /admin/ avisa antes de guardar en qué niño y casilla está. Termina con la lista de enlaces que hoy ya están repetidos. |
 | `supabase/migrations/039_linea_base_sin_cruces.sql` | Un niño con clases no puede quedar en línea base: quita esas marcas (sin tocar clases ni reportes), `adm_linea_base` responde TIENE_CLASES y `adm_pd_resumen` dice cuántas clases tiene cada niño. Termina con una tabla de revisión. |
@@ -90,7 +90,7 @@ Antes del ciclo de clases, el niño hace su línea base (4 sesiones por defecto)
 clases diseñadas, así que el panel muestra la etapa en vez de "Buscar clases nuevas".
 
 1. Administración une la carpeta **Línea base** de Drive del niño (tercer enlace, junto al Buzón y
-   Clases) y lo pone en línea base en `/admin/` > Carpetas y profes.
+   Clases) y lo pone en línea base en `/admin/` > Niños > su ficha.
 2. El profe ve "Línea base · Sesión N de 4" y sube el reporte de cada sesión como siempre. Llega
    DIRECTO a la carpeta Línea base del niño (nunca al buzón, decisión de Camilo) como
    `Línea base · Sesión N · Registro · <fecha>` (y la nota de voz igual). No se arma ninguna clase.
@@ -127,7 +127,7 @@ ciclo más reciente. Un PDF sin número no aparece en el panel.
 6. SQL Editor: correr `supabase/setup/panel_docente.sql`.
 6b. Notas de voz: correr `supabase/migrations/035_notas_de_voz.sql`, agregar el secreto
    `OPENAI_API_KEY` (cuenta de pago en platform.openai.com) y volver a desplegar la función `clases`.
-7. Entrar al panel administrativo (`/admin/`) > **Carpetas y profes**: pegar los enlaces de las
+7. Entrar al panel administrativo (`/admin/`) > **Niños** > ficha del niño: pegar los enlaces de las
    carpetas Buzón y Clases de cada niño y marcar su docente. Para un registro nuevo de una familia,
    **Registros nuevos > Elegir profe** hace lo mismo en un paso (profe y, si se quiere, carpetas).
-   La cuenta del docente se crea antes en **Fichas y cuentas**.
+   La cuenta del docente se crea antes en **Equipo**.

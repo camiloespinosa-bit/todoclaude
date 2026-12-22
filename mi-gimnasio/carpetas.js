@@ -1,4 +1,5 @@
-// Pestaña "Carpetas y profes" del panel administrativo (/admin/). Solo administración.
+// Carpetas de Drive y profe de cada niño en el panel administrativo (/admin/). Solo administración.
+// Se muestran dentro de la ficha de cada niño (pestaña Niños, ninos.js).
 //
 // Decisión de Camilo (21 dic 2026): los docentes no tocan nada del Drive. Administración une a cada
 // niño con sus dos carpetas de Drive (Buzón y Clases) y con su profe, y el profe recibe su panel
@@ -44,7 +45,8 @@ function cpEnlace(id) {
 }
 
 function cpAviso(texto, ok = false) {
-  const m = document.getElementById("m-carpetas");
+  const enFicha = !document.getElementById("nn-ficha-vista")?.hidden;
+  const m = document.getElementById(enFicha ? "m-carpetas" : "m-ninos");
   m.textContent = texto;
   m.classList.toggle("ok", ok);
 }
@@ -229,107 +231,93 @@ async function cargarCarpetas(recargar = false) {
   pintarCarpetas();
 }
 
+// Desde el rediseño del 22 dic 2026 no hay pestaña "Carpetas y profes": cada niño tiene su ficha en
+// la pestaña Niños (ninos.js), que usa estas piezas. Las sugerencias de los profes van en Inicio.
 function pintarCarpetas() {
-  const datos = cpDatos;
-  if (!datos) return;
-  const caja = document.getElementById("lista-carpetas");
+  if (!cpDatos) return;
   cpCampos = [];
-  const filtro = document.getElementById("cp-buscar").value.trim().toLowerCase();
-  const soloFaltan = document.getElementById("cp-faltan").checked;
-  caja.replaceChildren();
+  if (typeof nnPintar === "function") nnPintar();
+  cpPintarSugerencias();
+}
 
-  const lista = (datos.estudiantes ?? []).filter((e) => {
-    const listo = e.carpeta_buzon && e.carpeta_clases && e.docentes.length;
-    if (soloFaltan && listo) return false;
-    return !filtro || `${e.nombre} ${e.codigo}`.toLowerCase().includes(filtro);
+// Las tres carpetas de un niño para pegar o cambiar los enlaces, con su botón Guardar.
+function cpEditor(e) {
+  const datos = cpDatos;
+  const caja = mgCrear("div", "cp-editor");
+  const [lb, ib] = cpCampo("Carpeta Buzón (donde llegan las fotos del registro)", e.carpeta_buzon);
+  const [lc, ic] = cpCampo("Carpeta Clases (donde la tarea deja las clases y Para casa)", e.carpeta_clases);
+  const [ll, il] = cpCampo("Carpeta Línea base (ahí llega directo lo que sube el profe durante la línea base)", e.carpeta_linea_base);
+  // Niño sin clases ni línea base: al pegar su carpeta Línea base, ¿empieza la línea base o ya la hizo?
+  let etapa = null;
+  let campoEtapa = "";
+  if (!datos.lineas?.[e.id] && !Number(e.clases)) {
+    const le = mgCrear("label", "cp-campo");
+    le.append(mgCrear("span", null, "Al guardar la carpeta Línea base"));
+    etapa = mgCrear("select");
+    etapa.append(new Option("Empieza su línea base (4 sesiones)", "si"), new Option("Ya hizo su línea base: va directo a clases", "no"));
+    le.append(etapa);
+    campoEtapa = le;
+  }
+  const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
+  guardar.type = "button";
+  guardar.addEventListener("click", async () => {
+    const repetida = cpRepetida(e.id, { "Buzón": ib.value, "Clases": ic.value, "Línea base": il.value });
+    if (repetida) return cpAviso(repetida);
+    guardar.disabled = true;
+    try {
+      const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
+      // La tercera (migración 037) solo se guarda si cambió, así la página sirve aunque falte la 037.
+      const lbNueva = cpIdDeCarpeta(il.value);
+      let entro = false;
+      if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
+        const args = { p_estudiante: e.id, p_carpeta: lbNueva };
+        if (etapa?.value === "no") args.p_entrar = false;   // requiere la migración 041
+        const r = await mgRpc("adm_pd_drive_linea_base", args);
+        entro = Boolean(r?.entro_linea_base);
+      }
+      cpAviso(!quedaron ? `Se quitaron las carpetas de ${e.nombre}.`
+        : entro ? `✓ Carpetas de ${e.nombre} guardadas. Como aún no tiene clases, quedó en línea base (4 sesiones). Su profe ya lo ve así.`
+        : `✓ Carpetas de ${e.nombre} guardadas.`, true);
+      cargarCarpetas(true);
+    } catch (err) { cpAviso(err.message); }
+    finally { guardar.disabled = false; }
   });
-  if (!datos.estudiantes?.length) {
-    caja.append(mgCrear("p", "mg-suave", "No hay fichas activas. Llegan solas cuando una familia se registra, o se crean en Fichas y cuentas."));
-  } else if (!lista.length) {
-    caja.append(mgCrear("p", "mg-suave", soloFaltan ? "Todos los niños ya tienen carpetas y profe." : "Ningún niño coincide con la búsqueda."));
-  }
+  caja.append(lb, lc, ll, campoEtapa, guardar);
+  return caja;
+}
 
-  for (const e of lista) {
-    const card = mgCrear("article", "mg-card cp-nino");
-    const cab = mgCrear("div", "cp-cab");
-    cab.append(mgCrear("h2", null, `${e.nombre} · ${e.codigo}`));
-    const tags = mgCrear("p", "mg-tags");
-    const conCarpetas = Boolean(e.carpeta_buzon && e.carpeta_clases);
-    tags.append(mgCrear("span", "mg-etiqueta " + (conCarpetas ? "ok" : "falta"), conCarpetas ? "Carpetas unidas" : "Faltan carpetas"));
-    tags.append(mgCrear("span", "mg-etiqueta " + (e.docentes.length ? "ok" : "falta"), e.docentes.length ? "Con profe" : "Sin profe"));
-    cab.append(tags);
-
-    const [lb, ib] = cpCampo("Carpeta Buzón (donde llegan las fotos del registro)", e.carpeta_buzon);
-    const [lc, ic] = cpCampo("Carpeta Clases (donde la tarea deja las clases y Para casa)", e.carpeta_clases);
-    const [ll, il] = cpCampo("Carpeta Línea base (ahí llega directo lo que sube el profe durante la línea base)", e.carpeta_linea_base);
-    // Niño sin clases ni línea base: al pegar su carpeta Línea base, ¿empieza la línea base o ya la hizo?
-    let etapa = null;
-    let campoEtapa = "";
-    if (!datos.lineas?.[e.id] && !Number(e.clases)) {
-      const le = mgCrear("label", "cp-campo");
-      le.append(mgCrear("span", null, "Al guardar la carpeta Línea base"));
-      etapa = mgCrear("select");
-      etapa.append(new Option("Empieza su línea base (4 sesiones)", "si"), new Option("Ya hizo su línea base: va directo a clases", "no"));
-      le.append(etapa);
-      campoEtapa = le;
-    }
-    const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
-    guardar.type = "button";
-    guardar.addEventListener("click", async () => {
-      const repetida = cpRepetida(e.id, { "Buzón": ib.value, "Clases": ic.value, "Línea base": il.value });
-      if (repetida) return cpAviso(repetida);
-      guardar.disabled = true;
+// Los profes del niño: un botón por profe que se prende o se apaga (adm_pd_asignar).
+function cpProfes(e) {
+  const profes = mgCrear("div", "cp-profes");
+  for (const d of cpDatos.docentes ?? []) {
+    const l = mgCrear("label", "cp-profe");
+    const c = mgCrear("input");
+    c.type = "checkbox";
+    c.checked = e.docentes.includes(d.user_id);
+    l.classList.toggle("on", c.checked);
+    c.addEventListener("change", async () => {
       try {
-        const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
-        // La tercera (migración 037) solo se guarda si cambió, así la página sirve aunque falte la 037.
-        const lbNueva = cpIdDeCarpeta(il.value);
-        let entro = false;
-        if (quedaron && lbNueva !== (e.carpeta_linea_base ?? "")) {
-          const args = { p_estudiante: e.id, p_carpeta: lbNueva };
-          if (etapa?.value === "no") args.p_entrar = false;   // requiere la migración 041
-          const r = await mgRpc("adm_pd_drive_linea_base", args);
-          entro = Boolean(r?.entro_linea_base);
-        }
-        cpAviso(!quedaron ? `Se quitaron las carpetas de ${e.nombre}.`
-          : entro ? `✓ Carpetas de ${e.nombre} guardadas. Como aún no tiene clases, quedó en línea base (4 sesiones). Su profe ya lo ve así.`
-          : `✓ Carpetas de ${e.nombre} guardadas.`, true);
+        await mgRpc("adm_pd_asignar", { p_docente: d.user_id, p_estudiante: e.id, p_asignar: c.checked });
+        cpAviso(`✓ ${e.nombre} ${c.checked ? "quedó con" : "ya no está con"} ${d.nombre}.`, true);
         cargarCarpetas(true);
-      } catch (err) { cpAviso(err.message); }
-      finally { guardar.disabled = false; }
+      } catch (err) { c.checked = !c.checked; cpAviso(err.message); }
     });
-
-    const profes = mgCrear("div", "cp-profes");
-    profes.append(mgCrear("span", "mg-suave", "Profe:"));
-    for (const d of datos.docentes ?? []) {
-      const l = mgCrear("label", "cp-profe");
-      const c = mgCrear("input");
-      c.type = "checkbox";
-      c.checked = e.docentes.includes(d.user_id);
-      c.addEventListener("change", async () => {
-        try {
-          await mgRpc("adm_pd_asignar", { p_docente: d.user_id, p_estudiante: e.id, p_asignar: c.checked });
-          cpAviso(`✓ ${e.nombre} ${c.checked ? "quedó con" : "ya no está con"} ${d.nombre}.`, true);
-          cargarCarpetas(true);
-        } catch (err) { c.checked = !c.checked; cpAviso(err.message); }
-      });
-      l.append(c, document.createTextNode(` ${d.nombre}`));
-      profes.append(l);
-    }
-
-    const linea = cpLineaBase(e, datos.lineas?.[e.id], datos.docentes ?? []);
-    if (datos.lineas?.[e.id] && datos.lineas[e.id].estado !== "aprobada") {
-      tags.prepend(mgCrear("span", "mg-etiqueta lb", "Línea base"));
-    }
-    card.append(cab, lb, lc, ll, campoEtapa, guardar, profes, linea);
-    caja.append(card);
+    l.append(c, document.createTextNode(` ${d.nombre}`));
+    profes.append(l);
   }
+  if (!cpDatos.docentes?.length) profes.append(mgCrear("span", "mg-suave", "No hay profes activos. Crea su cuenta en Equipo."));
+  return profes;
+}
 
-  // Sugerencias que dejan los profes en /profe/ sobre las clases preparadas.
+// Sugerencias que dejan los profes en /profe/ sobre las clases preparadas (se ven en Inicio).
+function cpPintarSugerencias() {
+  const datos = cpDatos;
   const ul = document.getElementById("lista-sugerencias");
+  if (!ul || !datos) return;
   ul.replaceChildren();
   document.getElementById("n-sugerencias").textContent = String(datos.sugerencias_sin_leer ?? 0);
   if (!datos.sugerencias?.length) ul.append(mgCrear("li", "mg-suave", "Todavía no hay sugerencias de los profes."));
-  for (const s of datos.sugerencias ?? []) {
+  for (const s of (datos.sugerencias ?? []).slice(0, 8)) {
     const li = mgCrear("li", s.leida ? "" : "nueva");
     const fecha = new Date(s.creado_en).toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: MG_ZONA });
     li.append(mgCrear("small", "mg-meta", `${s.estudiante} · ${s.autor} · ${s.numero ? `clase ${s.numero} · ` : ""}${fecha}`),
@@ -337,15 +325,15 @@ function pintarCarpetas() {
     if (!s.leida) {
       const b = mgCrear("button", "mg-link", "Marcar como leída");
       b.addEventListener("click", async () => {
-        try { await mgRpc("adm_pd_sugerencia_leida", { p_id: s.id }); li.classList.remove("nueva"); b.remove(); }
-        catch (err) { cpAviso(err.message); }
+        try {
+          await mgRpc("adm_pd_sugerencia_leida", { p_id: s.id });
+          s.leida = true;
+          datos.sugerencias_sin_leer = Math.max(0, (datos.sugerencias_sin_leer ?? 1) - 1);
+          cpPintarSugerencias();
+        } catch (err) { cpAviso(err.message); }
       });
       li.append(b);
     }
     ul.append(li);
   }
-  cpNombres();
 }
-
-document.getElementById("cp-buscar").addEventListener("input", pintarCarpetas);
-document.getElementById("cp-faltan").addEventListener("change", pintarCarpetas);

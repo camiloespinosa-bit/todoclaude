@@ -23,16 +23,18 @@ async function iniciar() {
     return verEntrar("Tu cuenta no es de docente ni de administración. Si eres estudiante o familia, entra a Mi Gimnasio.", true);
   }
   $("v-entrar").hidden = true;
+  document.querySelector(".ad-top-entrar").hidden = true;
+  document.querySelector(".ad-entrar").hidden = true;
   $("v-panel").hidden = false;
-  $("btn-salir").hidden = false;
   $("p-rol").hidden = false;
   $("p-rol").textContent = rol === "admin" ? "Administración" : "Docente";
   $("nota-rol").textContent = rol === "admin" ? "Ves todas las clases." : "Ves solo tus clases.";
   for (const el of document.querySelectorAll("[data-solo-admin]")) el.hidden = rol !== "admin";
   $("dia").value = mgHoy();
   await Promise.all([cargarFichas(), rol === "admin" ? cargarDocentes() : null]);
-  cargarAgenda();
-  if (rol === "admin") cargarNuevos();
+  const pedida = location.hash.slice(1);
+  const valida = document.querySelector(`.ad-nav button[data-p="${pedida}"]:not([hidden])`);
+  irA(valida ? pedida : rol === "admin" ? "inicio" : "agenda");
 }
 
 function verEntrar(mensaje = "", conSesion = false) {
@@ -228,12 +230,16 @@ async function cargarCuentas() {
   let cuentas;
   try { cuentas = (await mgRpc("adm_cuentas")) ?? []; } catch (e) { $("m-cuentas").textContent = e.message; return; }
   const nombres = { admin: "Administración", docente: "Docente", familia: "Familia" };
+  // En Familias se ven las cuentas de familia; en Equipo, las de docentes y administración.
+  const deFamilia = psGrupo !== "equipo";
   for (const c of cuentas) {
+    if ((c.rol === "familia") !== deFamilia) continue;
     const card = mgCrear("article", "mg-card");
     card.append(mgCrear("h2", null, `${c.nombre || "(sin nombre)"} · ${nombres[c.rol]}${c.activa ? "" : " · inactiva"}`));
     card.append(mgCrear("p", "mg-meta", c.correo));
     for (const e of c.estudiantes ?? []) {
-      const p = mgCrear("p", null, `${e.codigo} · ${e.relacion === "acudiente" ? "acudiente" : "la persona"} `);
+      const nombre = fichas.find((f) => f.id === e.id)?.nombre;
+      const p = mgCrear("p", null, `${nombre ? `${nombre} (${e.codigo})` : e.codigo} · ${e.relacion === "acudiente" ? "acudiente" : "la persona"} `);
       p.append(mgCrear("span", "mg-etiqueta " + (e.autorizado ? "ok" : "falta"), e.autorizado ? "Puede ver la app" : "Falta autorización"));
       card.append(p);
     }
@@ -260,14 +266,22 @@ $("f-ficha").addEventListener("submit", async (ev) => {
       p_nacimiento_mes: mes ? `${mes}-01` : null, p_fase: $("f-fase").value, p_programa: $("f-programa").value,
       p_nivel: $("f-nivel").value || null, p_pi_estudiante: $("f-pi").value || null, p_es_prueba: $("f-prueba").checked,
     });
-    $("m-cuentas").textContent = `Ficha ${$("f-codigo").value.toUpperCase()} creada. Ya la puedes unir a sus reservas en Clases.`;
+    const codigo = $("f-codigo").value.toUpperCase();
     ev.target.reset();
+    $("d-ficha").close();
     await cargarFichas();
-    cargarPi();
     cargarAgenda();
-    cargarPersonas();
-  } catch (e) { $("m-cuentas").textContent = e.message; }
+    await nnRecargar();
+    nnAviso(`Ficha ${codigo} creada. Ya la puedes unir a sus reservas en Clases.`);
+  } catch (e) { $("m-ficha").textContent = e.message; }
 });
+
+$("btn-nueva-ficha").addEventListener("click", () => {
+  $("m-ficha").textContent = "";
+  cargarPi();
+  $("d-ficha").showModal();
+});
+$("f-ficha-cancelar").addEventListener("click", () => $("d-ficha").close());
 
 $("f-vincular").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -276,6 +290,7 @@ $("f-vincular").addEventListener("submit", async (ev) => {
     $("m-cuentas").textContent = "Ficha vinculada.";
     ev.target.reset();
     cargarCuentas();
+    cargarPersonas();
   } catch (e) { $("m-cuentas").textContent = e.message; }
 });
 
@@ -298,6 +313,7 @@ async function cargarNuevos() {
   catch (e) { $("p-nuevos").hidden = false; $("m-nuevos").textContent = e.message; return; }
   $("p-nuevos").hidden = false;
   $("n-nuevos").textContent = String(lista.length);
+  $("in-n-nuevos").textContent = String(lista.length);
   $("n-nuevos").classList.toggle("cero", !lista.length);
   const caja = $("lista-nuevos");
   caja.replaceChildren();
@@ -362,7 +378,7 @@ $("btn-copiar-enlace").addEventListener("click", async () => {
 function abrirProfe(r) {
   registroProfe = r;
   $("pf-nombre").textContent = r.nombre;
-  $("m-profe").textContent = docentes.length ? "" : "No hay docentes activos. Crea la cuenta del profe en Fichas y cuentas.";
+  $("m-profe").textContent = docentes.length ? "" : "No hay docentes activos. Crea la cuenta del profe en Equipo.";
   const sel = $("pf-docente");
   sel.replaceChildren(new Option("Elige el profe", ""));
   for (const d of docentes) sel.append(new Option(d.nombre || "Sin nombre", d.user_id));
@@ -382,11 +398,11 @@ $("f-profe").addEventListener("submit", async (ev) => {
     $("m-nuevos").textContent = `${registroProfe.nombre} ya está en el panel de su profe.`;
     cargarNuevos();
     cargarFichas();
-    // Las carpetas se ponen solo en Carpetas y profes: lleva a la tarjeta de este niño.
-    $("cp-buscar").value = registroProfe.nombre;
-    cpTrasCargar = `${registroProfe.nombre} ya tiene profe. Ahora pega sus carpetas de Drive aquí abajo y toca Guardar carpetas.`;
-    document.querySelector('.mg-pestanas button[data-p="carpetas"]').click();
-    window.scrollTo(0, 0);
+    // Las carpetas se ponen en la ficha del niño (pestaña Niños): lleva directo a ella.
+    const r = registroProfe;
+    irA("ninos");
+    await nnRecargar();
+    nnAbrirFicha(r.id, `${r.nombre} ya tiene profe. Ahora pega sus carpetas de Drive y toca Guardar carpetas.`);
   } catch (e) { $("m-profe").textContent = e.message; }
   finally { ev.submitter.disabled = false; }
 });
@@ -451,17 +467,29 @@ $("dia").addEventListener("change", cargarAgenda);
 $("dia-ant").addEventListener("click", () => moverDia(-1));
 $("dia-sig").addEventListener("click", () => moverDia(1));
 $("dia-hoy").addEventListener("click", () => { $("dia").value = mgHoy(); cargarAgenda(); });
-for (const b of document.querySelectorAll(".mg-pestanas button")) {
-  b.addEventListener("click", () => {
-    for (const o of document.querySelectorAll(".mg-pestanas button")) o.classList.toggle("activo", o === b);
-    $("p-agenda").hidden = b.dataset.p !== "agenda";
-    $("p-cuentas").hidden = b.dataset.p !== "cuentas";
-    $("p-reservas").hidden = b.dataset.p !== "reservas";
-    $("p-carpetas").hidden = b.dataset.p !== "carpetas";
-    if (b.dataset.p === "carpetas") cargarCarpetas();
-    if (b.dataset.p === "reservas") abrirReservas();
-    if (b.dataset.p === "cuentas") { cargarPersonas(); cargarCuentas(); cargarPi(); }
-  });
+// ---------- Barra lateral ----------
+// Familias y Equipo comparten la misma sección (cuentas y personas), cada una con su grupo.
+const SECCIONES = { inicio: "p-inicio", agenda: "p-agenda", reservas: "p-reservas", ninos: "p-ninos", familias: "p-cuentas", equipo: "p-cuentas" };
+
+function irA(p) {
+  for (const o of document.querySelectorAll(".ad-nav button")) o.classList.toggle("activo", o.dataset.p === p);
+  for (const id of new Set(Object.values(SECCIONES))) $(id).hidden = id !== SECCIONES[p];
+  if (location.hash.slice(1) !== p) history.replaceState(null, "", `#${p}`);
+  if (p === "inicio") inCargar();
+  if (p === "agenda") cargarAgenda();
+  if (p === "reservas") abrirReservas();
+  if (p === "ninos") nnCerrarFicha();
+  if (p === "ninos") nnRecargar().catch((e) => nnAviso(e.message, false));
+  if (p === "familias" || p === "equipo") {
+    psGrupo = p;
+    $("cu-titulo").textContent = p === "familias" ? "Familias" : "Equipo";
+    for (const c of document.querySelectorAll(".ps-chips button")) c.hidden = c.dataset.g !== p && c.dataset.g !== "inactivos";
+    cargarPersonas(); cargarCuentas();
+  }
+  window.scrollTo(0, 0);
 }
+
+for (const b of document.querySelectorAll(".ad-nav button")) b.addEventListener("click", () => irA(b.dataset.p));
+$("btn-salir-panel").addEventListener("click", mgSalir);
 
 iniciar();
