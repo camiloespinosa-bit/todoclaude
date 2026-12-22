@@ -85,8 +85,46 @@ function cpCampo(etiqueta, valor) {
   i.type = "url";
   i.placeholder = "https://drive.google.com/drive/folders/…";
   i.value = cpEnlace(valor);
-  l.append(i);
+  const d = mgCrear("span", "cp-drive");
+  l.append(i, d);
+  cpCampos.push([i, d]);
+  i.addEventListener("change", () => cpNombres([i, d]));
   return [l, i];
+}
+
+// Nombre real de cada carpeta en Drive y la carpeta que la contiene (función `clases`, acción
+// carpetas_info), para ver de un vistazo que el enlace pegado es el de ese niño y esa casilla.
+let cpCampos = [];
+const cpInfo = new Map();
+
+function cpPintarNombre(input, span) {
+  const id = cpIdDeCarpeta(input.value);
+  span.className = "cp-drive";
+  if (!id) { span.textContent = ""; return; }
+  const x = cpInfo.get(id);
+  if (x === undefined) { span.textContent = "Buscando la carpeta en Drive…"; return; }
+  if (x === null) { span.textContent = ""; return; }   // la función no respondió: no se muestra nada
+  if (x.error) { span.textContent = "⚠️ Drive no encuentra esta carpeta. Revisa el enlace."; span.classList.add("mal"); return; }
+  if (x.papelera) { span.textContent = `⚠️ "${x.nombre}" está en la papelera de Drive.`; span.classList.add("mal"); return; }
+  if (!x.es_carpeta) { span.textContent = `⚠️ "${x.nombre}" es un archivo, no una carpeta.`; span.classList.add("mal"); return; }
+  span.textContent = `📁 ${x.nombre}${x.dentro ? ` · dentro de "${x.dentro}"` : ""}`;
+}
+
+async function cpNombres(...pares) {
+  const lista = pares.length ? pares : cpCampos;
+  const faltan = [...new Set(lista.map(([i]) => cpIdDeCarpeta(i.value)).filter((id) => id && !cpInfo.has(id)))];
+  lista.forEach(([i, d]) => cpPintarNombre(i, d));
+  if (!faltan.length) return;
+  const llamar = () => fetch(`${MG_CONFIG.supabaseUrl}/functions/v1/clases`, {
+    method: "POST",
+    headers: { apikey: MG_CONFIG.supabaseAnonKey, Authorization: `Bearer ${mgSesion?.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ accion: "carpetas_info", ids: faltan }),
+  }).catch(() => null);
+  let r = await llamar();
+  if (r?.status === 401 && (await mgRenovar())) r = await llamar();
+  const datos = r?.ok ? await r.json().catch(() => null) : null;
+  for (const id of faltan) cpInfo.set(id, datos?.carpetas?.[id] ?? null);
+  lista.forEach(([i, d]) => cpPintarNombre(i, d));
 }
 
 let cpDatos = null;
@@ -193,6 +231,7 @@ function pintarCarpetas() {
   const datos = cpDatos;
   if (!datos) return;
   const caja = document.getElementById("lista-carpetas");
+  cpCampos = [];
   const filtro = document.getElementById("cp-buscar").value.trim().toLowerCase();
   const soloFaltan = document.getElementById("cp-faltan").checked;
   caja.replaceChildren();
@@ -290,6 +329,7 @@ function pintarCarpetas() {
     }
     ul.append(li);
   }
+  cpNombres();
 }
 
 document.getElementById("cp-buscar").addEventListener("input", pintarCarpetas);

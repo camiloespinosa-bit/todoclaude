@@ -19,6 +19,8 @@
 // - También se leen los archivos "Para casa · Clase N · Objetivos.txt" (qué objetivos se trabajaron,
 //   cómo quedaron y qué refuerza cada actividad; migración 036). Lo que corrige el profe en /profe/
 //   se escribe de vuelta en ese archivo para que la tarea lo vea.
+// - {"accion": "carpetas_info", "ids": [...]}: nombre real de cada carpeta y de la que la contiene
+//   (solo administración), para revisar en /admin/ que cada enlace sea el correcto.
 // - {"accion": "sincronizar_todo"}: lo mismo para todos los niños y reintenta las fotos que no
 //   llegaron a Drive. La llama la tarea programada de Supabase (supabase/setup/panel_docente.sql) con
 //   la clave de tareas.
@@ -127,6 +129,18 @@ async function puedeCasa(req: Request, actividad: string): Promise<boolean> {
     body: JSON.stringify({ p_actividad: actividad }),
   });
   return r.ok && (await r.json().catch(() => false)) === true;
+}
+
+// ¿La cuenta que llama es de administración? (cuenta_rol, migración 023).
+async function esAdmin(req: Request): Promise<boolean> {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return false;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/cuenta_rol`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: "{}",
+  });
+  return r.ok && (await r.json().catch(() => null)) === "admin";
 }
 
 // ---------- Google Drive ----------
@@ -790,6 +804,37 @@ async function sincronizarTodo(req: Request) {
   return responder({ ok: true, copiados, errores });
 }
 
+// {"accion": "carpetas_info", "ids": [...]}: nombre real de cada carpeta de Drive y de la carpeta que
+// la contiene, para que administración vea en /admin/ que pegó el enlace correcto. Solo administración.
+async function infoCarpetas(req: Request, cuerpo: Record<string, unknown>) {
+  if (!(await esAdmin(req))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  const ids = [...new Set((Array.isArray(cuerpo.ids) ? cuerpo.ids : []).map(String))]
+    .filter((x) => /^[A-Za-z0-9_-]{10,80}$/.test(x)).slice(0, 80);
+  const token = await tokenDeGoogle();
+  const cache = new Map<string, { name?: string; parents?: string[]; mimeType?: string; trashed?: boolean } | null>();
+  const leer = async (id: string) => {
+    if (!cache.has(id)) {
+      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=${encodeURIComponent("name,parents,mimeType,trashed")}&supportsAllDrives=true`,
+        { headers: { Authorization: `Bearer ${token}` } });
+      cache.set(id, r.ok ? await r.json().catch(() => null) : null);
+    }
+    return cache.get(id);
+  };
+  const carpetas: Record<string, unknown> = {};
+  for (const id of ids) {
+    const f = await leer(id);
+    if (!f) { carpetas[id] = { error: "NO_ENCONTRADA" }; continue; }
+    const padre = f.parents?.[0] ? await leer(f.parents[0]) : null;
+    carpetas[id] = {
+      nombre: f.name ?? "",
+      dentro: padre?.name ?? null,
+      es_carpeta: f.mimeType === "application/vnd.google-apps.folder",
+      papelera: Boolean(f.trashed),
+    };
+  }
+  return responder({ ok: true, carpetas });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ error: "METODO" }, 405);
@@ -803,6 +848,7 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === "sincronizar") return await sincronizar(req, cuerpo);
     if (cuerpo.accion === "sincronizar_todo") return await sincronizarTodo(req);
     if (cuerpo.accion === "linea_base") return await avisoLineaBase(req, cuerpo);
+    if (cuerpo.accion === "carpetas_info") return await infoCarpetas(req, cuerpo);
     return responder({ error: "ACCION" }, 400);
   } catch (e) {
     console.error(e);
