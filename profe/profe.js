@@ -175,7 +175,7 @@ async function cargarLista() {
   const enClases = ninos.filter((n) => !enLb.includes(n));
 
   if (verLineaBase) {
-    const volver = mgCrear("button", "pd-link", "← Volver a mis clases");
+    const volver = mgCrear("button", "pd-boton-volver", "← Volver a mis clases");
     volver.onclick = () => { verLineaBase = false; cargarLista(); };
     caja.append(volver, mgCrear("h2", "pd-grupo-titulo pd-lb-titulo", "📋 Línea base"),
       mgCrear("p", "pd-suave", "Los niños a los que les estás haciendo la línea base. Lo que subas va directo a su carpeta Línea base."));

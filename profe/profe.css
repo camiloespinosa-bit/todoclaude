@@ -148,3 +148,6 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-tarjeta-lb { border: 2px solid var(--turquesa); }
 .pd-tarjeta-accion { display: inline-block; margin-top: 12px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .92rem;
   background: linear-gradient(150deg, var(--turquesa) 0%, var(--turquesa-profundo) 100%); color: #fff; }
+.pd-boton-volver { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 12px 22px; border-radius: 999px; font: inherit;
+  font-weight: 700; color: var(--azul); background: #fff; border: 2px solid var(--azul); cursor: pointer; box-shadow: var(--sombra); }
+.pd-boton-volver:hover { background: var(--tint-azul); }
