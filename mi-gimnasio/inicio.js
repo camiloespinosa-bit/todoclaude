@@ -22,6 +22,10 @@ async function inClasesHoy() {
   let sesiones = [];
   try { sesiones = (await mgRpc("pm_agenda", { p_desde: mgHoy(), p_hasta: mgHoy() })) ?? []; }
   catch (e) { caja.replaceChildren(mgCrear("p", "mg-aviso", e.message)); inEl("in-n-clases").textContent = "–"; return; }
+  // Quien está desactivado no sale como pendiente (su historia sigue en la ficha y en Clases).
+  sesiones = sesiones
+    .map((s) => ({ ...s, asistentes: (s.asistentes ?? []).filter((a) => a.activo !== false) }))
+    .filter((s) => s.asistentes.length);
   inEl("in-n-clases").textContent = String(sesiones.length);
   caja.replaceChildren();
   if (!sesiones.length) caja.append(mgCrear("p", "mg-suave", "Hoy no hay clases con reservas."));
@@ -29,12 +33,30 @@ async function inClasesHoy() {
     const f = mgCrear("div", "ad-fila");
     f.append(mgCrear("span", "ad-hora", mgHora(s.inicio)));
     const t = mgCrear("div", "ad-fila-txt");
-    const nombres = (s.asistentes ?? []).map((a) => a.nombre + (a.personas > 1 ? ` (+${a.personas - 1})` : "")).join(", ");
+    // A nombre del niño cuando la reserva ya está unida a su ficha (043); abajo, quién reservó.
+    const nombres = s.asistentes.map((a) => (a.nino || a.nombre) + (a.personas > 1 ? ` (+${a.personas - 1})` : "")).join(", ");
+    const reservaron = s.asistentes.filter((a) => a.nino && a.nino !== a.nombre).map((a) => a.nombre);
     t.append(mgCrear("strong", null, nombres || (s.clase === "prueba" ? "Clase de prueba" : "Clase")),
-      mgCrear("small", null, [s.clase === "prueba" ? "Clase de prueba" : null, s.docente || null, s.modalidad === "virtual" ? "virtual" : "presencial"].filter(Boolean).join(" · ")));
+      mgCrear("small", null, [reservaron.length ? `Reservó ${reservaron.join(", ")}` : null, s.clase === "prueba" ? "Clase de prueba" : null,
+        s.docente || null, s.modalidad === "virtual" ? "virtual" : "presencial"].filter(Boolean).join(" · ")));
+    // Familia con varios hijos sin saber de cuál es: un botón por hijo (une también sus clases fijas).
+    for (const a of s.asistentes.filter((x) => !x.estudiante_id && (x.opciones ?? []).length > 1)) {
+      const g = mgCrear("div", "mg-grupo-botones");
+      for (const o of a.opciones) {
+        const b = mgCrear("button", "mg-boton mg-boton-chico mg-boton-borde", `Es de ${o.nombre}`);
+        b.type = "button";
+        b.addEventListener("click", async () => {
+          try { await mgRpc("adm_reserva_estudiante", { p_reserva: a.id, p_estudiante: o.id, p_iguales: true }); inClasesHoy(); }
+          catch (e) { alertar(e.message); }
+        });
+        g.append(b);
+      }
+      t.append(g);
+    }
     f.append(t);
     if (!s.docente_id) f.append(mgCrear("span", "mg-etiqueta falta", "Sin profe"));
-    else if ((s.asistentes ?? []).some((a) => !a.estudiante_id)) f.append(mgCrear("span", "mg-etiqueta falta", "Sin ficha"));
+    else if (s.asistentes.some((a) => !a.estudiante_id && (a.opciones ?? []).length > 1)) f.append(mgCrear("span", "mg-etiqueta falta", "¿Cuál hijo?"));
+    else if (s.asistentes.some((a) => !a.estudiante_id)) f.append(mgCrear("span", "mg-etiqueta falta", "Sin ficha"));
     caja.append(f);
   }
 }

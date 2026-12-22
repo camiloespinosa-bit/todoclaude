@@ -113,6 +113,14 @@ En `/admin/` > **Niños** (fichas: desactivar en la ficha, borrar en Inactivos) 
 - Nunca se puede desactivar ni borrar la cuenta propia ni la última cuenta de administración activa.
 - Para activarlo: correr `042_desactivar_borrar_personas.sql` y hacer redeploy de la función `clases`.
 
+## Reservas a nombre del niño (22 dic 2026)
+
+Migración 043. Cuando un papá o una mamá registrados reservan en la página pública, la base une sola la reserva con la ficha del niño (trigger en `reservas`): primero por el correo de su cuenta de Google, si no por el celular de su registro (últimos 10 dígitos), y si la familia tiene varios hijos activos, por la fase elegida al reservar. Si aun así hay duda, queda sin ficha y el panel muestra "¿Cuál hijo?" con un botón por hijo (une también sus clases fijas). Las reservas activas sin ficha de los últimos 60 días en adelante se unen al correr 043 y otra vez cuando una familia se registra o cambia su celular.
+
+- `reservas.nombre` no cambia: el evento de Google y el correo siguen con el nombre del adulto. Nada vuelve a quien reserva (su correo no está verificado). El nombre del niño solo sale en `pm_agenda` (administración y su docente).
+- Inicio no muestra reservas de fichas desactivadas; en Clases salen con la etiqueta "Desactivado" (historia intacta).
+- Para activarlo: correr `043_reservas_a_nombre_del_nino.sql` (dice cuántas reservas unió). No hay funciones que desplegar.
+
 ## Pendiente
 
 - Que la tarea de la mañana y /profe/ lean la historia del desarrollo (si Camilo lo pide).
