@@ -24,6 +24,7 @@ const vistas = ["v-entrar", "v-lista", "v-nino"];
 let rol = null;
 let ninos = [];
 let actual = null; // datos del niño abierto
+let verLineaBase = false;   // inicio: false = Mis clases, true = listado de Línea base
 let lineas = {};   // línea base por niño (migración 037); sin entrada = ciclo de clases
 
 // Sin la migración 037, nadie está en línea base.
@@ -172,30 +173,36 @@ async function cargarLista() {
   }
   const enLb = ninos.filter((n) => enLineaBase(lineas[n.id], Boolean(n.ultima_clase)));
   const enClases = ninos.filter((n) => !enLb.includes(n));
-  if (enLb.length) {
-    const sec = mgCrear("section", "pd-grupo pd-grupo-lb");
-    sec.append(mgCrear("h2", "pd-grupo-titulo", "📋 Línea base"),
-      mgCrear("p", "pd-suave", "Lo que subas aquí va directo a la carpeta Línea base del niño. Todavía no hay clases preparadas."));
+
+  if (verLineaBase) {
+    const volver = mgCrear("button", "pd-link", "← Volver a mis clases");
+    volver.onclick = () => { verLineaBase = false; cargarLista(); };
+    caja.append(volver, mgCrear("h2", "pd-grupo-titulo pd-lb-titulo", "📋 Línea base"),
+      mgCrear("p", "pd-suave", "Los niños a los que les estás haciendo la línea base. Lo que subas va directo a su carpeta Línea base."));
     const lista = mgCrear("div", "pd-tarjetas");
     for (const n of enLb) lista.append(tarjetaLineaBase(n, lineas[n.id]));
-    sec.append(lista);
-    caja.append(sec);
+    if (!enLb.length) lista.append(mgCrear("p", "pd-suave", "No tienes niños en línea base ahora. Administración te los asigna."));
+    return caja.append(lista);
   }
-  if (enClases.length) {
-    const sec = mgCrear("section", "pd-grupo");
-    if (enLb.length) sec.append(mgCrear("h2", "pd-grupo-titulo", "📚 Clases"));
-    const lista = mgCrear("div", "pd-tarjetas");
-    for (const n of enClases) {
-      const t = mgCrear("button", "pd-tarjeta");
-      const [clase, texto] = estadoDe(n);
-      const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
-      t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
-      t.onclick = () => abrirNino(n.id);
-      lista.append(t);
-    }
-    sec.append(lista);
-    caja.append(sec);
+
+  const boton = mgCrear("button", "pd-boton-lb");
+  boton.append(mgCrear("span", "pd-boton-lb-titulo", "📋 Línea base"),
+    mgCrear("span", "pd-boton-lb-sub", enLb.length
+      ? `${enLb.length} ${enLb.length === 1 ? "niño" : "niños"} por hacer →`
+      : "Ninguno ahora"));
+  boton.onclick = () => { verLineaBase = true; cargarLista(); window.scrollTo(0, 0); };
+  caja.append(boton, mgCrear("h2", "pd-grupo-titulo pd-clases-titulo", "📚 Mis clases"));
+  const lista = mgCrear("div", "pd-tarjetas");
+  for (const n of enClases) {
+    const t = mgCrear("button", "pd-tarjeta");
+    const [clase, texto] = estadoDe(n);
+    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
+    t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
+    t.onclick = () => abrirNino(n.id);
+    lista.append(t);
   }
+  if (!enClases.length) lista.append(mgCrear("p", "pd-suave", "Todavía no tienes niños en el ciclo de clases."));
+  caja.append(lista);
 }
 
 // Tarjeta de un niño en línea base: botón directo al reporte de la sesión de hoy.

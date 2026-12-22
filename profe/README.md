@@ -63,6 +63,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 | `supabase/migrations/033_para_casa.sql` | Actividades "Para casa" por niño (`casa_actividades`), lo que ve la familia y quién puede abrir cada PDF. |
 | `supabase/migrations/035_notas_de_voz.sql` | Notas de voz del profe (`pd_notas`) con su transcripción; `pd_estudiante` ahora también las entrega. |
 | `supabase/migrations/036_para_casa_objetivos.sql` | Objetivos de cada clase y cómo quedaron (`casa_objetivos`), qué refuerza cada actividad, y la corrección del profe. |
+| `supabase/migrations/039_linea_base_sin_cruces.sql` | Un niño con clases no puede quedar en línea base: quita esas marcas (sin tocar clases ni reportes), `adm_linea_base` responde TIENE_CLASES y `adm_pd_resumen` dice cuántas clases tiene cada niño. Termina con una tabla de revisión. |
 | `supabase/migrations/038_linea_base_automatica.sql` | Un niño sin clases entra solo a la línea base (4 sesiones) al pegar su carpeta Línea base; los que ya tienen clases no se tocan. `pd_lineas_base` devuelve qué sesiones ya tienen reporte. |
 | `supabase/migrations/037_linea_base.sql` | La línea base como etapa propia (`pd_linea_base`): carpeta Línea base de cada niño, sesiones previstas, "Terminé", aprobación del plan y profe del ciclo. |
 | `supabase/setup/panel_docente.sql` | Tarea de cada 15 minutos que llama a la función con `sincronizar_todo`. |
@@ -80,7 +81,7 @@ qué carpetas tiene cada uno se guarda en Supabase desde el panel administrativo
 
 ## La línea base (desde el 21 dic 2026)
 
-Desde el 22 dic (038): pegar la carpeta Línea base de un niño **sin clases** lo deja en línea base con 4 sesiones, sin otro paso. El inicio de `/profe/` separa los niños en "Línea base" (botón directo a "Subir reporte de línea base") y "Clases". Un niño sin etapa ya no dice "Todavía no hay clases aquí", sino "Aún no empieza".
+Desde el 22 dic (038): pegar la carpeta Línea base de un niño **sin clases** lo deja en línea base con 4 sesiones, sin otro paso. Desde el 22 dic (039), el inicio de `/profe/` tiene un solo botón "Línea base" que abre el listado de los niños a los que ese profe les hace la línea base; debajo, "Mis clases". Un niño sin etapa ya no dice "Todavía no hay clases aquí", sino "Aún no empieza".
 
 Antes del ciclo de clases, el niño hace su línea base (4 sesiones por defecto). Mientras tanto no hay
 clases diseñadas, así que el panel muestra la etapa en vez de "Buscar clases nuevas".
