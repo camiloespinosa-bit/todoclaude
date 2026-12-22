@@ -123,6 +123,19 @@ async function puede(req: Request, estudiante: string): Promise<boolean> {
   return r.ok && (await r.json().catch(() => false)) === true;
 }
 
+// ¿Puede abrir la clase preparada y subir el reporte? El profe fijo, administración o el profe de
+// reemplazo de una clase de hoy o mañana (pd_puede_clase, migración 045).
+async function puedeClase(req: Request, estudiante: string): Promise<boolean> {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token || !/^[0-9a-f-]{36}$/i.test(estudiante)) return false;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/pd_puede_clase`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_estudiante: estudiante }),
+  });
+  return r.ok && (await r.json().catch(() => false)) === true;
+}
+
 // ¿Puede abrir esta actividad de Para casa? (casa_puede_abrir, migración 033).
 async function puedeCasa(req: Request, actividad: string): Promise<boolean> {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
@@ -437,7 +450,7 @@ async function foto(req: Request, form: FormData | null) {
   const estudiante = String(form?.get("estudiante") ?? "");
   const numeroTexto = String(form?.get("numero") ?? "");
   const archivo = form?.get("foto");
-  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  if (!(await puedeClase(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
   if (!(archivo instanceof File) || archivo.size === 0 || archivo.size > MAX_FOTO || !/^image\/(jpeg|png|webp|heic|heif)$/.test(archivo.type)) {
     return responder({ error: "FOTO_INVALIDA" }, 400);
   }
@@ -553,7 +566,7 @@ async function notaDeVoz(req: Request, form: FormData | null) {
   const numeroTexto = String(form?.get("numero") ?? "");
   const duracion = Math.round(Number(form?.get("duracion") ?? 0));
   const archivo = form?.get("nota");
-  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  if (!(await puedeClase(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
   const tipo = archivo instanceof File ? archivo.type.split(";")[0] : "";
   if (!(archivo instanceof File) || archivo.size === 0 || archivo.size > MAX_NOTA || !/^(audio|video)\/[a-z0-9.+-]+$/.test(tipo)) {
     return responder({ error: "NOTA_INVALIDA" }, 400);
@@ -606,12 +619,73 @@ async function abrir(req: Request, cuerpo: Record<string, unknown>) {
   }
   const tipo = cuerpo.tipo === "foto" ? "pd_fotos" : "pd_clases";
   const fila = (await rest(`${tipo}?id=eq.${id}&select=estudiante_id,ruta`))?.[0];
-  if (!fila || !(await puede(req, fila.estudiante_id))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  if (!fila || !(await puedeClase(req, fila.estudiante_id))) return responder({ error: "NO_AUTORIZADO" }, 403);
   return responder({ url: await enlaceTemporal(fila.ruta) });
+}
+
+// Nombres y fechas de creación de TODOS los PDF de la carpeta (hasta 2000), para contar las clases.
+async function listarNombresPdfs(token: string, carpeta: string): Promise<{ name: string; createdTime: string }[]> {
+  const q = `'${carpeta}' in parents and mimeType = 'application/pdf' and trashed = false`;
+  const todos: { name: string; createdTime: string }[] = [];
+  let pagina = "";
+  for (let i = 0; i < 2; i++) {
+    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&pageSize=1000` +
+      `&fields=${encodeURIComponent("nextPageToken,files(name,createdTime)")}&supportsAllDrives=true&includeItemsFromAllDrives=true` +
+      (pagina ? `&pageToken=${encodeURIComponent(pagina)}` : "");
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    const datos = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`Drive no listó la carpeta: ${datos?.error?.message ?? r.status}`);
+    todos.push(...(datos.files ?? []));
+    pagina = datos.nextPageToken ?? "";
+    if (!pagina) break;
+  }
+  return todos;
+}
+
+export type Progreso = { ciclo: number; clase: number; total: number; por_ciclo: Record<string, number>; clase_desde: string | null };
+
+// Cuenta las clases de una carpeta: una clase = un número dentro de un ciclo, tenga uno o varios PDF.
+// "Ciclo2_Sesion4_Guía" y "Ciclo2_Sesion4_Materiales" son la misma clase 4 del ciclo 2.
+export function contarClases(archivos: { name: string; createdTime?: string }[]): Progreso | null {
+  const clases = new Map<string, { ciclo: number; numero: number; desde: string | null }>();
+  for (const a of archivos) {
+    const numero = numeroDeClase(a.name);
+    if (numero === null) continue;
+    const ciclo = cicloDe(a.name);
+    const k = `${ciclo}:${numero}`;
+    const previo = clases.get(k);
+    const desde = a.createdTime ?? null;
+    if (!previo) clases.set(k, { ciclo, numero, desde });
+    else if (desde && (!previo.desde || desde < previo.desde)) previo.desde = desde;
+  }
+  if (clases.size === 0) return null;
+  const lista = [...clases.values()];
+  const ciclo = Math.max(...lista.map((c) => c.ciclo));
+  const actual = lista.filter((c) => c.ciclo === ciclo).sort((a, b) => b.numero - a.numero)[0];
+  const por_ciclo: Record<string, number> = {};
+  for (const c of lista) por_ciclo[String(c.ciclo)] = (por_ciclo[String(c.ciclo)] ?? 0) + 1;
+  return { ciclo, clase: actual.numero, total: lista.length, por_ciclo, clase_desde: actual.desde };
+}
+
+// Guarda en pd_progreso (migración 045) el ciclo, la clase actual y el total real de clases.
+async function guardarProgreso(token: string, estudiante: string, carpetaClases: string) {
+  const p = contarClases(await listarNombresPdfs(token, carpetaClases));
+  if (!p) {
+    await rest(`pd_progreso?estudiante_id=eq.${estudiante}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    return;
+  }
+  await rest("pd_progreso?on_conflict=estudiante_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ estudiante_id: estudiante, ...p, actualizado_en: new Date().toISOString() }),
+  });
 }
 
 // Copia al panel los PDF de las dos últimas clases de un niño. Devuelve cuántos copió.
 async function sincronizarEstudiante(token: string, estudiante: string, carpetaClases: string): Promise<number> {
+  // El conteo no debe tumbar la copia de las clases (p. ej. si aún no se corrió la 045).
+  try { await guardarProgreso(token, estudiante, carpetaClases); }
+  catch (e) { console.error("progreso", estudiante, (e as Error).message); }
   const todos = (await listarPdfs(token, carpetaClases)).map((a) => ({ ...a, numero: numeroDeClase(a.name), ciclo: cicloDe(a.name) }));
   // Solo el ciclo más reciente: así "Ciclo2_Sesion3" va después de "Sesion7" del ciclo 1.
   const cicloActual = Math.max(1, ...todos.map((a) => a.ciclo));
@@ -780,7 +854,7 @@ async function reintentarFotos(token: string) {
 
 async function sincronizar(req: Request, cuerpo: Record<string, unknown>) {
   const estudiante = String(cuerpo.estudiante ?? "");
-  if (!(await puede(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
+  if (!(await puedeClase(req, estudiante))) return responder({ error: "NO_AUTORIZADO" }, 403);
   const destino = await carpetas(estudiante);
   if (!destino) return responder({ error: "SIN_CARPETAS" }, 400);
   const token = await tokenDeGoogle();
