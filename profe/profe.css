@@ -151,3 +151,9 @@ body.pd .pd-hero p { margin: 4px 0 0; color: #fff; opacity: .92; }
 .pd-boton-volver { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 12px 22px; border-radius: 999px; font: inherit;
   font-weight: 700; color: var(--azul); background: #fff; border: 2px solid var(--azul); cursor: pointer; box-shadow: var(--sombra); }
 .pd-boton-volver:hover { background: var(--tint-azul); }
+
+/* Profe de reemplazo (migración 045): ve al niño solo el día antes y el día de esa clase. */
+.pd-tarjeta-reemplazo { border: 2px solid var(--naranja); }
+.pd-chip-reemplazo { display: inline-block; margin-bottom: 8px; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .85rem;
+  background: var(--tint-naranja); color: var(--naranja-profundo); }
+.pd-card[hidden] { display: none; }

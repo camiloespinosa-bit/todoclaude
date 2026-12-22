@@ -133,6 +133,28 @@ async function arrancar() {
 
 // ---------- Mis estudiantes ----------
 
+// Profe de reemplazo (migración 045): "Reemplazo · hoy 9 am" o "Reemplazo · mañana 3 pm".
+function textoReemplazo(r) {
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: MG_ZONA }).format(new Date());
+  const h = Math.floor(r.inicio / 60), m = r.inicio % 60;
+  const hora = `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+  return `Reemplazo · ${r.fecha === hoy ? "hoy" : "mañana"} ${hora}`;
+}
+
+// "Ciclo 2 · clase 4" con el conteo real (migración 045); si aún no hay conteo, "clase 4".
+function textoClase(n, clase) {
+  const p = n.progreso;
+  if (p && p.clase === clase) return `Ciclo ${p.ciclo} · clase ${clase}`;
+  return `clase ${clase}`;
+}
+
+// ¿Ya se dio la clase actual? Con el conteo real se mira que el reporte sea de después de prepararla
+// (así una foto de la clase 4 del ciclo 1 no cuenta para la clase 4 del ciclo 2).
+function claseDada(n, clase, foto) {
+  if (n.progreso && n.progreso.clase === clase) return Boolean(n.progreso.actual_dada);
+  return Boolean(foto && foto.numero >= clase);
+}
+
 function estadoDe(n) {
   const clase = n.ultima_clase;
   const foto = n.ultima_foto;
@@ -144,7 +166,7 @@ function estadoDe(n) {
     return ["espera", "⏳ Clase 1 se está preparando"];
   }
   if (!clase) return ["gris", "Aún no empieza · lo pone en marcha administración"];
-  if (foto && foto.numero >= clase) return ["espera", `⏳ Clase ${clase + 1} se está preparando`];
+  if (claseDada(n, clase, foto)) return ["espera", `⏳ Clase ${clase + 1} se está preparando`];
   return ["lista", `✓ Clase ${clase} lista`];
 }
 
@@ -196,7 +218,11 @@ async function cargarLista() {
   for (const n of enClases) {
     const t = mgCrear("button", "pd-tarjeta");
     const [clase, texto] = estadoDe(n);
-    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en la clase ${n.ultima_clase}` : null].filter(Boolean).join(" · ");
+    const sub = [MG_PROGRAMAS[n.programa] ?? "Programa", n.ultima_clase ? `va en ${textoClase(n, n.ultima_clase)}` : null].filter(Boolean).join(" · ");
+    if (n.reemplazo) {
+      t.classList.add("pd-tarjeta-reemplazo");
+      t.append(mgCrear("span", "pd-chip-reemplazo", textoReemplazo(n.reemplazo)));
+    }
     t.append(mgCrear("h2", "", n.nombre), mgCrear("p", "pd-suave", sub), mgCrear("span", `pd-estado ${clase}`, texto));
     t.onclick = () => abrirNino(n.id);
     lista.append(t);
@@ -244,7 +270,7 @@ async function abrirNino(id) {
     return aviso("m-foto", e.message);
   }
   pintarNino();
-  cargarObjetivos(id);
+  if (!actual.reemplazo) cargarObjetivos(id);
 }
 
 // ---------- Objetivos de cada clase (migración 036) ----------
@@ -397,7 +423,10 @@ function pintarNino() {
   const n = actual;
   $("n-nombre").textContent = n.nombre;
   $("pd-hero").classList.remove("lb");
-  $("h-chip").hidden = true;
+  $("h-chip").hidden = !n.reemplazo;
+  $("h-chip").textContent = n.reemplazo ? textoReemplazo(n.reemplazo) : "Línea base";
+  $("sug-card").hidden = Boolean(n.reemplazo);
+  $("obj-card").hidden = true;
   $("h-sesiones").hidden = true;
   $("btn-buscar").hidden = false;
   $("lb-card").hidden = true;
@@ -406,10 +435,11 @@ function pintarNino() {
   const numeros = n.clases.map((c) => c.numero).filter((x) => x !== null);
   const ultima = numeros.length ? Math.max(...numeros) : null;
   const foto = n.fotos[0] ?? null;
-  const yaFoto = foto && ultima && foto.numero >= ultima;
+  const yaFoto = Boolean(ultima) && claseDada(n, ultima, foto);
+  const nombreClase = textoClase(n, ultima).replace(/^c/, "C");
 
   if (ultima) {
-    $("h-titulo").textContent = yaFoto ? `Clase ${ultima} (ya diste esta)` : `Clase ${ultima} de hoy`;
+    $("h-titulo").textContent = yaFoto ? `${nombreClase} (ya se dio)` : `${nombreClase} de hoy`;
     $("h-sub").textContent = yaFoto
       ? `La clase ${ultima + 1} se prepara con tu foto en la próxima revisión del día.`
       : ultima > 1 ? `Preparada a partir de la foto de la clase ${ultima - 1}.` : "Lista para dar.";

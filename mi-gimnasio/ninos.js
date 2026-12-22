@@ -2,7 +2,7 @@
 // /mnt/project-files/disenos/panel-admin-propuesta.png en el proyecto).
 //
 // - Cada niño es una tarjeta con su estado a la vista: carpetas de Drive, si su familia puede ver la
-//   app, su etapa (línea base o clases) y cuántas clases hay en el panel del profe.
+//   app, su etapa (línea base o clases) y cuántas clases lleva de verdad (pd_progreso, migración 045).
 // - Al tocarla se abre su ficha con todo junto: carpetas (antes "Carpetas y profes"), familia y app,
 //   profe y línea base, y desactivar (antes al final de "Fichas y cuentas").
 // - No hay funciones nuevas en la base: usa adm_pd_resumen y adm_lineas_base (carpetas.js),
@@ -104,7 +104,8 @@ function nnTarjeta(e, s, i) {
   if (NN_APP_VISIBLE) est.append(nnPunto(...NN_APP[s.app]));
   est.append(nnPunto(...NN_ETAPA[s.etapa]));
   const n = mgCrear("span", "ad-est");
-  n.append(mgCrear("i", "ad-punto azul", String(s.clases)), document.createTextNode(s.clases === 1 ? "Clase en el panel" : "Clases en el panel"));
+  if (e.progreso) n.append(mgCrear("i", "ad-punto azul", String(e.progreso.total)), document.createTextNode(`${e.progreso.total === 1 ? "clase" : "clases"} · va en ciclo ${e.progreso.ciclo}, clase ${e.progreso.clase}`));
+  else n.append(mgCrear("i", "ad-punto azul", String(s.clases ? "…" : 0)), document.createTextNode(s.clases ? "En clases" : "Sin clases"));
   est.append(n);
   b.append(cab, est);
   b.addEventListener("click", () => nnAbrirFicha(e.id));
@@ -212,7 +213,7 @@ function nnPintarFicha(e) {
     mgCrear("p", null, [PS_FASE[s.pers?.fase], PS_PROGRAMA[s.pers?.programa ?? e.programa], s.profes.length ? s.profes.join(", ") : "Sin profe"].filter(Boolean).join(" · ")));
   const tags = mgCrear("div", "ad-ftags");
   if (NN_APP_VISIBLE) tags.append(mgCrear("span", `ad-tw ${s.app === "ok" ? "ok" : "no"}`, s.app === "ok" ? "✓ La familia puede ver la app" : s.app === "falta" ? "La familia aún no ve la app: falta la autorización" : "Sin cuenta de familia"));
-  tags.append(mgCrear("span", "ad-tw", s.etapa === "clases" ? `${s.clases} ${s.clases === 1 ? "clase" : "clases"} en el panel` : NN_ETAPA[s.etapa][1]));
+  tags.append(mgCrear("span", "ad-tw", s.etapa === "clases" ? cpTextoClases(e) : NN_ETAPA[s.etapa][1]));
   if (!s.conCarpetas) tags.append(mgCrear("span", "ad-tw no", "Faltan carpetas"));
   if (s.pers?.es_prueba) tags.append(mgCrear("span", "ad-tw", "De prueba"));
   cab.append(nnAvatar(e.nombre, i, "grande"), t, tags);

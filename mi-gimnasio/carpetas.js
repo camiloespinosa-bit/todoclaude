@@ -146,12 +146,33 @@ function cpBoton(texto, clase, accion) {
   return b;
 }
 
+// Conteo real de clases (migración 045): ciclo actual, clase en que va y total de todos los ciclos.
+// Lo cuenta la función `clases` en la carpeta Clases de Drive cada 15 minutos.
+function cpTextoClases(e) {
+  const p = e.progreso;
+  if (!p) return Number(e.clases) > 0 ? "En clases" : "Sin clases";
+  return `Ciclo ${p.ciclo} · clase ${p.clase} · ${p.total} en total`;
+}
+
+// La frase larga: cuántas se han dado y de qué ciclos.
+function cpDetalleClases(e) {
+  const p = e.progreso;
+  if (!p) return Number(e.clases) > 0 ? "Ya va en el ciclo de clases. El conteo de clases aparece en unos minutos." : "";
+  const ciclos = Object.entries(p.por_ciclo ?? {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+  const partes = ciclos.map(([c, n]) => `${n} del ciclo ${c}`);
+  const lista = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}` : partes[0];
+  const base = `Lleva ${p.total} ${p.total === 1 ? "clase" : "clases"} (${lista}).`;
+  return p.actual_dada
+    ? `${base} La clase ${p.clase} del ciclo ${p.ciclo} ya se dio; la siguiente se prepara sola.`
+    : `${base} La clase ${p.clase} del ciclo ${p.ciclo} está preparada y espera su reporte, así que se han dado ${p.dadas}.`;
+}
+
 // Línea base (migración 037): ponerla, terminarla por el profe, aprobar el plan y elegir el profe del ciclo.
 function cpLineaBase(e, l, docentes) {
   const caja = mgCrear("div", "cp-lb");
   caja.append(mgCrear("h3", null, "Línea base"));
   if (!l && Number(e.clases) > 0) {
-    caja.append(mgCrear("p", "mg-suave", `Ya va en el ciclo de clases (${e.clases} ${Number(e.clases) === 1 ? "clase" : "clases"} en el panel). Su línea base ya se hizo.`));
+    caja.append(mgCrear("p", "mg-suave", `${cpDetalleClases(e)} Su línea base ya se hizo.`));
     return caja;
   }
   if (!l) {
