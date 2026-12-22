@@ -5,7 +5,8 @@
 --    reserva a mano ("Unir con ficha…" o "Es de …"), la base recuerda ese correo y ese celular para
 --    esa ficha (tabla reserva_contactos) y une sola las demás reservas pendientes con el mismo
 --    contacto. Las próximas reservas con ese contacto se unen solas. Si se suelta la reserva (sin
---    ficha), se olvida ese contacto para esa ficha.
+--    ficha), se olvida ese contacto para esa ficha. Al correr este archivo se recuerdan también los
+--    contactos de las reservas que ya están unidas a una ficha.
 --
 -- 2. La clase toma sola al profe del niño. Cuando una clase (sesión) sin docente tiene niños con
 --    ficha, y entre todos tienen un solo profe asignado (pd_docente_estudiantes, cuenta activa), la
@@ -33,6 +34,21 @@ create table if not exists public.reserva_contactos (
 create index if not exists reserva_contactos_valor on public.reserva_contactos (tipo, valor);
 alter table public.reserva_contactos enable row level security;
 revoke all on public.reserva_contactos from public, anon, authenticated;
+
+-- Las reservas que ya están unidas a una ficha (a mano o por 043) dejan su correo y su celular
+-- recordados, para que las próximas con ese contacto se unan solas. Las de la app de familias no
+-- hacen falta: ya traen el correo de la cuenta.
+insert into reserva_contactos (estudiante_id, tipo, valor)
+select distinct r.estudiante_id, 'correo', lower(btrim(r.correo))
+  from reservas r join estudiantes e on e.id = r.estudiante_id
+ where r.estado = 'activa' and coalesce(r.politica_version, '') <> 'app-familias' and length(btrim(r.correo)) >= 5
+on conflict do nothing;
+insert into reserva_contactos (estudiante_id, tipo, valor)
+select distinct r.estudiante_id, 'celular', solo_10_digitos(r.telefono)
+  from reservas r join estudiantes e on e.id = r.estudiante_id
+ where r.estado = 'activa' and coalesce(r.politica_version, '') <> 'app-familias'
+   and length(coalesce(solo_10_digitos(r.telefono), '')) = 10
+on conflict do nothing;
 
 -- Misma idea que en 043, sumando los contactos recordados. Fichas activas que pueden ser de la reserva.
 create or replace function public.reserva_candidatas(p_correo text, p_telefono text)
