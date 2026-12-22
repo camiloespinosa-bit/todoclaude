@@ -377,3 +377,14 @@ dialog.mg-dialogo::backdrop { background: rgba(29, 63, 84, .4); }
 .ps-casilla { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
 .ps-casilla input { margin-top: 4px; }
 .ps-acciones { justify-content: flex-end; }
+
+/* Para casa: descargar y enviar los PDF como archivo (no como enlace). */
+.casa-acciones button { display: inline-flex; align-items: center; gap: 6px; }
+.casa-acciones svg, .casa-todas svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.casa-enviar, .casa-todas { border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; color: #fff; background: var(--verde); }
+.casa-ver { border: 1px solid var(--linea); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; color: var(--azul-oscuro); background: #fff; }
+.casa-todas { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px 16px; font-size: .9rem; }
+.casa-acciones button:disabled, .casa-todas:disabled { opacity: .7; cursor: wait; }
+.casa-otra-app { border-left: 6px solid var(--naranja); }
+.casa-otra-app b { display: block; color: var(--azul-oscuro); margin-bottom: 4px; }
+.casa-otra-app p { font-size: .88rem; margin: 0 0 10px; }
