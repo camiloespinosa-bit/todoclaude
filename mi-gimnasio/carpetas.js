@@ -15,6 +15,7 @@ Object.assign(MG_ERRORES, {
   SESIONES_INVALIDAS: "El número de sesiones debe estar entre 1 y 20.",
   SIN_CARPETA_LINEA_BASE: "Primero une su carpeta Línea base de Drive (arriba) y guarda las carpetas.",
   SIN_CARPETAS: "Primero guarda las carpetas Buzón y Clases.",
+  CARPETA_REPETIDA: "Ese enlace de Drive ya está guardado en otra casilla. Cada carpeta es de un solo niño y una sola casilla.",
   TIENE_CLASES: "Este niño ya tiene clases en el panel: su línea base ya se hizo.",
 });
 
@@ -49,6 +50,26 @@ function cpAviso(texto, ok = false) {
 }
 
 // Guarda las dos carpetas de un niño. Devuelve true si quedaron guardadas (o borradas a propósito).
+// Antes de guardar: ¿algún enlace ya está en otra casilla de este niño o en la ficha de otro?
+// (migración 040 lo rechaza también en la base de datos; aquí se dice dónde está).
+function cpRepetida(estudianteId, valores) {
+  const nuevos = Object.entries(valores).map(([casilla, v]) => [casilla, cpIdDeCarpeta(v)]).filter(([, id]) => id);
+  for (let i = 0; i < nuevos.length; i++) {
+    for (let j = i + 1; j < nuevos.length; j++) {
+      if (nuevos[i][1] === nuevos[j][1]) return `Pusiste el mismo enlace en "${nuevos[i][0]}" y en "${nuevos[j][0]}". Cada casilla lleva una carpeta distinta.`;
+    }
+  }
+  const casillas = { carpeta_buzon: "Buzón", carpeta_clases: "Clases", carpeta_linea_base: "Línea base" };
+  for (const otro of cpDatos?.estudiantes ?? []) {
+    if (otro.id === estudianteId) continue;
+    for (const [campo, nombre] of Object.entries(casillas)) {
+      const hallado = nuevos.find(([, id]) => id === otro[campo]);
+      if (hallado) return `El enlace de "${hallado[0]}" ya es la carpeta ${nombre} de ${otro.nombre}. Revisa que sea la carpeta de este niño.`;
+    }
+  }
+  return null;
+}
+
 async function cpGuardarCarpetas(estudianteId, buzon, clases) {
   const b = cpIdDeCarpeta(buzon);
   const c = cpIdDeCarpeta(clases);
@@ -203,6 +224,8 @@ function pintarCarpetas() {
     const guardar = mgCrear("button", "mg-boton mg-boton-chico", "Guardar carpetas");
     guardar.type = "button";
     guardar.addEventListener("click", async () => {
+      const repetida = cpRepetida(e.id, { "Buzón": ib.value, "Clases": ic.value, "Línea base": il.value });
+      if (repetida) return cpAviso(repetida);
       guardar.disabled = true;
       try {
         const quedaron = await cpGuardarCarpetas(e.id, ib.value, ic.value);
