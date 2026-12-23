@@ -33,6 +33,10 @@ const MG_ERRORES = {
   SIN_DATOS_SENSIBLES: "Para guardar la historia del desarrollo hace falta el Sí en la información de salud y desarrollo.",
   SIN_CODIGOS: "No se pudo crear el código. Inténtalo otra vez.",
   FUNCION_FALTA: "Falta activar esta parte en Supabase (ver mi-gimnasio/README.md).",
+  // Diagnóstico de oído (migración 046)
+  SIN_AUTORIZACION: "Para seguir, marca la casilla de autorización.",
+  NOMBRE_INVALIDO: "Escribe tu nombre.",
+  SIN_ITEMS: "El diagnóstico aún no tiene sus frases cargadas.",
 };
 
 function mgLeer() {

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagnóstico de oído gratis | El Gimnasio del Cerebro</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/img/logo/logo-aro-oki-512.png" />
+  <link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png" />
+  <!-- vista-previa:inicio (generado por _herramientas/vista-previa/aplicar.py) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="El Gimnasio del Cerebro" />
+  <meta property="og:title" content="Diagnóstico de oído gratis | El Gimnasio del Cerebro" />
+  <meta property="og:description" content="Descubre en 15 minutos qué sonidos del inglés junta tu oído. Diagnóstico gratis." />
+  <meta property="og:url" content="https://gimnasiodelcerebro.co/diagnostico/" />
+  <meta property="og:image" content="https://gimnasiodelcerebro.co/assets/img/og/og-oki.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_CO" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- vista-previa:fin -->
+  <meta name="description" content="Descubre en 15 minutos qué sonidos del inglés junta tu oído. Diagnóstico gratis." />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="diagnostico.css" />
+</head>
+<body>
+  <main class="dg">
+    <header class="dg-top">
+      <img src="../assets/img/oki/oki-base-saludo.svg" alt="" />
+      <b>GIMNASIO DEL CEREBRO</b>
+      <span id="paso"></span>
+    </header>
+    <div id="progreso" class="dg-prog" hidden><i></i><i></i><i></i></div>
+
+    <!-- Cargando -->
+    <section id="v-cargando" class="dg-body"><p class="dg-suave">Cargando…</p></section>
+
+    <!-- Cerrado (antes de que el abogado apruebe la autorización) -->
+    <section id="v-cerrado" class="dg-body" hidden>
+      <img class="dg-oki" src="../assets/img/oki/oki-pensando.svg" alt="" />
+      <h1>El diagnóstico abre muy pronto</h1>
+      <p>Estamos terminando de prepararlo. Vuelve en unos días.</p>
+      <button id="btn-salir-cerrado" class="dg-btn sec" hidden>Salir</button>
+    </section>
+
+    <!-- 1 · Entrada -->
+    <section id="v-entrada" class="dg-body" hidden>
+      <img class="dg-oki" src="../assets/img/oki/oki-sorpresa.svg" alt="Oki sorprendido" />
+      <div class="dg-kick">Diagnóstico gratis · 15 minutos</div>
+      <h1>¿Por qué no entiendes lo que dicen en inglés?</h1>
+      <p>3 partes: escribe lo que suena, igual o diferente, y lee en voz alta. Al final ves tu mapa de oído aquí mismo.</p>
+      <input id="nombre" class="dg-in" placeholder="Tu nombre" maxlength="60" autocomplete="given-name" />
+      <label class="dg-chk"><input type="checkbox" id="acepta" />
+        <span>Autorizo al Gimnasio del Cerebro a guardar mis datos y mis grabaciones. Entiendo que <b>una inteligencia artificial analiza mi voz</b> para darme el resultado. <a href="../privacidad.html" target="_blank" rel="noopener">Política de datos</a></span>
+      </label>
+      <div id="sin-sesion">
+        <button id="btn-google" class="dg-btn sec">Continuar con Google</button>
+        <div class="dg-o">o</div>
+        <input id="correo" class="dg-in" type="email" placeholder="Tu correo · te enviamos un enlace" autocomplete="email" />
+        <button id="btn-correo" class="dg-btn">Enviarme el enlace</button>
+      </div>
+      <button id="btn-empezar" class="dg-btn" hidden>Empezar</button>
+      <p id="msg-entrada" class="dg-msg" role="status"></p>
+      <p class="dg-mini">Ponte audífonos y busca un lugar en silencio.</p>
+    </section>
+
+    <!-- 2 · Dictado -->
+    <section id="v-dictado" class="dg-body" hidden>
+      <div class="dg-kick" id="dic-kick"></div>
+      <h1>Escribe lo que suena</h1>
+      <p>No lo que crees que dijo. Si no es una palabra, escríbela como la oyes.</p>
+      <button id="dic-play" class="dg-play" aria-label="Escuchar"></button>
+      <div class="dg-dots" id="dic-dots"></div>
+      <textarea id="dic-texto" class="dg-in" rows="3" placeholder="Escribe aquí…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+      <button id="dic-sig" class="dg-btn">Siguiente</button>
+    </section>
+
+    <!-- 3 · Pares -->
+    <section id="v-pares" class="dg-body" hidden>
+      <div class="dg-kick" id="par-kick"></div>
+      <h1>¿Las dos palabras suenan igual o diferente?</h1>
+      <p>Vas a oír dos palabras seguidas. Solo una vez.</p>
+      <button id="par-play" class="dg-play" aria-label="Escuchar"></button>
+      <div class="dg-two"><button id="par-igual" class="dg-btn sec" disabled>Igual</button><button id="par-dif" class="dg-btn sec" disabled>Diferente</button></div>
+      <div class="dg-box">Las voces de esta prueba no se usan en clase. Así medimos tu oído, no tu memoria.</div>
+    </section>
+
+    <!-- 4 · Lectura -->
+    <section id="v-lectura" class="dg-body" hidden>
+      <div class="dg-kick" id="lec-kick"></div>
+      <h1>Lee en voz alta</h1>
+      <div class="dg-big" id="lec-frase"></div>
+      <button id="lec-rec" class="dg-play rec" aria-label="Grabar"></button>
+      <div class="dg-dots" id="lec-estado">Toca para grabar · toca otra vez para parar</div>
+      <div class="dg-box">Una inteligencia artificial escucha cada frase y marca qué palabras se entienden. Tu resultado sale al terminar.</div>
+      <button id="lec-sig" class="dg-btn" disabled>Siguiente</button>
+    </section>
+
+    <!-- 5 · Resultado -->
+    <section id="v-resultado" class="dg-body" hidden>
+      <img class="dg-oki" src="../assets/img/oki/oki-celebrando.svg" alt="Oki celebrando" />
+      <div class="dg-kick" id="res-kick">Tu mapa de oído</div>
+      <h1>Tu oído junta sonidos que en inglés son distintos</h1>
+      <div class="dg-score" id="res-score"></div>
+      <div id="res-barras"></div>
+      <div id="res-costaron"></div>
+      <button id="btn-nivel0" class="dg-btn ve">Empezar el Nivel 0</button>
+      <p id="msg-nivel0" class="dg-msg" role="status"></p>
+      <p class="dg-mini">Tu resultado queda guardado. Al terminar el Nivel 0 repites la prueba y comparas.</p>
+    </section>
+  </main>
+  <script src="../reservas/config.js"></script>
+  <script src="../mi-gimnasio/sesion.js"></script>
+  <script src="grabar.js"></script>
+  <script src="diagnostico.js"></script>
+</body>
+</html>
