@@ -1,5 +1,13 @@
-// Función del servidor (Supabase Edge Function) del diagnóstico de oído: califica la lectura con la IA
-// de Azure (evaluación de pronunciación). Ver diagnostico/README.md y la migración 046.
+// Función del servidor (Supabase Edge Function) del diagnóstico de oído: califica la lectura con IA.
+// Ver diagnostico/README.md y la migración 046.
+//
+// Dos maneras, según los secretos que haya:
+// - Con AZURE_SPEECH_KEY: evaluación de pronunciación de Azure (puntaje por palabra y por sonido).
+// - Si no (lo normal hoy, 23 dic: Azure no le abrió la cuenta a Camilo): se transcribe con OpenAI
+//   (OPENAI_API_KEY, la misma de las notas de voz de `clases`) SIN darle la frase esperada, y se
+//   compara palabra por palabra con la frase. Mide si una máquina entiende lo que dijo, no los sonidos.
+//   Ojo: el transcriptor puede "corregir" una palabra mal dicha si la adivina por contexto, así que el
+//   resultado puede salir algo mejor de lo real. Se valida en el piloto contra el oído del docente.
 //
 // POST con el audio de UNA frase en el cuerpo (WAV PCM 16 kHz mono, máximo 30 segundos) y en el enlace
 // ?intento=<uuid>&item=<id>. Exige la sesión (Authorization: Bearer ...) de la persona dueña del intento.
@@ -8,7 +16,8 @@
 // al terminar.
 //
 // Secretos (Edge Functions > Secrets):
-//   AZURE_SPEECH_KEY: la clave del servicio de voz de Azure (KEY 1).
+//   OPENAI_API_KEY: ya existe (notas de voz de `clases`). Se usa si no hay clave de Azure.
+//   AZURE_SPEECH_KEY (opcional): la clave del servicio de voz de Azure (KEY 1).
 //   AZURE_SPEECH_REGION: la región del servicio, por ejemplo eastus.
 //   AZURE_SPEECH_ENDPOINT (opcional): si Azure muestra un "Endpoint" propio del recurso
 //     (https://<nombre>.cognitiveservices.azure.com), se usa ese en vez del de la región.
@@ -29,6 +38,8 @@ const SERVICE_KEY: string = (() => {
 const AZURE_KEY = Deno.env.get("AZURE_SPEECH_KEY") ?? "";
 const AZURE_REGION = Deno.env.get("AZURE_SPEECH_REGION") ?? "eastus";
 const AZURE_ENDPOINT = (Deno.env.get("AZURE_SPEECH_ENDPOINT") ?? "").replace(/\/+$/, "");
+const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
+const MODELO_VOZ = "gpt-4o-mini-transcribe";
 const MAX_AUDIO = 1024 * 1024; // 1 MB = unos 30 s de WAV a 16 kHz
 
 const CORS = {
@@ -65,7 +76,7 @@ function base64(texto: string) {
 }
 
 // Llama a Azure. Devuelve las palabras con su puntaje y tipo de error, y el puntaje de la frase.
-async function evaluar(audio: Uint8Array, referencia: string) {
+async function evaluar(audio: Uint8Array<ArrayBuffer>, referencia: string) {
   const base = AZURE_ENDPOINT
     ? `${AZURE_ENDPOINT}/stt/speech/recognition/conversation/cognitiveservices/v1`
     : `https://${AZURE_REGION}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1`;
@@ -101,10 +112,59 @@ async function evaluar(audio: Uint8Array, referencia: string) {
   return { palabras, puntaje: Number(pa.AccuracyScore ?? 0) };
 }
 
+// Palabras en minúsculas, sin signos (deja el apóstrofo), igual que diag_palabras en la base.
+function palabrasDe(t: string): string[] {
+  return t.toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9' ]+/g, " ").trim().split(/\s+/).filter(Boolean);
+}
+
+// Si la frase dice "it's" y el transcriptor escribió "it is", se juntan para que cuente igual.
+const CONTRACCIONES: Record<string, string> = { is: "'s", has: "'s", am: "'m", would: "'d", had: "'d", are: "'re", will: "'ll", not: "n't" };
+function unirContracciones(dicho: string[], ref: string[]): string[] {
+  const enFrase = new Set(ref);
+  const sal: string[] = [];
+  for (let i = 0; i < dicho.length; i++) {
+    const sig = dicho[i + 1];
+    const unida = sig && CONTRACCIONES[sig] ? (sig === "not" ? dicho[i] + "n't" : dicho[i] + CONTRACCIONES[sig]) : "";
+    if (unida && enFrase.has(unida)) { sal.push(unida); i++; } else sal.push(dicho[i]);
+  }
+  return sal;
+}
+
+// Transcribe con OpenAI sin pista de la frase y alinea (subsecuencia común más larga) con la frase:
+// cada palabra de la frase que aparece en orden cuenta como entendida; las demás, como mal dichas.
+async function transcribirYComparar(audio: Uint8Array<ArrayBuffer>, referencia: string) {
+  const form = new FormData();
+  form.append("file", new Blob([audio], { type: "audio/wav" }), "lectura.wav");
+  form.append("model", MODELO_VOZ);
+  form.append("language", "en");
+  form.append("response_format", "json");
+  const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST", headers: { Authorization: `Bearer ${OPENAI_KEY}` }, body: form,
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok || typeof datos.text !== "string") throw new Error(`La transcripción falló: ${datos?.error?.message ?? r.status}`);
+  const ref = palabrasDe(referencia), dicho = unirContracciones(palabrasDe(datos.text), ref);
+  const L = Array.from({ length: ref.length + 1 }, () => new Array(dicho.length + 1).fill(0));
+  for (let i = ref.length - 1; i >= 0; i--) {
+    for (let j = dicho.length - 1; j >= 0; j--) {
+      L[i][j] = ref[i] === dicho[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    }
+  }
+  const ok = new Array(ref.length).fill(false);
+  for (let i = 0, j = 0; i < ref.length && j < dicho.length;) {
+    if (ref[i] === dicho[j]) { ok[i] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
+  }
+  const palabras = ref.map((w, k) => ({ w, acc: ok[k] ? 100 : 0, err: ok[k] ? "None" : "Mispronunciation" }));
+  const puntaje = ref.length ? Math.round((ok.filter(Boolean).length / ref.length) * 100) : 0;
+  return { palabras, puntaje, transcripcion: datos.text as string };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ error: "Solo POST" }, 405);
-  if (!AZURE_KEY) return responder({ error: "Falta AZURE_SPEECH_KEY en los secretos" }, 500);
+  if (!AZURE_KEY && !OPENAI_KEY) return responder({ error: "Falta OPENAI_API_KEY (o AZURE_SPEECH_KEY) en los secretos" }, 500);
 
   try {
     const uid = await usuario(req);
@@ -134,7 +194,7 @@ Deno.serve(async (req) => {
       body: audio,
     }).catch(() => null);
 
-    const { palabras, puntaje } = await evaluar(audio, it.texto);
+    const { palabras, puntaje } = AZURE_KEY ? await evaluar(audio, it.texto) : await transcribirYComparar(audio, it.texto);
     await rest("rpc/diag_guardar_lectura", {
       method: "POST",
       body: JSON.stringify({ p_intento: intento, p_item: item, p_palabras: palabras, p_puntaje: puntaje }),

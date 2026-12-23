@@ -7,8 +7,12 @@ Página: `gimnasiodelcerebro.co/diagnostico/`. Diseño aprobado por Camilo el 23
   entrar con Google o con un enlace al correo.
 - **Dictado:** 10 frases, máximo 3 escuchas, escribe lo que suena.
 - **Pares:** 20 pares, una escucha, "Igual" o "Diferente" (6 suenan igual).
-- **Lectura:** 10 frases grabadas; la califica Azure (evaluación de pronunciación) en la función
-  `diagnostico`. La grabación se guarda en el bucket privado `diagnostico` para el piloto.
+- **Lectura:** 10 frases grabadas, calificadas en la función `diagnostico`. Hoy se transcriben con
+  OpenAI (`gpt-4o-mini-transcribe`, la misma clave de las notas de voz) sin darle la frase, y se
+  compara palabra por palabra: mide si una máquina entiende lo que dijo, no los sonidos. Puede salir
+  algo mejor de lo real si el transcriptor adivina una palabra por contexto. Si algún día hay clave de
+  Azure (`AZURE_SPEECH_KEY`), la función usa su evaluación de pronunciación. Azure no le abrió la
+  cuenta a Camilo el 23 dic. La grabación se guarda en el bucket privado `diagnostico` para el piloto.
 - **Resultado (mapa de oído):** palabras del dictado, pares por área (vocales, consonantes,
   finales), frases completas del dictado (palabras que se pegan), palabras que la IA entendió y
   las que costaron. Se muestran palabras, no notas por sonido: no hay estudio verificado de qué tan
@@ -31,9 +35,10 @@ Página: `gimnasiodelcerebro.co/diagnostico/`. Diseño aprobado por Camilo el 23
 
 1. Supabase > SQL Editor: correr `supabase/migrations/046_diagnostico_oido.sql`.
 2. Supabase > SQL Editor: correr `diagnostico/items.sql` del repositorio privado.
-3. Azure: crear el servicio de voz (plan **Free F0**, región East US) y copiar KEY 1.
-4. Supabase > Edge Functions > Secrets: `AZURE_SPEECH_KEY` (la KEY 1) y `AZURE_SPEECH_REGION`
-   (`eastus`). Nunca en el chat, el repositorio ni la página.
+3. Secretos: usa `OPENAI_API_KEY`, que ya está en Supabase. Solo si se consigue Azure: agregar
+   `AZURE_SPEECH_KEY` y `AZURE_SPEECH_REGION` (`eastus`) en Edge Functions > Secrets.
+4. La política de datos debe decir que la voz la procesa un proveedor de IA (OpenAI o Azure): que la
+   revise el abogado.
 5. Supabase > Edge Functions: crear la función `diagnostico` con
    `supabase/functions/diagnostico/index.ts`, **Verify JWT apagado**, y Deploy.
 6. Supabase > Authentication > URL Configuration > Redirect URLs: agregar
