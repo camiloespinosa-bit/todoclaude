@@ -48,6 +48,8 @@ Página: `gimnasiodelcerebro.co/diagnostico/`. Diseño aprobado por Camilo el 23
 
 ## Pendiente
 
+- Borrar las grabaciones de más de 6 meses (lo promete la autorización). Falta la tarea automática
+  que lo haga; mientras tanto, a mano en Supabase > Storage > diagnostico.
 - Texto de autorización revisado por el abogado.
 - Página de inscripción al Nivel 0 (el botón del resultado por ahora dice "muy pronto").
 - Prueba de salida (tipo `salida` en `diag_intentos`) al final de la sesión 8.
